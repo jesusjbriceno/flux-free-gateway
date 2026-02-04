@@ -1,0 +1,39 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import '../styles/global.css';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content="Aura Free Gateway Dashboard" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title} | Aura</title>
+	</head>
+	<body class="min-h-screen transition-colors duration-300">
+		<nav class="border-b border-gray-200 dark:border-gray-800 p-4">
+			<div class="container mx-auto flex justify-between items-center">
+				<h1 class="text-2xl font-bold text-primary">Aura</h1>
+				<div class="space-x-4">
+					<a href={`/${lang}/`} class="hover:text-primary">{t('nav.home')}</a>
+                    <a href={`/${lang}/models`} class="hover:text-primary">{t('nav.models')}</a>
+				</div>
+			</div>
+		</nav>
+		<main>
+			<slot />
+		</main>
+	</body>
+</html>

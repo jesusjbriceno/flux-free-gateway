@@ -1,0 +1,24 @@
+{
+  "name": "@aura/api",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot src/index.ts",
+    "prisma:generate": "bunx prisma generate",
+    "prisma:migrate": "bunx prisma migrate dev",
+    "prisma:seed": "bun src/db/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "latest",
+    "elysia": "latest",
+    "@elysiajs/jwt": "latest",
+    "@elysiajs/cors": "latest",
+    "zod": "latest",
+    "redis": "latest"
+  },
+  "devDependencies": {
+    "prisma": "latest",
+    "@types/node": "latest"
+  }
+}
