@@ -1,8 +1,8 @@
-import { Elysia, t } from 'elysia';
+import { Elysia, Context } from 'elysia';
 
 export const securityMiddleware = (app: Elysia) =>
   app
-    .onError(({ code, error, set }) => {
+    .onError(({ code, error, set }: { code: any, error: Error, set: any }) => {
       console.error(`[Error] ${code}: ${error.message}`);
       
       const statusMap: Record<string, number> = {
@@ -20,7 +20,7 @@ export const securityMiddleware = (app: Elysia) =>
         code: set.status
       };
     })
-    .derive(({ headers }) => {
+    .derive(({ headers }: Context) => {
       // Basic protection headers (Simulated)
       return {
         isBot: headers['user-agent']?.includes('bot')

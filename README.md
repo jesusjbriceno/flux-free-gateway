@@ -1,5 +1,7 @@
 # 🌌 Aura-Free-Gateway
 
+[Versión en Español (España)](file:///d:/WF/ai-agent/README.es.md)
+
 **Aura-Free-Gateway** is a robust ecosystem for managing and consuming AI models in free tiers, based on the model rotation architecture popularized by @midudev.
 
 ## 🚀 Features

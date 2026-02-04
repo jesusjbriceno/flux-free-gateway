@@ -12,9 +12,9 @@ export const authService = (app: Elysia) =>
         secret: process.env.JWT_SECRET!
       })
     )
-    .group('/auth', (group) =>
+    .group('/auth', (group: any) =>
       group
-        .post('/google', async ({ body, jwt, set }) => {
+        .post('/google', async ({ body, jwt, set }: { body: { email: string, name: string }, jwt: any, set: any }) => {
           const { email, name } = body as { email: string; name: string };
 
           if (!email.endsWith('@gmail.com')) {
