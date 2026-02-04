@@ -10,6 +10,12 @@ async function main() {
     process.exit(1);
   }
 
+  // Determine root language
+  const rootLangEnv = process.env.ROOT_LANG?.toUpperCase();
+  const rootLang = Object.values(Lang).includes(rootLangEnv as Lang) 
+    ? (rootLangEnv as Lang) 
+    : Lang.ES;
+
   // Create Root User
   const rootUser = await prisma.user.upsert({
     where: { email: rootEmail },
@@ -18,7 +24,7 @@ async function main() {
       email: rootEmail,
       name: 'Root Admin',
       role: Role.ROOT,
-      lang_preference: Lang.ES,
+      lang_preference: rootLang,
     },
   });
 
