@@ -1,6 +1,6 @@
-import { PrismaClient, AIModel } from '@prisma/client';
-import { OpenAIProvider, AnthropicProvider, ModelProvider } from '../strategies/ModelProvider';
+import { PrismaClient, AIModel, ModelStatus } from '@prisma/client';
 import { createClient } from 'redis';
+import { OpenAIProvider, AnthropicProvider, ModelProvider } from '../strategies';
 
 const prisma = new PrismaClient();
 const redis = createClient({ url: process.env.REDIS_URL });
@@ -19,44 +19,57 @@ export class ModelManager {
   }
 
   async syncModels() {
-    const models = await prisma.aIModel.findMany({
-      where: { status: 'ACTIVE' },
+    // Only sync ACTIVE models
+    const activeModels = await prisma.aIModel.findMany({
+      where: { status: ModelStatus.ACTIVE },
       orderBy: { priority: 'desc' }
     });
 
-    // Cache in Redis
-    await this.redisClient.set('active_models', JSON.stringify(models));
+    // Clear and update Redis cache
+    await this.redisClient.set('active_models', JSON.stringify(activeModels));
     
-    // Initialize providers
-    for (const model of models) {
-      if (model.provider === 'openai' && !this.providers.has(model.id)) {
-        this.providers.set(model.id, new OpenAIProvider(model.providerKey));
-      } else if (model.provider === 'anthropic' && !this.providers.has(model.id)) {
-        this.providers.set(model.id, new AnthropicProvider(model.providerKey));
-      }
+    // Refresh providers map
+    this.providers.clear();
+    for (const model of activeModels) {
+      this.initProvider(model);
+    }
+  }
+
+  private initProvider(model: AIModel) {
+    if (model.provider === 'openai') {
+      this.providers.set(model.id, new OpenAIProvider(model.providerKey));
+    } else if (model.provider === 'anthropic') {
+      this.providers.set(model.id, new AnthropicProvider(model.providerKey));
     }
   }
 
   async getRotatedModel(): Promise<{ model: AIModel; provider: ModelProvider }> {
     const cached = await this.redisClient.get('active_models');
-    const models: AIModel[] = cached ? JSON.parse(cached) : await prisma.aIModel.findMany({ where: { status: 'ACTIVE' } });
+    const models: AIModel[] = cached ? JSON.parse(cached) : await prisma.aIModel.findMany({ 
+      where: { status: ModelStatus.ACTIVE },
+      orderBy: { priority: 'desc' }
+    });
 
     if (models.length === 0) throw new Error('No active models available');
 
-    // Simple rotation: Pick based on priority and availability
-    const selected = models[0]; // Logic for rotation can be advanced here
-    const provider = this.providers.get(selected.id);
+    // Advanced rotation logic: currently picking top priority
+    // In a real scenario, this would rotate through active ones
+    const selected = models[0]; 
+    let provider = this.providers.get(selected.id);
 
     if (!provider) {
-        // Fallback initialization if not in map
-        if (selected.provider === 'openai') {
-            const p = new OpenAIProvider(selected.providerKey);
-            this.providers.set(selected.id, p);
-            return { model: selected, provider: p };
-        }
-        throw new Error('Provider not initialized');
+      // Lazy initialization if not in sync
+      this.initProvider(selected);
+      provider = this.providers.get(selected.id);
     }
 
+    if (!provider) throw new Error(`Provider for ${selected.provider} not implementations`);
+
     return { model: selected, provider };
+  }
+
+  // Method to be called from Dashboard to force sync
+  async triggerReset() {
+    await this.syncModels();
   }
 }
