@@ -34,7 +34,6 @@ model User {
   name            String?
   role            Role     @default(APP)
   lang_preference Lang     @default(ES)
-  applications    Application[]
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
@@ -44,8 +43,6 @@ model Application {
   name         String
   clientId     String   @unique @default(uuid())
   clientSecret String   @unique @default(uuid())
-  owner        User     @relation(fields: [ownerId], references: [id])
-  ownerId      String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
