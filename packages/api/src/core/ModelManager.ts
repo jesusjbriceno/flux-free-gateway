@@ -1,8 +1,16 @@
-import { PrismaClient, AIModel, ModelStatus } from '@prisma/client';
+import prisma from '../db';
+import { AIModel, ModelStatus } from '@prisma/client';
 import { createClient } from 'redis';
-import { OpenAIProvider, AnthropicProvider, ModelProvider } from '../strategies';
+import { 
+  OpenAIProvider, 
+  AnthropicProvider, 
+  GeminiProvider, 
+  GroqProvider, 
+  CerebrasProvider, 
+  OpenRouterProvider, 
+  ModelProvider 
+} from '../strategies';
 
-const prisma = new PrismaClient();
 const redis = createClient({ url: process.env.REDIS_URL });
 
 export class ModelManager {
@@ -37,9 +45,17 @@ export class ModelManager {
 
   private initProvider(model: AIModel) {
     if (model.provider === 'openai') {
-      this.providers.set(model.id, new OpenAIProvider(model.providerKey));
+      this.providers.set(model.id, new OpenAIProvider(model.providerKey, model.config));
     } else if (model.provider === 'anthropic') {
-      this.providers.set(model.id, new AnthropicProvider(model.providerKey));
+      this.providers.set(model.id, new AnthropicProvider(model.providerKey, model.config));
+    } else if (model.provider === 'google') {
+      this.providers.set(model.id, new GeminiProvider(model.providerKey, model.config));
+    } else if (model.provider === 'groq') {
+      this.providers.set(model.id, new GroqProvider(model.providerKey, model.config));
+    } else if (model.provider === 'cerebras') {
+      this.providers.set(model.id, new CerebrasProvider(model.providerKey, model.config));
+    } else if (model.provider === 'openrouter') {
+      this.providers.set(model.id, new OpenRouterProvider(model.providerKey, model.config));
     }
   }
 

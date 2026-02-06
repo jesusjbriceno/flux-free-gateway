@@ -1,0 +1,10 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ManagementPage from '../../components/pages/Management.astro';
+import AuthGuard from '../../components/ui/AuthGuard.astro';
+import { defaultLang } from '../../i18n/ui';
+---
+<Layout title="Management">
+    <AuthGuard />
+    <ManagementPage lang={defaultLang} />
+</Layout>

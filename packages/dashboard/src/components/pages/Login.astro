@@ -1,0 +1,75 @@
+---
+import { useTranslations } from '../../i18n/utils';
+import type { languages } from '../../i18n/ui';
+import Card from '../ui/Card.astro';
+import Button from '../ui/Button.astro';
+
+interface Props {
+    lang: keyof typeof languages;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="flex flex-col items-center justify-center min-h-[70vh] px-6">
+    <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -z-10 animate-pulse"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -z-10 animate-float"></div>
+
+    <Card class="p-10 md:p-14 border-gray-100 dark:border-white/10 max-w-md w-full text-center relative overflow-hidden">
+        <!-- Decoration -->
+        <div class="absolute top-0 left-0 w-full h-1.5 premium-gradient"></div>
+        
+        <div class="w-20 h-20 mx-auto mb-10 group relative">
+            <div class="absolute inset-0 bg-blue-500/20 blur-xl rounded-full group-hover:scale-150 transition-transform duration-700"></div>
+            <img src="/logo.png?v=1.1" alt="Aura Logo" class="w-full h-full object-contain relative z-10 animate-float" />
+        </div>
+
+        <h2 class="text-4xl font-black font-outfit mb-4 text-slate-950 dark:text-white tracking-tight">Aura Gateway</h2>
+        <p class="text-slate-600 dark:text-slate-300 mb-10 leading-relaxed font-medium">
+            {t('auth.description')}
+        </p>
+
+        <Button 
+            id="google-login"
+            variant="primary"
+            class="w-full flex items-center justify-center gap-4 py-4"
+        >
+            <div class="w-8 h-8 flex items-center justify-center bg-white rounded-lg shadow-sm">
+                <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" alt="Google" class="w-5 h-5" />
+            </div>
+            <span>{t('auth.login')}</span>
+        </Button>
+        
+        <p class="mt-10 text-[10px] text-slate-400 font-bold tracking-widest uppercase">
+            Secured by Google OAuth 2.0
+        </p>
+    </Card>
+</div>
+
+<script>
+    (function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        
+        if (token) {
+            console.log('[Aura Auth] Token detected in URL');
+            
+            // Save to localStorage - this is what AuthGuard will check
+            localStorage.setItem('aura_token', token);
+            console.log('[Aura Auth] Token saved to localStorage');
+            
+            // Redirect directly to management
+            const currentPath = window.location.pathname;
+            const targetPath = currentPath.replace('/login', '/management');
+            console.log('[Aura Auth] Redirecting to:', targetPath);
+            window.location.replace(targetPath);
+            return;
+        }
+    })();
+
+    // Handle Login Button Action
+    document.getElementById('google-login')?.addEventListener('click', () => {
+        window.location.href = 'http://localhost:3000/auth/google';
+    });
+</script>

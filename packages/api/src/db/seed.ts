@@ -1,6 +1,5 @@
-import { PrismaClient, Role, Lang, ModelStatus } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../db';
+import { Role, Lang, ModelStatus } from '@prisma/client';
 
 async function main() {
   const rootEmail = process.env.ROOT_EMAIL;
@@ -30,21 +29,67 @@ async function main() {
 
   console.log('Root user created or already exists:', rootUser.email);
 
-  // Create Initial Model
-  const initialModel = await prisma.aIModel.upsert({
-    where: { id: 'initial-gpt-4o-mini' },
-    update: {},
-    create: {
-      id: 'initial-gpt-4o-mini',
-      name: 'GPT-4o Mini (Free)',
+  // Create Initial Models
+  const models = [
+    {
+      id: 'gpt-4o-mini',
+      name: 'GPT-4o Mini',
       provider: 'openai',
-      providerKey: 'sk-placeholder',
-      status: ModelStatus.ACTIVE,
-      priority: 1,
+      providerKey: 'sk-placeholder-change-me',
+      status: ModelStatus.INACTIVE,
+      priority: 10,
     },
-  });
+    {
+      id: 'claude-3-5-sonnet',
+      name: 'Claude 3.5 Sonnet',
+      provider: 'anthropic',
+      providerKey: 'sk-placeholder-change-me',
+      status: ModelStatus.INACTIVE,
+      priority: 9,
+    },
+    {
+      id: 'gemini-3-flash',
+      name: 'Gemini 3 Flash',
+      provider: 'google',
+      providerKey: 'sk-placeholder-change-me',
+      status: ModelStatus.INACTIVE,
+      priority: 8,
+    },
+    {
+      id: 'groq-llama-3',
+      name: 'Groq Llama 3',
+      provider: 'groq',
+      providerKey: 'sk-placeholder-change-me',
+      status: ModelStatus.INACTIVE,
+      priority: 7,
+    },
+    {
+      id: 'cerebras-llama-3',
+      name: 'Cerebras Llama 3',
+      provider: 'cerebras',
+      providerKey: 'sk-placeholder-change-me',
+      status: ModelStatus.INACTIVE,
+      priority: 6,
+    },
+    {
+      id: 'openrouter-default',
+      name: 'OpenRouter Default',
+      provider: 'openrouter',
+      providerKey: 'sk-placeholder-change-me',
+      status: ModelStatus.INACTIVE,
+      priority: 5,
+    }
+  ];
 
-  console.log('Initial AI Model created:', initialModel.name);
+  for (const model of models) {
+    await prisma.aIModel.upsert({
+      where: { id: model.id },
+      update: {},
+      create: model,
+    });
+  }
+
+  console.log('Initial AI Models seeded as INACTIVE');
 }
 
 main()

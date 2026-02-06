@@ -1,0 +1,39 @@
+---
+/**
+ * AuthGuard Component
+ * Client-side authentication guard for protected pages.
+ * Add this to any page that requires authentication.
+ * 
+ * Usage:
+ * <AuthGuard />
+ * 
+ * This component checks for the auth token in localStorage.
+ * If not found, it redirects to the login page.
+ */
+---
+
+<div id="auth-guard-loading" class="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
+    <div class="text-center">
+        <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+        <p class="text-slate-600 dark:text-slate-400 font-medium">Verificando sesión...</p>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const token = localStorage.getItem('aura_token');
+        const loadingEl = document.getElementById('auth-guard-loading');
+        
+        if (!token) {
+            console.log('[AuthGuard] No token found, redirecting to login');
+            window.location.replace('/login');
+            return;
+        }
+        
+        // Token exists - hide loading and show content
+        console.log('[AuthGuard] Token verified, showing content');
+        if (loadingEl) {
+            loadingEl.style.display = 'none';
+        }
+    })();
+</script>

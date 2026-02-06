@@ -1,0 +1,104 @@
+---
+import { useTranslations } from '../../i18n/utils';
+import { defaultLang } from '../../i18n/ui';
+import type { languages } from '../../i18n/ui';
+import Card from '../ui/Card.astro';
+import Button from '../ui/Button.astro';
+import heroImg from '../../assets/aura_hero.png';
+
+interface Props {
+    lang: keyof typeof languages;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const base = lang === defaultLang ? '' : `/${lang}`;
+---
+
+<div class="container mx-auto px-6 overflow-hidden">
+    <!-- Hero Section -->
+    <section class="relative pt-20 pb-32 flex flex-col items-center text-center">
+        <!-- Visual Decor -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] -z-10 opacity-40 blur-3xl pointer-events-none overflow-hidden">
+            <div class="absolute top-0 left-1/4 w-[400px] h-[400px] bg-blue-500/30 rounded-full mix-blend-multiply"></div>
+            <div class="absolute top-20 right-1/4 w-[450px] h-[450px] bg-purple-500/30 rounded-full mix-blend-multiply transition-transform hover:scale-110 duration-[10s]"></div>
+        </div>
+
+        <div class="animate-float mb-8 inline-block">
+            <span class="px-4 py-1.5 rounded-full bg-white dark:bg-white/5 text-blue-600 dark:text-blue-400 text-xs font-black tracking-widest uppercase border border-blue-100 dark:border-white/10 shadow-sm">
+                Open Source AI Gateway
+            </span>
+        </div>
+
+        <h1 class="text-5xl md:text-7xl font-black font-outfit tracking-tighter mb-8 max-w-4xl leading-[1.1]">
+            {t('home.welcome')} <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600">Aura Gateway</span>
+        </h1>
+        
+        <p class="text-xl text-gray-500 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed mb-12 font-medium">
+            {t('home.description')}
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+            <div id="hero-auth-button">
+                <!-- Managed by script -->
+                <Button href={`${base}/login`} class="w-full sm:w-auto text-lg px-12 py-5 shadow-2xl shadow-blue-500/30">
+                    {t('home.getStarted')}
+                </Button>
+            </div>
+            <Button href={`${base}/docs`} variant="glass" class="w-full sm:w-auto text-lg px-12 py-5 border border-gray-200 dark:border-white/10">
+                {t('home.viewDocs')}
+            </Button>
+        </div>
+
+        <script is:inline define:vars={{ base, dashboardText: "Ir al Panel de Gestión" }}>
+            (function() {
+                const token = localStorage.getItem('aura_token');
+                if (token) {
+                    const btnContainer = document.getElementById('hero-auth-button');
+                    if (btnContainer) {
+                        btnContainer.innerHTML = `
+                            <a href="${base}/management" class="inline-flex items-center justify-center rounded-xl font-bold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed premium-gradient text-white w-full sm:w-auto text-lg px-12 py-5 shadow-2xl shadow-blue-500/30">
+                                ${dashboardText}
+                            </a>
+                        `;
+                    }
+                }
+            })();
+        </script>
+
+        <!-- Hero Asset Placeholder / Decorative Image -->
+        <div class="mt-24 w-full max-w-5xl mx-auto relative group">
+            <div class="absolute -inset-1 bg-gradient-to-r from-blue-500 to-purple-600 rounded-[2.5rem] blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
+            <div class="relative glass-card !p-2 rounded-[2.5rem] overflow-hidden border-white/20 shadow-2xl">
+                <div class="bg-gray-950/5 dark:bg-black/40 rounded-[2.2rem] overflow-hidden aspect-video flex items-center justify-center text-gray-400 font-mono text-sm tracking-widest uppercase">
+                     <img src={heroImg.src} alt="Aura Hero" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-[20s]" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rapid Features -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12 pb-32">
+        <Card class="p-10 hover:translate-y-[-8px] transition-transform">
+            <div class="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-500 mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="text-3xl font-black text-gray-900 dark:text-white mb-2 font-outfit uppercase">Seguro</div>
+            <p class="text-sm text-gray-500 dark:text-gray-400 font-medium leading-relaxed">Autenticación dual por JWT y Application Keys.</p>
+        </Card>
+        <Card class="p-10 hover:translate-y-[-8px] transition-transform">
+            <div class="w-12 h-12 bg-indigo-500/10 rounded-2xl flex items-center justify-center text-indigo-500 mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </div>
+            <div class="text-3xl font-black text-gray-900 dark:text-white mb-2 font-outfit uppercase">Flexible</div>
+            <p class="text-sm text-gray-500 dark:text-gray-400 font-medium leading-relaxed">Soporte nativo para OpenAI, Anthropic y modelos locales.</p>
+        </Card>
+        <Card class="p-10 hover:translate-y-[-8px] transition-transform">
+            <div class="w-12 h-12 bg-purple-500/10 rounded-2xl flex items-center justify-center text-purple-500 mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="text-3xl font-black text-gray-900 dark:text-white mb-2 font-outfit uppercase">Eficiente</div>
+            <p class="text-sm text-gray-500 dark:text-gray-400 font-medium leading-relaxed">Rotación dinámica para evitar límites de cuota.</p>
+        </Card>
+    </div>
+</div>

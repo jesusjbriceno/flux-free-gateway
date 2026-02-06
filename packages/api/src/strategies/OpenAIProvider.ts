@@ -1,15 +1,29 @@
-import { ModelProvider, InteractionOptions, ModelResponse } from './BaseProvider';
+import { createOpenAI } from '@ai-sdk/openai';
+import { generateText } from 'ai';
+import { ModelProvider, InteractionOptions, ModelResponse } from './BaseProvider.ts';
 
 export class OpenAIProvider extends ModelProvider {
   name = 'OpenAI';
   provider = 'openai';
 
   async chat(message: string, options: InteractionOptions): Promise<ModelResponse> {
-    // Implementation for OpenAI API call
-    console.log(`Calling OpenAI with model ${options.modelId}`);
+    const ai = createOpenAI({
+      apiKey: this.apiKey,
+      baseURL: this.config.baseURL,
+    });
+
+    const { text, usage } = await generateText({
+      model: ai(options.modelId),
+      prompt: message,
+    });
+
     return {
-      content: `[OpenAI Response] Standardized output for: ${message}`,
-      usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 }
+      content: text,
+      usage: {
+        promptTokens: usage.inputTokens ?? 0,
+        completionTokens: usage.outputTokens ?? 0,
+        totalTokens: usage.totalTokens ?? 0,
+      },
     };
   }
 }

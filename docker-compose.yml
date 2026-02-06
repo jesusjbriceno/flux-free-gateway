@@ -8,9 +8,16 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: ${DB_NAME:-aura_db}
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ${POSTGRES_DATA_PATH:-./data/postgres}:/var/lib/postgresql/data
+    networks:
+      - aura-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${DB_USER:-postgres} -d $${DB_NAME:-aura_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7-alpine
@@ -19,30 +26,53 @@ services:
     command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
     ports:
       - "6379:6379"
+    networks:
+      - aura-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-  api:
-    build: 
-      context: .
-      dockerfile: ./packages/api/Dockerfile
-    container_name: aura-api
-    depends_on:
-      - postgres
-      - redis
-    environment:
-      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-aura_db}?schema=public
-      REDIS_URL: redis://redis:6379
-    ports:
-      - "3000:3000"
+#  api:
+#    build: 
+#      context: .
+#      dockerfile: ./packages/api/Dockerfile
+#    container_name: aura-api
+#    networks:
+#      - aura-network
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+#      redis:
+#        condition: service_healthy
+#    environment:
+#      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-aura_db}?schema=public
+#      REDIS_URL: redis://redis:6379
+#      JWT_SECRET: ${JWT_SECRET}
+#      ROOT_EMAIL: ${ROOT_EMAIL}
+#      ROOT_LANG: ${ROOT_LANG:-ES}
+#      PORT: 3000
+#    ports:
+#      - "3000:3000"
+#
+#  dashboard:
+#    build:
+#      context: .
+#      dockerfile: ./packages/dashboard/Dockerfile
+#    container_name: aura-dashboard
+#    networks:
+#      - aura-network
+#    depends_on:
+#      - api
+#    environment:
+#      PUBLIC_API_URL: http://localhost:3000 # Client-side URL
+#      INTERNAL_API_URL: http://api:3000      # SSR Internal URL
+#    ports:
+#      - "4321:4321"
 
-  dashboard:
-    build:
-      context: .
-      dockerfile: ./packages/dashboard/Dockerfile
-    container_name: aura-dashboard
-    depends_on:
-      - api
-    ports:
-      - "4321:4321"
+networks:
+  aura-network:
+    driver: bridge
 
-volumes:
-  postgres_data:
+

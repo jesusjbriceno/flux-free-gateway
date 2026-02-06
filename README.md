@@ -6,7 +6,7 @@
 
 ## 🚀 Features
 
-- **Model Rotation**: Strategy pattern to handle multiple AI providers (OpenAI, Anthropic, etc.).
+- **Model Rotation**: Strategy pattern to handle multiple AI providers (OpenAI, Anthropic, Google Gemini, Groq, Cerebras, OpenRouter).
 - **Admin Dashboard**: Built with Astro + React + Tailwind CSS v4.
 - **Security**: Google OAuth 2.0 with strict @gmail.com whitelist.
 - **High Performance**: Powered by Bun, Redis caching, and PostgreSQL.
@@ -20,7 +20,7 @@
 - **Frontend**: Astro, React, Tailwind CSS v4
 - **Database**: PostgreSQL
 
-## 📦 Installation
+## 📦 Quick Start
 
 1. **Clone the repository**:
    ```bash
@@ -29,26 +29,28 @@
    ```
 
 2. **Configure Environment**:
-   Copy `.env.example` to `.env` and fill in your credentials.
+   Copy `.env.example` to `.env` in the root and in `packages/api/` and `packages/dashboard/`.
+   *Note: Ensure Google OAuth credentials are set in `packages/api/.env`.*
 
-3. **Start with Docker**:
+3. **Run the Magic Script**:
    ```bash
-   docker-compose up --build
+   chmod +x start-aura.sh
+   ./start-aura.sh
    ```
+   This script will check Docker, prepare the database, and start the development servers.
 
-## 🔐 Configuration Guides
+## 🧪 Testing & Quality
 
-### Google Cloud Console
-1. Create a project in [Google Cloud Console](https://console.cloud.google.com/).
-2. Configure OAuth Consent Screen (Internal/External).
-3. Create OAuth 2.0 Client IDs.
-4. Add `http://localhost:4321/api/auth/google/callback` to authorized redirect URIs.
+We follow a **TDD (Test-Driven Development)** approach using the native Node.js test runner.
 
-### Cloudflare Tunnels
-To expose your gateway securely:
-1. Install `cloudflared`.
-2. Run `cloudflared tunnel create aura-tunnel`.
-3. Route traffic to `http://localhost:4321`.
+- **Run all tests**: `bun run test` (or manually via node test runner)
+- **Coverage**: Native coverage reports are generated via `node --test --experimental-test-coverage`.
+
+## 📚 Documentation
+
+- [Google OAuth Setup Guide](file:///d:/WF/ai-agent/docs/es/google-oauth.es.md)
+- [Agent Guidelines (AGENTS.md)](file:///d:/WF/ai-agent/AGENTS.md)
+- [Multi-language Support](file:///d:/WF/ai-agent/packages/dashboard/src/i18n/ui.ts)
 
 ## 📄 License
 

@@ -1,22 +1,83 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #3b82f6;
-  --color-secondary: #6366f1;
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  
+  --color-secondary-500: #6366f1;
+  --color-secondary-600: #4f46e5;
+
+  --font-family-sans: 'Inter', 'Outfit', system-ui, sans-serif;
+  
+  --breakpoint-xs: 375px;
 }
 
+@variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #ffffff;
+  --background: #f8fafc;
   --foreground: #0f172a;
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --card-border: rgba(226, 232, 240, 0.8);
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-blur: 16px;
 }
 
 [data-theme='dark'] {
-  --background: #0f172a;
+  --background: #020617;
   --foreground: #f8fafc;
+  --card-bg: rgba(15, 23, 42, 0.7);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(15, 23, 42, 0.4);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family-sans);
+  background-image: 
+    radial-gradient(at 0% 0%, hsla(217,100%,97%,1) 0, transparent 50%), 
+    radial-gradient(at 50% 0%, hsla(225,100%,98%,1) 0, transparent 50%), 
+    radial-gradient(at 100% 0%, hsla(217,100%,97%,1) 0, transparent 50%);
+  min-height: 100vh;
+}
+
+[data-theme='dark'] body {
+  background-image: 
+    radial-gradient(at 0% 0%, hsla(222,47%,11%,1) 0, transparent 50%), 
+    radial-gradient(at 50% 0%, hsla(222,47%,15%,1) 0, transparent 50%), 
+    radial-gradient(at 100% 0%, hsla(222,47%,11%,1) 0, transparent 50%);
+}
+
+.glass-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--card-border);
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05), 0 4px 12px -5px rgba(0, 0, 0, 0.1);
+}
+
+.premium-gradient {
+  background: linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-secondary-500) 100%);
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }

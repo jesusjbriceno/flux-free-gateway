@@ -1,0 +1,34 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  class?: string;
+  centered?: boolean;
+}
+
+const { title, description, class: className = '', centered = false } = Astro.props;
+---
+
+<div class:list={[
+  'mb-12',
+  centered && 'text-center',
+  className
+]}>
+  <h1 class:list={[
+    'text-4xl md:text-5xl font-extrabold font-outfit tracking-tight mb-4',
+    centered && 'mx-auto'
+  ]}>
+    {title}
+  </h1>
+  {description && (
+    <p class:list={[
+      'text-lg text-gray-500 dark:text-gray-400 max-w-2xl leading-relaxed',
+      centered && 'mx-auto'
+    ]}>
+      {description}
+    </p>
+  )}
+  <div class="mt-6">
+    <slot name="actions" />
+  </div>
+</div>

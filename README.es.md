@@ -4,7 +4,7 @@
 
 ## 🚀 Características
 
-- **Rotación de Modelos**: Patrón Strategy para gestionar múltiples proveedores de IA (OpenAI, Anthropic, etc.).
+- **Rotación de Modelos**: Patrón Strategy para gestionar múltiples proveedores de IA (OpenAI, Anthropic, Google Gemini, Groq, Cerebras, OpenRouter).
 - **Dashboard de Administración**: Construido con Astro + React + Tailwind CSS v4.
 - **Seguridad**: Google OAuth 2.0 con lista blanca estricta para correos @gmail.com.
 - **Alto Rendimiento**: Basado en Bun, caché con Redis y PostgreSQL.
@@ -18,7 +18,7 @@
 - **Frontend**: Astro, React, Tailwind CSS v4
 - **Base de Datos**: PostgreSQL
 
-## 📦 Instalación
+## 📦 Inicio Rápido
 
 1. **Clonar el repositorio**:
    ```bash
@@ -27,17 +27,28 @@
    ```
 
 2. **Configurar Entorno**:
-   Copia `.env.example` a `.env` y rellena tus credenciales.
+   Copia `.env.example` a `.env` en la raíz y en los paquetes `api` y `dashboard`.
+   *Nota: Asegúrate de configurar las credenciales de Google OAuth.*
 
-3. **Iniciar con Docker**:
+3. **Ejecutar el Script Mágico**:
    ```bash
-   docker-compose up --build
+   chmod +x start-aura.sh
+   ./start-aura.sh
    ```
+   Este script se encarga de Docker, Prisma y de arrancar ambos servidores.
 
-## 🔐 Guías de Configuración
+## 🧪 Testing y Calidad
 
-- [Configuración de Google OAuth 2.0](file:///d:/WF/ai-agent/docs/es/google-oauth.es.md)
-- [Configuración de Cloudflare Tunnels](file:///d:/WF/ai-agent/docs/es/cloudflare-tunnels.es.md)
+Utilizamos **TDD (Test-Driven Development)** con el test runner nativo de Node.js.
+
+- **Ejecutar tests**: `node --experimental-strip-types --test **/*.test.ts`
+- **Cobertura**: Reportes generados vía `node --test --experimental-test-coverage`.
+
+## 📚 Documentación
+
+- [Guía de Google OAuth](file:///d:/WF/ai-agent/docs/es/google-oauth.es.md)
+- [Guía para Agentes (AGENTS.md)](file:///d:/WF/ai-agent/AGENTS.md)
+- [Testing y Cobertura (docs/es/testing.md)](file:///d:/WF/ai-agent/docs/es/testing.md)
 
 ## 📄 Licencia
 

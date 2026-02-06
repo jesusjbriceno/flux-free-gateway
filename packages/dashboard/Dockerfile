@@ -1,6 +1,20 @@
 FROM oven/bun:latest
+
 WORKDIR /app
-COPY . .
+
+# Copy root configurations
+COPY package.json bun.lock ./
+COPY tsconfig.json ./
+
+# Copy packages
+COPY packages/dashboard ./packages/dashboard
+COPY packages/shared ./packages/shared
+
+# Install dependencies
 RUN bun install
+
+WORKDIR /app/packages/dashboard
+
 EXPOSE 4321
-CMD ["bun", "run", "--filter", "@aura/dashboard", "dev"]
+
+CMD ["bun", "run", "dev", "--host", "0.0.0.0"]

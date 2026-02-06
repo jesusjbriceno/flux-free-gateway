@@ -52,6 +52,7 @@ model AIModel {
   name        String
   provider    String
   providerKey String
+  config      Json?
   status      ModelStatus @default(ACTIVE)
   priority    Int         @default(0)
   createdAt   DateTime    @default(now())

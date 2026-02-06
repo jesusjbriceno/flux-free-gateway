@@ -1,65 +1,97 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { ChatMessage } from './chat/ChatMessage.tsx';
+import { ChatInput } from './chat/ChatInput.tsx';
+import { ChatHeader } from './chat/ChatHeader.tsx';
 
-export const TestChat = () => {
+interface ApiResponse {
+    content: string;
+    model_used?: string;
+    provider?: string;
+}
+
+interface Props {
+    placeholder: string;
+    sendLabel: string;
+}
+
+export const TestChat = ({ placeholder, sendLabel }: Props) => {
     const [messages, setMessages] = useState<{role: string, content: string}[]>([]);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
+    const scrollRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (scrollRef.current) {
+            scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+        }
+    }, [messages]);
 
     const handleSend = async () => {
-        if (!input.trim()) return;
+        if (!input.trim() || loading) return;
         
         const userMsg = { role: 'user', content: input };
-        setMessages([...messages, userMsg]);
+        setMessages(prev => [...prev, userMsg]);
+        const currentInput = input;
         setInput('');
         setLoading(true);
 
         try {
-            const response = await fetch('/api/v1/chat', {
+            const apiUrl = import.meta.env.PUBLIC_API_URL || '';
+            const response = await fetch(`${apiUrl}/api/v1/chat`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: input })
+                body: JSON.stringify({ message: currentInput })
             });
-            const data = await response.json();
+
+            if (!response.ok) throw new Error('Auth required');
+            
+            const data = await response.json() as ApiResponse;
             setMessages(prev => [...prev, { role: 'assistant', content: data.content }]);
         } catch (error) {
-            console.error('Chat error:', error);
+            setMessages(prev => [...prev, { role: 'assistant', content: '⚠️ Error: Unauthorized or API offline. Please log in.' }]);
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div class="max-w-2xl mx-auto flex flex-col h-[70vh] bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-            <div class="flex-1 overflow-y-auto p-4 space-y-4">
-                {messages.map((msg, i) => (
-                    <div key={i} class={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                        <div class={`max-w-[80%] p-3 rounded-2xl ${msg.role === 'user' ? 'bg-primary text-white rounded-tr-none' : 'bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-tl-none'}`}>
-                            {msg.content}
+        <div className="max-w-4xl mx-auto flex flex-col h-[75vh] glass-card rounded-[2.5rem] border-white/20 overflow-hidden shadow-2xl">
+            <ChatHeader onClear={() => setMessages([])} />
+
+            {/* Messages Area */}
+            <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-6 scroll-smooth">
+                {messages.length === 0 && (
+                    <div className="h-full flex flex-col items-center justify-center text-center opacity-40">
+                        <div className="w-16 h-16 rounded-3xl bg-gray-200 dark:bg-white/10 flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/></svg>
                         </div>
+                        <p className="font-medium">No messages yet. Try asking something!</p>
                     </div>
+                )}
+                
+                {messages.map((msg, i) => (
+                    <ChatMessage key={i} role={msg.role} content={msg.content} />
                 ))}
+
                 {loading && (
-                    <div class="flex justify-start">
-                        <div class="bg-white dark:bg-gray-900 p-3 rounded-2xl rounded-tl-none animate-pulse">...</div>
+                    <div className="flex justify-start">
+                        <div className="bg-white dark:bg-gray-900/50 p-5 rounded-[2rem] rounded-tl-none border border-gray-100 dark:border-white/5 flex gap-1.5">
+                            <div className="w-2 h-2 rounded-full bg-blue-500/40 animate-bounce [animation-delay:-0.3s]"></div>
+                            <div className="w-2 h-2 rounded-full bg-blue-500/40 animate-bounce [animation-delay:-0.15s]"></div>
+                            <div className="w-2 h-2 rounded-full bg-blue-500/40 animate-bounce"></div>
+                        </div>
                     </div>
                 )}
             </div>
-            <div class="p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 flex gap-2">
-                <input 
-                    type="text" 
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-                    placeholder="Escribe un mensaje..."
-                    class="flex-1 bg-transparent outline-none"
-                />
-                <button 
-                    onClick={handleSend}
-                    class="p-2 bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
-                >
-                    Enviar
-                </button>
-            </div>
+
+            <ChatInput 
+                input={input}
+                setInput={setInput}
+                onSend={handleSend}
+                loading={loading}
+                placeholder={placeholder}
+                sendLabel={sendLabel}
+            />
         </div>
     );
 };

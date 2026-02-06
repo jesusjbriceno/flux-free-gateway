@@ -21,17 +21,32 @@ yarn-error.log*
 .env
 .env.local
 .env.*.local
+**/.env
+**/.env.local
 
 # Databases
 *.db
 *.sqlite
+data/
+data_postgres/
+postgress_data/
 
 # Prisma
 /packages/api/prisma/migrations/
+/packages/api/prisma/*.db
+/packages/api/prisma/*.db-journal
 
 # Project Specific
 /prompt/
 .gemini/
+remove_bg.ps1
+dist/
+.astro/
+.next/
+out/
+.turbo/
+.cache/
 
 # Docker
 .dockercache/
+docker-data/

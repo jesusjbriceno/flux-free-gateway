@@ -1,0 +1,10 @@
+---
+import AppsPage from '../../components/pages/Apps.astro';
+import Layout from '../../layouts/Layout.astro';
+import AuthGuard from '../../components/ui/AuthGuard.astro';
+import { defaultLang } from '../../i18n/ui';
+---
+<Layout title="Apps">
+    <AuthGuard />
+    <AppsPage lang={defaultLang} />
+</Layout>
