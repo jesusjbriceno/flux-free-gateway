@@ -11,16 +11,20 @@ import {
   ModelProvider 
 } from '../strategies';
 
-const redis = createClient({ url: process.env.REDIS_URL });
+let redisClient: any = null;
+
+function getRedisClient() {
+  if (!redisClient) {
+    redisClient = createClient({ url: process.env.REDIS_URL });
+  }
+  return redisClient;
+}
 
 export class ModelManager {
   private static instance: ModelManager;
   private providers: Map<string, ModelProvider> = new Map();
-  private redisClient: any;
 
-  private constructor() {
-    this.initRedis();
-  }
+  private constructor() {}
 
   public static getInstance(): ModelManager {
     if (!ModelManager.instance) {
@@ -29,14 +33,16 @@ export class ModelManager {
     return ModelManager.instance;
   }
 
-  private async initRedis() {
+  private async ensureRedis() {
+    const redis = getRedisClient();
     if (!redis.isOpen) {
       await redis.connect();
     }
-    this.redisClient = redis;
   }
 
   async syncModels() {
+    await this.ensureRedis();
+    const redis = getRedisClient();
     console.log('🔄 Syncing models with database...');
     // Only sync ACTIVE models
     const activeModels = await prisma.aIModel.findMany({
@@ -47,7 +53,7 @@ export class ModelManager {
     console.log(`✅ Found ${activeModels.length} active models`);
 
     // Clear and update Redis cache
-    await this.redisClient.set('active_models', JSON.stringify(activeModels));
+    await redis.set('active_models', JSON.stringify(activeModels));
     
     // Refresh providers map
     this.providers.clear();
@@ -73,13 +79,15 @@ export class ModelManager {
   }
 
   async getRotatedModel(): Promise<{ model: AIModel; provider: ModelProvider }> {
-    let cached = await this.redisClient.get('active_models');
+    await this.ensureRedis();
+    const redis = getRedisClient();
+    let cached = await redis.get('active_models');
     let models: AIModel[] = cached ? JSON.parse(cached) : [];
 
     if (models.length === 0) {
       console.log('⚠️ No models in cache or empty cache, force syncing...');
       await this.syncModels();
-      cached = await this.redisClient.get('active_models');
+      cached = await redis.get('active_models');
       models = cached ? JSON.parse(cached) : [];
     }
 
@@ -87,8 +95,16 @@ export class ModelManager {
       throw new Error('No active models available. Please add and activate models in the dashboard.');
     }
 
-    // Advanced rotation logic: currently picking top priority
-    const selected = models[0]; 
+    // Atomic rotation index using Redis
+    const rotationKey = 'model_rotation_index';
+    const currentIndex = await redis.incr(rotationKey);
+    
+    // Select model using Round Robin (modulo)
+    const selectedIndex = currentIndex % models.length;
+    const selected = models[selectedIndex]; 
+
+    console.log(`🔄 Rotation: Using model ${selectedIndex + 1}/${models.length} (${selected.name})`);
+
     let provider = this.providers.get(selected.id);
 
     if (!provider) {

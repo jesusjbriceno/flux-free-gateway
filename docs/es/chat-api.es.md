@@ -95,7 +95,8 @@ curl -X POST http://localhost:3000/api/v1/chat \
 
 ## 4. Lógica de Rotación de Modelos
 
-Cuando se recibe una solicitud, Aura-Free-Gateway:
-1. Selecciona el modelo `ACTIVE` con mayor prioridad de la base de datos.
-2. Si hay varios modelos con la misma prioridad, rota entre ellos.
-3. Si un proveedor falla, el sistema registra el error y rota al siguiente proveedor disponible.
+Aura-Free-Gateway utiliza un sistema de rotación inteligente para maximizar la eficiencia:
+1. **Round Robin**: Las solicitudes se distribuyen secuencialmente entre todos los modelos `ACTIVE`.
+2. **Caché Distribuida**: Mediante Redis y un contador atómico, la rotación se mantiene consistente incluso entre múltiples instancias del API.
+3. **Prioridad Interna**: Aunque actualmente utiliza un balanceo Round Robin, el sistema está preparado para priorizar modelos según peso o disponibilidad.
+4. **Auto-sincronización**: Si un modelo se desactiva o añade en el dashboard, el sistema sincroniza inmediatamente la caché para reflejar el cambio.
