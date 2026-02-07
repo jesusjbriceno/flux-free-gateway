@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../ui/Modal';
 import { UserForm } from './UserForm';
+import { User as UserIcon, Shield, Pencil, Trash2 } from 'lucide-react';
 
 interface User {
   id: string;
@@ -122,8 +123,8 @@ export const UsersList = () => {
               <tr key={user.id} className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors group">
                 <td className="px-8 py-6">
                   <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-xl premium-gradient flex items-center justify-center text-white font-bold">
-                      {user.email[0].toUpperCase()}
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg ${user.role === 'ROOT' ? 'bg-indigo-600' : 'bg-blue-500'}`}>
+                      {user.role === 'ROOT' ? <Shield size={20} /> : <UserIcon size={20} />}
                     </div>
                     <div>
                       <p className="font-bold text-gray-800 dark:text-gray-200">{user.name || 'User'}</p>
@@ -147,18 +148,18 @@ export const UsersList = () => {
                         setSelectedUser(user);
                         setIsModalOpen(true);
                       }}
-                      className="p-2 rounded-lg bg-gray-100 dark:bg-white/5 hover:bg-blue-500 hover:text-white transition-all text-gray-400"
+                      className="p-2.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-blue-500 hover:text-white transition-all text-gray-400 group/btn"
                       title="Editar Usuario"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                      <Pencil size={18} strokeWidth={2.5} className="group-hover/btn:scale-110 transition-transform" />
                     </button>
                     {user.role !== 'ROOT' && (
                       <button 
                         onClick={() => handleDelete(user.id, user.email)}
-                        className="p-2 rounded-lg bg-gray-100 dark:bg-white/5 hover:bg-red-500 hover:text-white transition-all text-gray-400"
+                        className="p-2.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-red-500 hover:text-white transition-all text-gray-400 group/btn"
                         title="Eliminar Usuario"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                        <Trash2 size={18} strokeWidth={2.5} className="group-hover/btn:scale-110 transition-transform" />
                       </button>
                     )}
                   </div>

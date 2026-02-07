@@ -1,3 +1,10 @@
+export type ChatRole = 'system' | 'user' | 'assistant';
+
+export interface Message {
+  role: ChatRole;
+  content: string;
+}
+
 export class InteractionOptions {
   modelId: string = '';
   stream?: boolean;
@@ -24,5 +31,5 @@ export abstract class ModelProvider {
     this.config = config || {};
   }
 
-  abstract chat(message: string, options: InteractionOptions): Promise<ModelResponse>;
+  abstract chat(messages: Message[], options: InteractionOptions): Promise<ModelResponse>;
 }

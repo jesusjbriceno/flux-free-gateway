@@ -1,20 +1,22 @@
-import { createOpenAI } from '@ai-sdk/openai';
+import { createCerebras } from '@ai-sdk/cerebras';
 import { generateText } from 'ai';
-import { ModelProvider, InteractionOptions, ModelResponse } from './BaseProvider.ts';
+import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.ts';
 
 export class CerebrasProvider extends ModelProvider {
   name = 'Cerebras';
   provider = 'cerebras';
 
-  async chat(message: string, options: InteractionOptions): Promise<ModelResponse> {
-    const ai = createOpenAI({
+  async chat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
+    const ai = createCerebras({
       apiKey: this.apiKey,
-      baseURL: this.config.baseURL || 'https://api.cerebras.ai/v1',
     });
 
     const { text, usage } = await generateText({
       model: ai(options.modelId),
-      prompt: message,
+      messages: messages.map(m => ({
+        role: m.role as any,
+        content: m.content
+      })),
     });
 
     return {

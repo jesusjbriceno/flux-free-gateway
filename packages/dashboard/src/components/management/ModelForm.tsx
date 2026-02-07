@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import { Lock, Globe, Save, X, RefreshCw } from 'lucide-react';
 
 interface ModelFormProps {
   initialData?: any;
@@ -6,16 +7,73 @@ interface ModelFormProps {
   onCancel: () => void;
 }
 
+const PROVIDERS = [
+  { 
+    id: 'openai', 
+    name: 'OpenAI', 
+    icon: '🤖', 
+    description: 'GPT-4o, GPT-3.5 Turbo',
+    models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo', 'gpt-3.5-turbo']
+  },
+  { 
+    id: 'anthropic', 
+    name: 'Anthropic', 
+    icon: '🧠', 
+    description: 'Claude 3.5 Sonnet, Opus',
+    models: ['claude-3-5-sonnet-20240620', 'claude-3-opus-20240229', 'claude-3-sonnet-20240229', 'claude-3-haiku-20240307']
+  },
+  { 
+    id: 'google', 
+    name: 'Google', 
+    icon: '🎨', 
+    description: 'Gemini 1.5 Pro, Flash',
+    models: ['gemini-1.5-pro', 'gemini-1.5-flash', 'gemini-pro']
+  },
+  { 
+    id: 'groq', 
+    name: 'Groq', 
+    icon: '⚡', 
+    description: 'Llama 3, Mixtral (Fast)',
+    models: ['llama3-70b-8192', 'llama3-8b-8204', 'mixtral-8x7b-32768', 'gemma-7b-it']
+  },
+  { 
+    id: 'cerebras', 
+    name: 'Cerebras', 
+    icon: '🚀', 
+    description: 'Llama 3.1 (Ultra Fast)',
+    models: ['llama3.1-70b', 'llama3.1-8b']
+  },
+  { 
+    id: 'openrouter', 
+    name: 'OpenRouter', 
+    icon: '🌐', 
+    description: 'Acceso a +100 modelos',
+    models: ['openai/gpt-4o', 'anthropic/claude-3.5-sonnet', 'meta-llama/llama-3.1-405b']
+  },
+  { 
+    id: 'other', 
+    name: 'Otro / Local', 
+    icon: '🛠️', 
+    description: 'Ollama, LocalAI, etc.',
+    models: []
+  }
+];
+
 export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onCancel }) => {
   const [formData, setFormData] = useState({
     name: initialData?.name || '',
-    provider: initialData?.provider || 'OpenAI',
+    provider: initialData?.provider || 'openai',
     providerKey: initialData?.providerKey || '',
     priority: initialData?.priority || 0,
     status: initialData?.status || 'ACTIVE',
     config: initialData?.config || {}
   });
   const [loading, setLoading] = useState(false);
+
+  const selectedProviderMeta = useMemo(() => 
+    PROVIDERS.find(p => p.id === formData.provider) || PROVIDERS[0], 
+    [formData.provider]
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,47 +86,57 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Nombre del Modelo</label>
-          <input 
-            type="text"
-            required
-            value={formData.name}
-            onChange={e => setFormData({...formData, name: e.target.value})}
-            className="w-full px-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-bold"
-            placeholder="gpt-4o, claude-3-opus..."
-          />
-        </div>
-        <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Proveedor</label>
-          <select 
-            value={formData.provider}
-            onChange={e => setFormData({...formData, provider: e.target.value})}
-            className="w-full px-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-bold appearance-none"
-          >
-            <option value="OpenAI">OpenAI</option>
-            <option value="Anthropic">Anthropic</option>
-            <option value="Google">Google (Gemini)</option>
-            <option value="Mistral">Mistral</option>
-          </select>
+    <form onSubmit={handleSubmit} className="space-y-8">
+      {/* Visual Provider Selector */}
+      <div className="space-y-4">
+        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">
+          Seleccionar Proveedor
+        </label>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          {PROVIDERS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setFormData({ ...formData, provider: p.id, name: p.models[0] || formData.name })}
+              className={`flex flex-col items-center p-4 rounded-2xl border transition-all group ${
+                formData.provider === p.id 
+                  ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/20' 
+                  : 'bg-white/50 dark:bg-black/20 border-gray-100 dark:border-white/5 text-slate-500 dark:text-slate-400 hover:border-blue-500/50 hover:bg-blue-50/50 dark:hover:bg-blue-500/5'
+              }`}
+            >
+              <span className="text-2xl mb-2 group-hover:scale-110 transition-transform">{p.icon}</span>
+              <span className="font-bold text-xs">{p.name}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="space-y-2">
-        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Proveedor API Key (o Secret)</label>
-        <input 
-          type="password"
-          required={!initialData}
-          value={formData.providerKey}
-          onChange={e => setFormData({...formData, providerKey: e.target.value})}
-          className="w-full px-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-mono"
-          placeholder={initialData ? "••••••••••••••••" : "sk-..."}
-        />
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Model ID / Name */}
+        <div className="space-y-2">
+          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">ID del Modelo</label>
+          <div className="relative">
+            <input 
+              type="text"
+              required
+              list="model-suggestions"
+              value={formData.name}
+              onChange={e => setFormData({...formData, name: e.target.value})}
+              className="w-full px-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-bold"
+              placeholder="Ej: gpt-4o"
+            />
+            <datalist id="model-suggestions">
+              {selectedProviderMeta.models.map(m => (
+                <option key={m} value={m} />
+              ))}
+            </datalist>
+          </div>
+          <p className="text-[10px] text-slate-400 ml-1 italic line-clamp-1">
+            {selectedProviderMeta.description}
+          </p>
+        </div>
+
+        {/* Priority */}
         <div className="space-y-2">
           <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Prioridad (0-100)</label>
           <input 
@@ -80,41 +148,86 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
             className="w-full px-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-bold"
           />
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Secret / API Key */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Estado</label>
-          <div className="flex p-1 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl">
-            <button
-              type="button"
-              onClick={() => setFormData({...formData, status: 'ACTIVE'})}
-              className={`flex-1 py-3 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${formData.status === 'ACTIVE' ? 'bg-green-500 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
-            >
-              Activo
-            </button>
-            <button
-              type="button"
-              onClick={() => setFormData({...formData, status: 'INACTIVE'})}
-              className={`flex-1 py-3 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${formData.status === 'INACTIVE' ? 'bg-slate-500 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
-            >
-              Inactivo
-            </button>
+          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">API Key / Secret</label>
+          <div className="relative group">
+            <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
+              <Lock size={18} />
+            </div>
+            <input 
+              type="password"
+              required={!initialData}
+              value={formData.providerKey}
+              onChange={e => setFormData({...formData, providerKey: e.target.value})}
+              className="w-full pl-12 pr-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-mono"
+              placeholder={initialData ? "Dejar vacío para mantener actual" : "sk-..."}
+            />
+          </div>
+        </div>
+
+        {/* Base URL (Optional) */}
+        <div className="space-y-2">
+          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Base URL (Opcional)</label>
+          <div className="relative group">
+            <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
+              <Globe size={18} />
+            </div>
+            <input 
+              type="text"
+              value={formData.config?.baseURL || ''}
+              onChange={e => setFormData({...formData, config: { ...formData.config, baseURL: e.target.value }})}
+              className="w-full pl-12 pr-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-mono text-sm"
+              placeholder="https://api.openai.com/v1"
+            />
           </div>
         </div>
       </div>
 
-      <div className="flex gap-4 pt-4">
+      {/* Status Toggle */}
+      <div className="space-y-2">
+        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Estado del Modelo</label>
+        <div className="flex p-1 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl w-fit min-w-[200px]">
+          <button
+            type="button"
+            onClick={() => setFormData({...formData, status: 'ACTIVE'})}
+            className={`flex-1 py-3 px-6 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${formData.status === 'ACTIVE' ? 'bg-green-500 text-white shadow-lg shadow-green-500/20' : 'text-slate-400 hover:text-slate-600'}`}
+          >
+            Activo
+          </button>
+          <button
+            type="button"
+            onClick={() => setFormData({...formData, status: 'INACTIVE'})}
+            className={`flex-1 py-3 px-6 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${formData.status === 'INACTIVE' ? 'bg-slate-500 text-white shadow-lg shadow-slate-500/20' : 'text-slate-400 hover:text-slate-600'}`}
+          >
+            Inactivo
+          </button>
+        </div>
+      </div>
+
+      <div className="flex gap-4 pt-6">
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 px-8 py-4 rounded-2xl border border-gray-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-bold hover:bg-gray-50 dark:hover:bg-white/5 transition-all"
+          className="flex-1 px-8 py-5 rounded-2xl border border-gray-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-black tracking-widest uppercase hover:bg-gray-50 dark:hover:bg-white/5 transition-all text-xs flex items-center justify-center gap-2"
         >
+          <X size={16} strokeWidth={3} />
           Cancelar
         </button>
         <button
           type="submit"
-          disabled={loading}
-          className="flex-1 px-8 py-4 rounded-2xl bg-blue-600 text-white font-black tracking-wide hover:bg-blue-700 transition-all shadow-xl shadow-blue-500/20 disabled:opacity-50"
+          disabled={loading || !formData.name}
+          className="flex-1 px-8 py-5 rounded-2xl bg-indigo-600 text-white font-black tracking-widest uppercase hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/20 disabled:opacity-50 text-xs flex items-center justify-center gap-2"
         >
-          {loading ? 'Guardando...' : initialData ? 'Actualizar Modelo' : 'Crear Modelo'}
+          {loading ? (
+            <RefreshCw size={16} strokeWidth={3} className="animate-spin" />
+          ) : (
+            <Save size={16} strokeWidth={3} />
+          )}
+          {initialData ? 'Actualizar' : 'Guardar'}
         </button>
       </div>
     </form>

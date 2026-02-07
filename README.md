@@ -48,8 +48,10 @@ We follow a **TDD (Test-Driven Development)** approach using the native Node.js 
 
 ## 📚 Documentation
 
-- [Google OAuth Setup Guide](file:///d:/WF/ai-agent/docs/es/google-oauth.es.md)
-- [Agent Guidelines (AGENTS.md)](file:///d:/WF/ai-agent/AGENTS.md)
+- [Google OAuth Guide](file:///d:/WF/ai-agent/docs/google-oauth.md)
+- [Application Authentication Guide](file:///d:/WF/ai-agent/docs/auth-apps.md)
+- [Chat API Documentation](file:///d:/WF/ai-agent/docs/chat-api.md)
+- [Agent Guide (AGENTS.md)](file:///d:/WF/ai-agent/AGENTS.md)
 - [Multi-language Support](file:///d:/WF/ai-agent/packages/dashboard/src/i18n/ui.ts)
 
 ## 📄 License

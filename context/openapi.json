@@ -85,9 +85,48 @@
         }
       }
     },
+    "/auth/app": {
+      "post": {
+        "summary": "Application Login (ClientId/Secret)",
+        "description": "Exchange application credentials for a JWT token to be used in /api/v1/chat.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientId": { "type": "string" },
+                  "clientSecret": { "type": "string" }
+                },
+                "required": ["clientId", "clientSecret"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": { "type": "string" },
+                    "expires_in": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
     "/api/v1/chat": {
       "post": {
         "summary": "Chat with a rotated model",
+        "description": "Supports multi-turn conversations with a history of messages, or a single prompt for backward compatibility.",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "required": true,
@@ -96,9 +135,17 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "message": { "type": "string" }
+                  "message": { "type": "string", "description": "Deprecated: Use 'messages' for multi-turn support." },
+                  "messages": {
+                    "type": "array",
+                    "items": { "$ref": "#/components/schemas/Message" },
+                    "description": "Array of messages representing the conversation history."
+                  }
                 },
-                "required": ["message"]
+                "oneOf": [
+                  { "required": ["message"] },
+                  { "required": ["messages"] }
+                ]
               }
             }
           }
@@ -108,7 +155,22 @@
             "description": "Chat response",
             "content": {
               "application/json": {
-                "schema": { "type": "object" }
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": { "type": "string" },
+                    "usage": {
+                      "type": "object",
+                      "properties": {
+                        "promptTokens": { "type": "integer" },
+                        "completionTokens": { "type": "integer" },
+                        "totalTokens": { "type": "integer" }
+                      }
+                    },
+                    "model_used": { "type": "string" },
+                    "provider": { "type": "string" }
+                  }
+                }
               }
             }
           }
@@ -198,7 +260,14 @@
         "summary": "List all applications",
         "security": [{ "bearerAuth": [] }],
         "responses": {
-          "200": { "description": "List of apps" }
+          "200": { 
+            "description": "List of apps",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Application" } }
+              }
+            }
+          }
         }
       },
       "post": {
@@ -208,11 +277,7 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": { "name": { "type": "string" } },
-                "required": ["name"]
-              }
+              "schema": { "$ref": "#/components/schemas/CreateApplication" }
             }
           }
         },
@@ -222,6 +287,33 @@
       }
     },
     "/api/v1/admin/apps/{id}": {
+      "patch": {
+        "summary": "Update an application",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateApplication" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "App updated" }
+        }
+      },
+      "post": {
+        "summary": "Rotate application secret",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Secret rotated" }
+        }
+      },
       "delete": {
         "summary": "Delete an application",
         "security": [{ "bearerAuth": [] }],
@@ -238,11 +330,35 @@
             "summary": "List all users (whitelist)",
             "security": [{ "bearerAuth": [] }],
             "responses": {
-                "200": { "description": "List of users" }
+                "200": { 
+                  "description": "List of users",
+                   "content": {
+                    "application/json": {
+                      "schema": { "type": "array", "items": { "$ref": "#/components/schemas/User" } }
+                    }
+                  }
+                }
             }
         }
     },
     "/api/v1/admin/users/{id}": {
+        "patch": {
+          "summary": "Update a user role/pref",
+          "security": [{ "bearerAuth": [] }],
+          "parameters": [
+            { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UpdateUser" }
+              }
+            }
+          },
+          "responses": {
+            "200": { "description": "User updated" }
+          }
+        },
         "delete": {
             "summary": "Remove a user from whitelist",
             "security": [{ "bearerAuth": [] }],
@@ -264,6 +380,14 @@
       }
     },
     "schemas": {
+      "Message": {
+        "type": "object",
+        "required": ["role", "content"],
+        "properties": {
+          "role": { "type": "string", "enum": ["system", "user", "assistant"] },
+          "content": { "type": "string" }
+        }
+      },
       "AIModel": {
         "type": "object",
         "properties": {
@@ -296,6 +420,48 @@
           "priority": { "type": "integer" },
           "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "ERROR"] },
           "config": { "type": "object" }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string" },
+          "name": { "type": "string", "nullable": true },
+          "role": { "type": "string", "enum": ["ROOT", "ADMIN", "APP"] },
+          "lang_preference": { "type": "string", "enum": ["ES", "EN", "IT", "FR", "PT", "DE"] }
+        }
+      },
+      "UpdateUser": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "role": { "type": "string", "enum": ["ADMIN", "APP"] },
+          "lang_preference": { "type": "string", "enum": ["ES", "EN", "IT", "FR", "PT", "DE"] }
+        }
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "clientId": { "type": "string" },
+          "clientSecret": { "type": "string" },
+          "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "ERROR"] }
+        }
+      },
+      "CreateApplication": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" }
+        }
+      },
+      "UpdateApplication": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "ERROR"] }
         }
       }
     }

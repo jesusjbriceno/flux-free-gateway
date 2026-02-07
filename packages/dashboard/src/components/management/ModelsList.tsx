@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../ui/Modal';
 import { ModelForm } from './ModelForm';
+import { Cpu, Pencil, Trash2 } from 'lucide-react';
 
 interface AIModel {
   id: string;
@@ -94,6 +95,31 @@ export const ModelsList = ({ translations }: Props) => {
     }
   };
 
+  const handleToggleStatus = async (model: AIModel) => {
+    try {
+      const apiUrl = import.meta.env.PUBLIC_API_URL || '';
+      const token = localStorage.getItem('aura_token');
+      const newStatus = model.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      
+      const response = await fetch(`${apiUrl}/api/v1/admin/models/${model.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      if (!response.ok) throw new Error('Failed to update status');
+      
+      // Update local state for immediate feedback
+      setModels(prev => prev.map(m => m.id === model.id ? { ...m, status: newStatus as any } : m));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error al cambiar estado');
+      await fetchModels(); // Revert on failure
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (!confirm('¿Estás seguro de eliminar este modelo?')) return;
     
@@ -159,8 +185,8 @@ export const ModelsList = ({ translations }: Props) => {
                 <tr key={model.id} className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors group">
                   <td className="px-8 py-6">
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-black/20 border border-slate-100 dark:border-white/5 flex items-center justify-center font-black text-slate-400 group-hover:text-blue-500 transition-colors shadow-inner">
-                        {model.provider[0].toUpperCase()}
+                      <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-black/20 border border-slate-100 dark:border-white/5 flex items-center justify-center font-black text-xl shadow-inner group-hover:scale-110 transition-transform duration-500">
+                        {model.provider === 'openai' ? '🤖' : model.provider === 'anthropic' ? '🧠' : model.provider === 'google' ? '🎨' : model.provider === 'groq' ? '⚡' : model.provider === 'cerebras' ? '🚀' : '🛠️'}
                       </div>
                       <div>
                         <p className="font-bold text-gray-800 dark:text-gray-200">{model.name}</p>
@@ -169,16 +195,30 @@ export const ModelsList = ({ translations }: Props) => {
                     </div>
                   </td>
                   <td className="px-8 py-6">
-                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400">{model.provider}</span>
+                    <span className="text-sm font-bold text-gray-600 dark:text-gray-400 capitalize">{model.provider}</span>
                   </td>
                   <td className="px-8 py-6">
-                    <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${
-                      model.status === 'ACTIVE' 
-                        ? 'bg-green-500/10 text-green-600 border border-green-500/20' 
-                        : 'bg-gray-500/10 text-gray-600 border border-gray-500/20'
-                    }`}>
-                      {model.status}
-                    </span>
+                    <button
+                      onClick={() => handleToggleStatus(model)}
+                      className="group/toggle flex items-center gap-3 focus:outline-none"
+                    >
+                      <div className={`relative w-12 h-6 rounded-full transition-all duration-500 p-1 flex items-center shadow-inner ${
+                        model.status === 'ACTIVE' 
+                          ? 'bg-green-500/80 shadow-green-900/40' 
+                          : 'bg-gray-400/40 dark:bg-white/10'
+                      }`}>
+                        <div className={`w-4 h-4 rounded-full bg-white shadow-lg transform transition-transform duration-500 flex items-center justify-center ${
+                          model.status === 'ACTIVE' ? 'translate-x-6' : 'translate-x-0'
+                        }`}>
+                          {model.status === 'ACTIVE' && <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />}
+                        </div>
+                      </div>
+                      <span className={`text-[10px] font-black tracking-widest uppercase transition-colors duration-500 ${
+                        model.status === 'ACTIVE' ? 'text-green-600 dark:text-green-400' : 'text-gray-400 opacity-50'
+                      }`}>
+                        {model.status}
+                      </span>
+                    </button>
                   </td>
                   <td className="px-8 py-6">
                     <span className="text-lg font-black text-gray-700 dark:text-gray-300">{model.priority}</span>
@@ -190,17 +230,17 @@ export const ModelsList = ({ translations }: Props) => {
                           setSelectedModel(model);
                           setIsModalOpen(true);
                         }}
-                        className="p-2 rounded-lg bg-gray-100 dark:bg-white/5 hover:bg-blue-500 hover:text-white transition-all text-gray-400"
+                        className="p-2.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-blue-500 hover:text-white transition-all text-gray-400 group/btn"
                         title="Editar Modelo"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        <Pencil size={18} strokeWidth={2.5} className="group-hover/btn:scale-110 transition-transform" />
                       </button>
                       <button 
                         onClick={() => handleDelete(model.id)}
-                        className="p-2 rounded-lg bg-gray-100 dark:bg-white/5 hover:bg-red-500 hover:text-white transition-all text-gray-400"
+                        className="p-2.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-red-500 hover:text-white transition-all text-gray-400 group/btn"
                         title="Eliminar Modelo"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                        <Trash2 size={18} strokeWidth={2.5} className="group-hover/btn:scale-110 transition-transform" />
                       </button>
                     </div>
                   </td>

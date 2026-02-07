@@ -47,6 +47,8 @@ Utilizamos **TDD (Test-Driven Development)** con el test runner nativo de Node.j
 ## 📚 Documentación
 
 - [Guía de Google OAuth](file:///d:/WF/ai-agent/docs/es/google-oauth.es.md)
+- [Autenticación de Aplicaciones](file:///d:/WF/ai-agent/docs/es/auth-apps.es.md)
+- [Consumo de API de Chat](file:///d:/WF/ai-agent/docs/es/chat-api.es.md)
 - [Guía para Agentes (AGENTS.md)](file:///d:/WF/ai-agent/AGENTS.md)
 - [Testing y Cobertura (docs/es/testing.md)](file:///d:/WF/ai-agent/docs/es/testing.md)
 

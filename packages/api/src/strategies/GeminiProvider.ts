@@ -1,20 +1,23 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { generateText } from 'ai';
-import { ModelProvider, InteractionOptions, ModelResponse } from './BaseProvider.ts';
+import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.ts';
 
 export class GeminiProvider extends ModelProvider {
   name = 'Google Gemini';
   provider = 'google';
 
-  async chat(message: string, options: InteractionOptions): Promise<ModelResponse> {
+  async chat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
     const ai = createGoogleGenerativeAI({
       apiKey: this.apiKey,
       baseURL: this.config.baseURL,
     });
 
     const { text, usage } = await generateText({
-      model: ai(options.modelId || 'gemini-3-flash-preview'),
-      prompt: message,
+      model: ai(options.modelId || 'gemini-3-flash'),
+      messages: messages.map(m => ({
+        role: m.role as any,
+        content: m.content
+      })),
     });
 
     return {

@@ -2,21 +2,17 @@ import { Elysia } from 'elysia';
 import { cors } from '@elysiajs/cors';
 import { securityMiddleware } from './middleware/security.ts';
 import { authGuard } from './middleware/auth.ts';
-import { authService } from './services/auth.ts';
-import { adminService } from './services/admin.ts';
-import { ModelManager } from './core/ModelManager.ts';
-
-const modelManager = new ModelManager();
-await modelManager.syncModels();
+import { authRoutes } from './routes/auth.ts';
+import { adminRoutes } from './routes/admin/index.ts';
+import { chatRoutes } from './routes/chat.ts';
 
 const app = new Elysia()
   .use(cors())
   .use(securityMiddleware)
-  .use(authService)
+  .use(authRoutes)
   .get('/', () => ({ status: 'Aura-Free-Gateway API is online' }))
   .get('/health', async () => {
     try {
-      // Basic check to see if DB is reachable
       const { default: prisma } = await import('./db.ts');
       await prisma.$queryRaw`SELECT 1`;
       return { 
@@ -35,19 +31,8 @@ const app = new Elysia()
   .group('/api/v1', (group) =>
     group
       .use(authGuard)
-      .use(adminService)
-      .post('/chat', async ({ body }) => {
-        const { message } = body as { message: string };
-        const { model, provider } = await modelManager.getRotatedModel();
-        
-        const response = await provider.chat(message, { modelId: model.name });
-        
-        return {
-          ...response,
-          model_used: model.name,
-          provider: model.provider
-        };
-      })
+      .use(adminRoutes)
+      .use(chatRoutes)
   )
   .listen(process.env.PORT || 3000);
 

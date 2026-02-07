@@ -1,13 +1,11 @@
 ---
-import { getLangFromUrl, useTranslations, defaultLang } from '../i18n/utils';
-import ThemeToggle from '../components/ui/ThemeToggle.astro';
+import BaseHead from '../components/layout/BaseHead.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import { getLangFromUrl } from '../i18n/utils';
 import '../styles/global.css';
 
 const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
-const base = lang === defaultLang ? '' : `/${lang}`;
-
-const { isLoggedIn = false } = Astro.locals;
 
 interface Props {
 	title: string;
@@ -19,174 +17,15 @@ const { title } = Astro.props;
 <!doctype html>
 <html lang={lang} class="scroll-smooth">
 	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/png" href="/favicon.png" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
-		<meta name="generator" content={Astro.generator} />
-		<title>{title} | Aura</title>
-        <script is:inline>
-            // On page load or when changing themes, best to add inline in `head` to avoid FOUC
-            if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'light');
-            }
-
-            // Sync auth token from cookie to localStorage (if exists)
-            const token = document.cookie.split('; ').find(row => row.startsWith('aura_token='))?.split('=')[1];
-            if (token) {
-                localStorage.setItem('aura_token', token);
-            }
-        </script>
+		<BaseHead title={title} />
 	</head>
 	<body class="transition-all duration-500 bg-[var(--background)] min-h-screen flex flex-col antialiased">
-		<header id="main-header" class="sticky top-0 z-[60] transition-all duration-300 border-b border-transparent py-4">
-			<div class="container mx-auto px-6 flex justify-between items-center">
-				<a href={`${base}/`} class="flex items-center gap-2.5 group cursor-pointer text-decoration-none">
-                    <div class="w-10 h-10 premium-gradient rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        <img src="/logo.png?v=1.1" alt="Aura Logo" class="w-7 h-7 object-contain brightness-0 invert" />
-                    </div>
-				    <h1 class="text-2xl font-black text-[var(--foreground)] font-outfit tracking-tighter">Aura</h1>
-                </a>
-				<div class="flex items-center space-x-6">
-					<nav id="nav-links" class="hidden items-center space-x-2">
-                        <!-- Navigation links moved to ManagementMenu for admin area -->
-					</nav>
-
-                    <div class="flex items-center gap-3">
-                        <ThemeToggle />
-                        <div id="auth-section" class="flex items-center">
-                            <!-- Loaded by script -->
-                            <div class="h-10 w-24 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-xl hidden" id="header-skeleton"></div>
-                            <a href={`${base}/login`} id="login-link" class="px-6 py-2.5 premium-gradient text-white rounded-xl font-bold text-sm shadow-xl shadow-blue-500/20 hover:shadow-blue-500/40 hover:-translate-y-0.5 transition-all active:scale-95 hidden whitespace-nowrap">
-                                {t('auth.login')}
-                            </a>
-                        </div>
-                    </div>
-				</div>
-			</div>
-		</header>
-
-        <script>
-            // Header scroll effect
-            const header = document.getElementById('main-header');
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 20) {
-                    header?.classList.add('bg-[var(--glass-bg)]', 'backdrop-blur-md', 'border-[var(--card-border)]', 'shadow-sm', 'py-3');
-                    header?.classList.remove('py-4', 'border-transparent');
-                } else {
-                    header?.classList.remove('bg-[var(--glass-bg)]', 'backdrop-blur-md', 'border-[var(--card-border)]', 'shadow-sm', 'py-3');
-                    header?.classList.add('py-4', 'border-transparent');
-                }
-            });
-
-			function decodeJwt(token: string) {
-				try {
-					const base64Url = token.split('.')[1];
-					const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-					const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-						return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-					}).join(''));
-					return JSON.parse(jsonPayload);
-				} catch (e) {
-					return null;
-				}
-			}
-
-            function updateAuthUI() {
-                const token = localStorage.getItem('aura_token');
-				const authSection = document.getElementById('auth-section');
-				const navLinks = document.getElementById('nav-links');
-				const loginLink = document.getElementById('login-link');
-				const skeleton = document.getElementById('header-skeleton');
-                
-                if (token) {
-					const user = decodeJwt(token);
-					if (user && authSection && navLinks) {
-						navLinks.classList.remove('hidden');
-						navLinks.classList.add('flex');
-						loginLink?.classList.add('hidden');
-						skeleton?.classList.add('hidden');
-						
-						authSection.innerHTML = `
-							<div class="flex items-center gap-4 ml-2 pl-4 border-l border-[var(--card-border)]">
-								<div class="hidden md:flex flex-col items-end text-right">
-									<span class="text-xs font-black text-[var(--foreground)] leading-none mb-1">${user.name || 'Admin'}</span>
-									<span class="text-[9px] text-blue-500 dark:text-blue-400 font-black uppercase tracking-widest opacity-80">${user.role}</span>
-								</div>
-								<div class="group relative">
-									<div class="w-10 h-10 rounded-xl overflow-hidden border-2 border-white dark:border-slate-800 shadow-md group-hover:border-blue-500 transition-all cursor-pointer">
-										<img src="${user.picture || 'https://ui-avatars.com/api/?name=' + (user.name || 'A') + '&background=0D8ABC&color=fff'}" 
-											 alt="${user.name}" 
-											 class="w-full h-full object-cover"
-											 onerror="this.src='https://ui-avatars.com/api/?name=User&background=0D8ABC&color=fff'"
-										/>
-									</div>
-								</div>
-								<button id="logout-btn" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-all active:scale-90" title="Cerrar Sesión">
-									<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-								</button>
-							</div>
-						`;
-
-						document.getElementById('logout-btn')?.addEventListener('click', () => {
-							localStorage.removeItem('aura_token');
-							document.cookie = "aura_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-							window.location.href = '/';
-						});
-					} else {
-						showLoggedOutUI();
-					}
-                } else {
-					showLoggedOutUI();
-				}
-            }
-
-			function showLoggedOutUI() {
-				const navLinks = document.getElementById('nav-links');
-				const loginLink = document.getElementById('login-link');
-				const authSection = document.getElementById('auth-section');
-				
-				navLinks?.classList.add('hidden');
-				navLinks?.classList.remove('flex');
-				loginLink?.classList.remove('hidden');
-				
-				if (authSection && !document.getElementById('login-link')) {
-					authSection.innerHTML = `<a href="/login" class="px-6 py-2.5 premium-gradient text-white rounded-xl font-bold text-sm shadow-xl shadow-blue-500/20 hover:shadow-blue-500/40 hover:-translate-y-0.5 transition-all active:scale-95">Login</a>`;
-				}
-			}
-
-			// Initialize
-			updateAuthUI();
-
-			window.addEventListener('storage', (e) => {
-				if (e.key === 'aura_token') updateAuthUI();
-			});
-        </script>
+		<Header />
+		
 		<main class="py-16 flex-grow">
 			<slot />
 		</main>
 
-        <footer class="mt-auto border-t border-[var(--card-border)] py-16 bg-white dark:bg-slate-950/50">
-            <div class="container mx-auto px-6">
-                <div class="flex flex-col md:flex-row justify-between items-center gap-8">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 premium-gradient rounded-lg flex items-center justify-center opacity-80">
-                            <img src="/logo.png?v=1.1" alt="Aura Logo" class="w-5 h-5 object-contain brightness-0 invert" />
-                        </div>
-                        <span class="text-lg font-bold text-[var(--foreground)] font-outfit">Aura Gateway</span>
-                    </div>
-                    <p class="text-[var(--foreground-muted)] text-sm font-medium">© 2026 Aura Gateway. {t('footer.rights')}</p>
-                    <div class="flex gap-6">
-                        <a href={`${base}/docs`} class="text-sm font-bold text-[var(--foreground-muted)] hover:text-blue-500 transition-colors">{t('nav.docs')}</a>
-                        <a href="https://github.com/aura" class="text-sm font-bold text-[var(--foreground-muted)] hover:text-blue-500 transition-colors">GitHub</a>
-                    </div>
-                </div>
-            </div>
-        </footer>
+		<Footer />
 	</body>
 </html>

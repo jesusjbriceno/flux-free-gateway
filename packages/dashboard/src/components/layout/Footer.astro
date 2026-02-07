@@ -1,0 +1,25 @@
+---
+import { getLangFromUrl, useTranslations, defaultLang } from '../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const base = lang === defaultLang ? '' : `/${lang}`;
+---
+
+<footer class="mt-auto border-t border-[var(--card-border)] py-16 bg-white dark:bg-slate-950/50">
+    <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 flex items-center justify-center opacity-80">
+                    <img src="/logo.png?v=1.1" alt="Aura Logo" class="w-5 h-5 object-contain" />
+                </div>
+                <span class="text-lg font-bold text-[var(--foreground)] font-outfit">Aura Gateway</span>
+            </div>
+            <p class="text-[var(--foreground-muted)] text-sm font-medium">© 2026 Aura Gateway. {t('footer.rights')}</p>
+            <div class="flex gap-6">
+                <a href={`${base}/docs`} class="text-sm font-bold text-[var(--foreground-muted)] hover:text-blue-500 transition-colors">{t('nav.docs')}</a>
+                <a href="https://github.com/aura" class="text-sm font-bold text-[var(--foreground-muted)] hover:text-blue-500 transition-colors">GitHub</a>
+            </div>
+        </div>
+    </div>
+</footer>
