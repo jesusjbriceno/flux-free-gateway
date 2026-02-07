@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
 export const UserSchema = z.object({
-  email: z.string().email().refine((e) => e.endsWith('@gmail.com'), {
-    message: 'Only @gmail.com accounts are allowed',
-  }),
+  email: z.string().email(),
+  name: z.string().optional(),
+  role: z.enum(['ROOT', 'ADMIN', 'APP']).default('APP'),
+  lang_preference: z.enum(['ES', 'EN', 'IT', 'FR', 'PT', 'DE']).default('ES'),
 });
 
 export const ModelSchema = z.object({
@@ -11,10 +12,15 @@ export const ModelSchema = z.object({
   provider: z.string().min(1),
   providerKey: z.string().min(1),
   priority: z.number().int().min(0),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'ERROR']).default('ACTIVE'),
+  config: z.any().optional(),
 });
 
 export const ApplicationSchema = z.object({
   name: z.string().min(1),
+  clientId: z.string().optional(),
+  clientSecret: z.string().optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'ERROR']).default('ACTIVE'),
 });
 
 export const ChatRequestSchema = z.object({

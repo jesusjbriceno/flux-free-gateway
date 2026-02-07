@@ -1,0 +1,303 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Aura-Free-Gateway API",
+    "version": "1.0.0",
+    "description": "API for model rotation system to maximize free-tier usage across multiple providers."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local server"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Root status",
+        "responses": {
+          "200": {
+            "description": "API is online",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "Health status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string" },
+                    "database": { "type": "string" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/google": {
+      "get": {
+        "summary": "Start Google OAuth flow",
+        "responses": {
+          "302": {
+            "description": "Redirects to Google"
+          }
+        }
+      }
+    },
+    "/auth/google/callback": {
+      "get": {
+        "summary": "Google OAuth callback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirects to dashboard with token"
+          },
+          "400": { "description": "Code missing" },
+          "401": { "description": "Failed to exchange code or user not authorized" },
+          "403": { "description": "Invalid domain" }
+        }
+      }
+    },
+    "/api/v1/chat": {
+      "post": {
+        "summary": "Chat with a rotated model",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": { "type": "string" }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Chat response",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/stats": {
+      "get": {
+        "summary": "Get admin statistics",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Stats",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/models": {
+      "get": {
+        "summary": "List all models",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "List of models",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/AIModel" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new model",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateAIModel" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Model created" },
+          "400": { "description": "Invalid key or data" }
+        }
+      }
+    },
+    "/api/v1/admin/models/{id}": {
+      "patch": {
+        "summary": "Update a model",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateAIModel" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Model updated" },
+          "400": { "description": "Invalid key" }
+        }
+      },
+      "delete": {
+        "summary": "Delete a model",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Model deleted" }
+        }
+      }
+    },
+    "/api/v1/admin/apps": {
+      "get": {
+        "summary": "List all applications",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "List of apps" }
+        }
+      },
+      "post": {
+        "summary": "Create an application",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "name": { "type": "string" } },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "App created" }
+        }
+      }
+    },
+    "/api/v1/admin/apps/{id}": {
+      "delete": {
+        "summary": "Delete an application",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "App deleted" }
+        }
+      }
+    },
+    "/api/v1/admin/users": {
+        "get": {
+            "summary": "List all users (whitelist)",
+            "security": [{ "bearerAuth": [] }],
+            "responses": {
+                "200": { "description": "List of users" }
+            }
+        }
+    },
+    "/api/v1/admin/users/{id}": {
+        "delete": {
+            "summary": "Remove a user from whitelist",
+            "security": [{ "bearerAuth": [] }],
+            "parameters": [
+                { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+            ],
+            "responses": {
+                "200": { "description": "User deleted" }
+            }
+        }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "AIModel": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "provider": { "type": "string" },
+          "priority": { "type": "integer" },
+          "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "ERROR"] },
+          "config": { "type": "object", "nullable": true }
+        }
+      },
+      "CreateAIModel": {
+        "type": "object",
+        "required": ["name", "provider", "providerKey", "priority", "status"],
+        "properties": {
+          "name": { "type": "string" },
+          "provider": { "type": "string" },
+          "providerKey": { "type": "string" },
+          "priority": { "type": "integer" },
+          "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "ERROR"] },
+          "config": { "type": "object" }
+        }
+      },
+      "UpdateAIModel": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "provider": { "type": "string" },
+          "providerKey": { "type": "string" },
+          "priority": { "type": "integer" },
+          "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "ERROR"] },
+          "config": { "type": "object" }
+        }
+      }
+    }
+  }
+}

@@ -7,11 +7,11 @@
 ## 🚀 Features
 
 - **Model Rotation**: Strategy pattern to handle multiple AI providers (OpenAI, Anthropic, Google Gemini, Groq, Cerebras, OpenRouter).
-- **Admin Dashboard**: Built with Astro + React + Tailwind CSS v4.
+- **Admin Dashboard**: Unified premium table-based UI built with Astro + React + Tailwind CSS v4.
+- **Implementer-Focused Docs**: Technical documentation with focus on system extension and integration.
 - **Security**: Google OAuth 2.0 with strict @gmail.com whitelist.
 - **High Performance**: Powered by Bun, Redis caching, and PostgreSQL.
-- **Dockerized**: Easy deployment with Docker Compose.
-- **Multilingual**: Support for `es`, `en`, `it`, `fr`, `pt`, `de`.
+- **Full Localization**: Support for `es`, `en`, `it`, `fr`, `pt`, `de`.
 
 ## 🛠️ Stack
 

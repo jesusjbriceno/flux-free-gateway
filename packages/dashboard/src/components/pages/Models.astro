@@ -5,6 +5,9 @@ import Card from '../ui/Card.astro';
 import Button from '../ui/Button.astro';
 import Badge from '../ui/Badge.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
+import Container from '../ui/Container.astro';
+
+import { ModelsList } from '../management/ModelsList';
 
 interface Props {
     lang: keyof typeof languages;
@@ -13,74 +16,27 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const { isLoggedIn } = Astro.locals;
-
-// Mock data
-const models = [
-  { id: '1', name: 'GPT-4o Mini', provider: 'OpenAI', status: 'ACTIVE', priority: 1, type: 'Fast' },
-  { id: '2', name: 'Claude 3 Haiku', provider: 'Anthropic', status: 'ACTIVE', priority: 2, type: 'Stable' },
-  { id: '3', name: 'Llama 3.1 8B', provider: 'Groq', status: 'INACTIVE', priority: 3, type: 'OS' },
-];
 ---
 
-<div class="container mx-auto px-6">
+<Container>
     <SectionHeader 
         title={t('nav.models')}
         description={t('models.description')}
     >
         <div slot="actions">
-            {isLoggedIn && (
-                <Button>
-                    <span class="text-2xl leading-none mr-2">+</span>
-                    {t('models.add')}
-                </Button>
-            )}
+            <Button id="add-model-btn">
+                <span class="text-2xl leading-none mr-2">+</span>
+                {t('models.add')}
+            </Button>
         </div>
     </SectionHeader>
 
-    {isLoggedIn && (
-        <div class="mb-8 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-start gap-4">
-            <div class="text-blue-500 text-xl font-bold">ℹ️</div>
-            <div class="text-sm text-blue-700 dark:text-blue-300">
-                <p><strong>Nota para desarrolladores:</strong> Para agregar un nuevo tipo de proveedor, debe implementarse primero como <code>ModelProvider</code> en el código del API y luego configurarse aquí.</p>
-            </div>
+    <div class="mb-8 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-start gap-4">
+        <div class="text-blue-500 text-xl font-bold">ℹ️</div>
+        <div class="text-sm text-blue-700 dark:text-blue-300">
+            <p><strong>Nota para desarrolladores:</strong> Para agregar un nuevo tipo de proveedor, debe implementarse primero como <code>ModelProvider</code> en el código del API y luego configurarse aquí.</p>
         </div>
-    )}
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {models.map((model) => (
-            <Card class="group cursor-pointer relative overflow-hidden">
-                <div class:list={[
-                    "absolute top-0 right-0 w-32 h-32 -mr-16 -mt-16 rounded-full opacity-10 blur-2xl group-hover:opacity-20 transition-opacity",
-                    model.provider === 'OpenAI' ? 'bg-green-500' : 'bg-blue-500'
-                ]}></div>
-                
-                <div class="flex justify-between items-start mb-6">
-                    <div class="w-12 h-12 rounded-2xl bg-gray-50 dark:bg-black/20 flex items-center justify-center font-bold text-gray-400">
-                        {model.provider[0]}
-                    </div>
-                    <Badge variant={model.status === 'ACTIVE' ? 'success' : 'neutral'}>
-                        {model.status}
-                    </Badge>
-                </div>
-
-                <h3 class="text-xl font-bold mb-1 font-outfit">{model.name}</h3>
-                <p class="text-xs text-gray-500 uppercase tracking-widest mb-6 font-semibold">{model.provider} • {model.type}</p>
-
-                <div class="flex items-center justify-between pt-6 border-t border-gray-100 dark:border-white/5">
-                    <div class="flex flex-col">
-                        <span class="text-[10px] text-gray-400 uppercase font-bold tracking-tighter">{t('models.priority')}</span>
-                        <span class="text-lg font-black text-gray-700 dark:text-gray-200">{model.priority}</span>
-                    </div>
-                    
-                    {isLoggedIn && (
-                        <div class="flex gap-2">
-                            <button class="w-8 h-8 rounded-lg bg-gray-50 dark:bg-white/5 flex items-center justify-center hover:bg-blue-500 hover:text-white transition-colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                            </button>
-                        </div>
-                    )}
-                </div>
-            </Card>
-        ))}
     </div>
-</div>
+
+    <ModelsList client:load translations={{ priority: t('models.priority') }} />
+</Container>

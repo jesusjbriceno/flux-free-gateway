@@ -1,13 +1,38 @@
 ---
 interface Props {
   class?: string;
+  padding?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+  interactive?: boolean;
+  variant?: 'glass' | 'white' | 'solid';
 }
 
-const { class: className = '' } = Astro.props;
+const { 
+  class: className = '', 
+  padding = 'md', 
+  interactive = false,
+  variant = 'glass'
+} = Astro.props;
+
+const paddings = {
+  none: 'p-0',
+  sm: 'p-4',
+  md: 'p-6',
+  lg: 'p-10',
+  xl: 'p-12 md:p-16'
+};
+
+const variants = {
+  glass: 'glass-card border-[var(--card-border)]',
+  white: 'bg-white dark:bg-slate-900 border-[var(--card-border)] shadow-sm',
+  solid: 'bg-slate-50 dark:bg-white/5 border-[var(--border)]'
+};
 ---
 
 <div class:list={[
-  'glass-card rounded-[2rem] p-6 transition-all duration-300',
+  'rounded-[2rem] transition-all duration-300 relative overflow-hidden',
+  paddings[padding],
+  variants[variant],
+  interactive && 'hover:translate-y-[-8px] hover:shadow-2xl hover:shadow-blue-500/10 cursor-pointer',
   className
 ]}>
   <slot />

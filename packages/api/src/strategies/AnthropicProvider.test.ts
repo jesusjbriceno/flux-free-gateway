@@ -1,19 +1,34 @@
-import test from 'node:test';
-import assert from 'node:assert';
+import { test, expect, mock } from 'bun:test';
 import { AnthropicProvider } from './AnthropicProvider.ts';
 
+// Mock the modules before importing or using classes that use them
+mock.module('ai', () => ({
+  generateText: async () => ({
+    text: 'Hello [Anthropic Response]',
+    usage: {
+      inputTokens: 10,
+      outputTokens: 20,
+      totalTokens: 30
+    }
+  })
+}));
+
+mock.module('@ai-sdk/anthropic', () => ({
+  createAnthropic: () => () => 'mock-model'
+}));
+
 test('AnthropicProvider - should return standardized response', async () => {
-  const provider = new AnthropicProvider();
+  const provider = new AnthropicProvider('fake-key');
   const response = await provider.chat('Hello', { modelId: 'claude-3' });
   
-  assert.strictEqual(provider.name, 'Anthropic');
-  assert.ok(response.content.includes('[Anthropic Response]'));
-  assert.ok(response.content.includes('Hello'));
-  assert.strictEqual(typeof response.usage.totalTokens, 'number');
+  expect(provider.name).toBe('Anthropic');
+  expect(response.content).toContain('[Anthropic Response]');
+  expect(response.content).toContain('Hello');
+  expect(response.usage?.totalTokens).toBe(30);
 });
 
 test('AnthropicProvider - should handle options correctly', async () => {
-  const provider = new AnthropicProvider();
-  const response = await provider.chat('Test', { modelId: 'claude-2.1' });
-  assert.strictEqual(provider.provider, 'anthropic');
+  const provider = new AnthropicProvider('fake-key');
+  await provider.chat('Test', { modelId: 'claude-2.1' });
+  expect(provider.provider).toBe('anthropic');
 });

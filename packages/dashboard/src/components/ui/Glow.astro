@@ -1,0 +1,58 @@
+---
+interface Props {
+  color?: 'blue' | 'purple' | 'indigo' | 'cyan' | 'rose';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'center';
+  animate?: boolean;
+  class?: string;
+  opacity?: 'low' | 'medium' | 'high';
+}
+
+const { 
+  color = 'blue', 
+  size = 'md', 
+  position = 'center', 
+  animate = true, 
+  class: className = '',
+  opacity = 'medium'
+} = Astro.props;
+
+const colors = {
+  blue: 'bg-blue-500',
+  purple: 'bg-purple-500',
+  indigo: 'bg-indigo-500',
+  cyan: 'bg-cyan-500',
+  rose: 'bg-rose-500'
+};
+
+const sizes = {
+  sm: 'w-48 h-48 blur-2xl',
+  md: 'w-64 h-64 blur-3xl',
+  lg: 'w-96 h-96 blur-[100px]',
+  xl: 'w-[500px] h-[500px] blur-[120px]'
+};
+
+const positions = {
+  'top-left': 'top-0 left-0 -translate-x-1/2 -translate-y-1/2',
+  'top-right': 'top-0 right-0 translate-x-1/2 -translate-y-1/2',
+  'bottom-left': 'bottom-0 left-0 -translate-x-1/2 translate-y-1/2',
+  'bottom-right': 'bottom-0 right-0 translate-x-1/2 translate-y-1/2',
+  'center': 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'
+};
+
+const opacities = {
+  low: 'opacity-5',
+  medium: 'opacity-10',
+  high: 'opacity-20'
+};
+---
+
+<div class:list={[
+  'absolute rounded-full pointer-events-none -z-10 mix-blend-multiply dark:mix-blend-normal',
+  colors[color],
+  sizes[size],
+  positions[position],
+  opacities[opacity],
+  animate && (color === 'blue' ? 'animate-pulse' : 'animate-float'),
+  className
+]}></div>

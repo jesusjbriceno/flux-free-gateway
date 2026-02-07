@@ -5,11 +5,11 @@
 ## 🚀 Características
 
 - **Rotación de Modelos**: Patrón Strategy para gestionar múltiples proveedores de IA (OpenAI, Anthropic, Google Gemini, Groq, Cerebras, OpenRouter).
-- **Dashboard de Administración**: Construido con Astro + React + Tailwind CSS v4.
+- **Dashboard de Administración**: Interfaz premium unificada basada en tablas con Astro + React + Tailwind CSS v4.
+- **Documentación para Implementadores**: Documentación técnica enfocada en la extensión e integración del sistema.
 - **Seguridad**: Google OAuth 2.0 con lista blanca estricta para correos @gmail.com.
 - **Alto Rendimiento**: Basado en Bun, caché con Redis y PostgreSQL.
-- **Dockerizado**: Implementación sencilla con Docker Compose.
-- **Multilingüe**: Soporte para `es`, `en`, `it`, `fr`, `pt`, `de`.
+- **Localización Completa**: Soporte para `es`, `en`, `it`, `fr`, `pt`, `de`.
 
 ## 🛠️ Stack Tecnológico
 

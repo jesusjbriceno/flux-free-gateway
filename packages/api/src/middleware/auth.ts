@@ -40,14 +40,17 @@ export const authGuard = (app: Elysia) =>
       isApp: false
     };
   }).guard({
-    beforeHandle: ({ user, set, path }) => {
+    beforeHandle: ({ user, set, path }: any) => {
       if (!user) {
         set.status = 401;
         return { error: 'Unauthorized: Valid JWT or Application credentials required', code: 401 };
       }
 
-      // Admin routes protection
-      if (path.includes('/admin') && user.role !== 'ADMIN') {
+      // Admin routes protection (Only ROOT and ADMIN allowed)
+      const isAdminRoute = path.includes('/admin');
+      const hasAdminRole = user.role === 'ADMIN' || user.role === 'ROOT';
+
+      if (isAdminRoute && !hasAdminRole) {
         set.status = 403;
         return { error: 'Forbidden: Admin access required', code: 403 };
       }

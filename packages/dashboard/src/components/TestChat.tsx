@@ -37,9 +37,13 @@ export const TestChat = ({ placeholder, sendLabel }: Props) => {
 
         try {
             const apiUrl = import.meta.env.PUBLIC_API_URL || '';
+            const token = localStorage.getItem('aura_token');
             const response = await fetch(`${apiUrl}/api/v1/chat`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
                 body: JSON.stringify({ message: currentInput })
             });
 

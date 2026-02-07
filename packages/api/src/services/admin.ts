@@ -3,6 +3,19 @@ import prisma from '../db';
 import { ModelStatus } from '@prisma/client';
 
 export const adminService = new Elysia({ prefix: '/admin' })
+  .get('/stats', async () => {
+    const [models, apps, users] = await Promise.all([
+      prisma.aIModel.count(),
+      prisma.application.count(),
+      prisma.user.count()
+    ]);
+    return {
+      models,
+      apps,
+      users,
+      requests24h: 0 // Placeholder until we have request logging
+    };
+  })
   // Model Management
   .get('/models', async () => {
     return await prisma.aIModel.findMany({
@@ -63,10 +76,19 @@ export const adminService = new Elysia({ prefix: '/admin' })
     return await prisma.application.create({
       data: body as any
     });
-  }, {
-    body: t.Object({
-      name: t.String()
-    })
+  })
+  .patch('/apps/:id', async ({ params: { id }, body }) => {
+    return await prisma.application.update({
+      where: { id },
+      data: body as any
+    });
+  })
+  .post('/apps/:id/rotate-secret', async ({ params: { id } }) => {
+    const newSecret = crypto.randomUUID();
+    return await prisma.application.update({
+      where: { id },
+      data: { clientSecret: newSecret }
+    });
   })
   .delete('/apps/:id', async ({ params: { id } }) => {
     return await prisma.application.delete({
@@ -78,6 +100,12 @@ export const adminService = new Elysia({ prefix: '/admin' })
   .get('/users', async () => {
     return await prisma.user.findMany({
       orderBy: { createdAt: 'desc' }
+    });
+  })
+  .patch('/users/:id', async ({ params: { id }, body }) => {
+    return await prisma.user.update({
+      where: { id },
+      data: body as any
     });
   })
   .delete('/users/:id', async ({ params: { id } }) => {

@@ -8,9 +8,12 @@ export function getStaticPaths() {
   return Object.keys(languages).filter(l => l !== 'es').map(lang => ({ params: { lang } }));
 }
 
+import ManagementMenu from '../../../components/ui/ManagementMenu.astro';
+
 const { lang } = Astro.params;
 ---
 <Layout title="Models">
     <AuthGuard />
+    <ManagementMenu />
     <ModelsPage lang={lang as any} />
 </Layout>
