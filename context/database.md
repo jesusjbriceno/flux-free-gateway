@@ -79,4 +79,4 @@ Representa los modelos de IA configurados en la rotación.
 - `ERROR`: El modelo se ha marcado como erróneo tras fallos en peticiones.
 
 ---
-*Ubicación del esquema original:* [schema.prisma](file:///d:/WF/ai-agent/packages/api/prisma/schema.prisma)
+*Ubicación del esquema original:* [schema.prisma](../packages/api/prisma/schema.prisma)

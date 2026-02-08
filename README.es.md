@@ -45,7 +45,7 @@
      ./start-apps.sh
      ```
 
-   *Consulta la [Guía de Despliegue Completa](file:///d:/WF/ai-agent/docs/es/deployment.es.md) para más detalles.*
+   *Consulta la [Guía de Despliegue Completa](docs/es/deployment.es.md) para más detalles.*
 
 ## 🧪 Testing y Calidad
 
@@ -56,15 +56,15 @@ Utilizamos **TDD (Test-Driven Development)** con el test runner nativo de Node.j
 
 ## 📚 Documentación
 
-- [Guía de Google OAuth](file:///d:/WF/ai-agent/docs/es/google-oauth.es.md)
-- [Autenticación de Aplicaciones](file:///d:/WF/ai-agent/docs/es/auth-apps.es.md)
-- [Consumo de API de Chat](file:///d:/WF/ai-agent/docs/es/chat-api.es.md)
-- [Guía para Agentes (AGENTS.md)](file:///d:/WF/ai-agent/AGENTS.md)
-- [Testing y Cobertura (docs/es/testing.md)](file:///d:/WF/ai-agent/docs/es/testing.md)
+- [Guía de Google OAuth](docs/es/google-oauth.es.md)
+- [Autenticación de Aplicaciones](docs/es/auth-apps.es.md)
+- [Consumo de API de Chat](docs/es/chat-api.es.md)
+- [Guía para Agentes (AGENTS.md)](AGENTS.md)
+- [Testing y Cobertura (docs/es/testing.md)](docs/es/testing.md)
 
 ## 📄 Licencia
 
-Este proyecto está bajo la Licencia MIT - mira el archivo [LICENSE](file:///d:/WF/ai-agent/LICENSE) para más detalles.
+Este proyecto está bajo la Licencia MIT - mira el archivo [LICENSE](LICENSE) para más detalles.
 
 ---
 *Inspirado por la arquitectura y el tutorial de [@midudev](https://www.youtube.com/@midudev).*

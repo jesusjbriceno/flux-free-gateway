@@ -1,6 +1,6 @@
 # 🌌 Aura-Free-Gateway
 
-[Versión en Español (España)](file:///d:/WF/ai-agent/README.es.md)
+[Versión en Español (España)](README.es.md)
 
 **Aura-Free-Gateway** is a robust ecosystem for managing and consuming AI models in free tiers, based on the model rotation architecture popularized by @midudev.
 
@@ -47,7 +47,7 @@
      ./start-apps.sh
      ```
 
-   *Review the [Full Deployment Guide](file:///d:/WF/ai-agent/docs/deployment.md) for more details.*
+   *Review the [Full Deployment Guide](docs/deployment.md) for more details.*
 
 ## 🧪 Testing & Quality
 
@@ -58,16 +58,16 @@ We follow a **TDD (Test-Driven Development)** approach using the native Node.js 
 
 ## 📚 Documentation
 
-- [Deployment Guide](file:///d:/WF/ai-agent/docs/deployment.md)
-- [Google OAuth Guide](file:///d:/WF/ai-agent/docs/google-oauth.md)
-- [Application Authentication Guide](file:///d:/WF/ai-agent/docs/auth-apps.md)
-- [Chat API Documentation](file:///d:/WF/ai-agent/docs/chat-api.md)
-- [Agent Guide (AGENTS.md)](file:///d:/WF/ai-agent/AGENTS.md)
-- [Multi-language Support](file:///d:/WF/ai-agent/packages/dashboard/src/i18n/ui.ts)
+- [Deployment Guide](docs/deployment.md)
+- [Google OAuth Guide](docs/google-oauth.md)
+- [Application Authentication Guide](docs/auth-apps.md)
+- [Chat API Documentation](docs/chat-api.md)
+- [Agent Guide (AGENTS.md)](AGENTS.md)
+- [Multi-language Support](packages/dashboard/src/i18n/ui.ts)
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](file:///d:/WF/ai-agent/LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 *Inspired by the architecture and tutorial of [@midudev](https://www.youtube.com/@midudev).*
