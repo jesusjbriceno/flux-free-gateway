@@ -88,7 +88,9 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
     });
 
     const dashboardUrl = process.env.NODE_ENV === 'production' ? '/' : 'http://localhost:4321';
-    return redirect(`${dashboardUrl}/login?token=${accessToken}`);
+    const langPrefix = dbUser!.lang_preference.toLowerCase() === 'es' ? '' : `/${dbUser!.lang_preference.toLowerCase()}`;
+    
+    return redirect(`${dashboardUrl}${langPrefix}/login?token=${accessToken}`);
   })
   .post('/app', async ({ body, jwt, set }) => {
     const { clientId, clientSecret } = body;
