@@ -1,6 +1,6 @@
 import prisma from '../db';
 import { AIModel, ModelStatus } from '@prisma/client';
-import { createClient } from 'redis';
+import { ensureRedis, getRedisClient } from '../lib/redis';
 import { 
   OpenAIProvider, 
   AnthropicProvider, 
@@ -10,15 +10,6 @@ import {
   OpenRouterProvider, 
   ModelProvider 
 } from '../strategies';
-
-let redisClient: any = null;
-
-function getRedisClient() {
-  if (!redisClient) {
-    redisClient = createClient({ url: process.env.REDIS_URL });
-  }
-  return redisClient;
-}
 
 export class ModelManager {
   private static instance: ModelManager;

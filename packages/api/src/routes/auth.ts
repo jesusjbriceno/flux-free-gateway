@@ -88,7 +88,11 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
     });
 
     const dashboardUrl = process.env.NODE_ENV === 'production' ? '/' : 'http://localhost:4321';
-    const langPrefix = dbUser!.lang_preference.toLowerCase() === 'es' ? '' : `/${dbUser!.lang_preference.toLowerCase()}`;
+    const lang = dbUser!.lang_preference.toLowerCase();
+    const langPrefix = lang === 'es' ? '' : `/${lang}`;
+    
+    // Set language cookie on redirect
+    set.headers['Set-Cookie'] = `aura_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Strict`;
     
     return redirect(`${dashboardUrl}${langPrefix}/login?token=${accessToken}`);
   })
