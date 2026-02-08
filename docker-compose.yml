@@ -34,42 +34,42 @@ services:
       timeout: 5s
       retries: 5
 
-#  api:
-#    build: 
-#      context: .
-#      dockerfile: ./packages/api/Dockerfile
-#    container_name: aura-api
-#    networks:
-#      - aura-network
-#    depends_on:
-#      postgres:
-#        condition: service_healthy
-#      redis:
-#        condition: service_healthy
-#    environment:
-#      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-aura_db}?schema=public
-#      REDIS_URL: redis://redis:6379
-#      JWT_SECRET: ${JWT_SECRET}
-#      ROOT_EMAIL: ${ROOT_EMAIL}
-#      ROOT_LANG: ${ROOT_LANG:-ES}
-#      PORT: 3000
-#    ports:
-#      - "3000:3000"
-#
-#  dashboard:
-#    build:
-#      context: .
-#      dockerfile: ./packages/dashboard/Dockerfile
-#    container_name: aura-dashboard
-#    networks:
-#      - aura-network
-#    depends_on:
-#      - api
-#    environment:
-#      PUBLIC_API_URL: http://localhost:3000 # Client-side URL
-#      INTERNAL_API_URL: http://api:3000      # SSR Internal URL
-#    ports:
-#      - "4321:4321"
+  api:
+    build: 
+      context: .
+      dockerfile: ./packages/api/Dockerfile
+    container_name: aura-api
+    networks:
+      - aura-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-aura_db}?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      ROOT_EMAIL: ${ROOT_EMAIL}
+      ROOT_LANG: ${ROOT_LANG:-ES}
+      PORT: 3000
+    ports:
+      - "3000:3000"
+ 
+  dashboard:
+    build:
+      context: .
+      dockerfile: ./packages/dashboard/Dockerfile
+    container_name: aura-dashboard
+    networks:
+      - aura-network
+    depends_on:
+      - api
+    environment:
+      PUBLIC_API_URL: http://localhost:3000 # Client-side URL
+      INTERNAL_API_URL: http://api:3000      # SSR Internal URL
+    ports:
+      - "4321:4321"
 
 networks:
   aura-network:

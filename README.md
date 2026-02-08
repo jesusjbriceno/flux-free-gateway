@@ -29,15 +29,25 @@
    ```
 
 2. **Configure Environment**:
-   Copy `.env.example` to `.env` in the root and in `packages/api/` and `packages/dashboard/`.
-   *Note: Ensure Google OAuth credentials are set in `packages/api/.env`.*
+   Duplicate `.env.example` as `.env` in the root and in the `packages/api/` and `packages/dashboard/` directories.
 
-3. **Run the Magic Script**:
-   ```bash
-   chmod +x start-aura.sh
-   ./start-aura.sh
-   ```
-   This script will check Docker, prepare the database, and start the development servers.
+3. **Choose your Deployment Mode**:
+   We offer three ways to run Aura. Run `chmod +x *.sh` to ensure scripts are executable.
+
+   - **Option A: Full Docker Stack** (Recommended)
+     ```bash
+     ./start-docker-stack.sh
+     ```
+   - **Option B: Hybrid Mode** (For Developers)
+     ```bash
+     ./start-hybrid-aura.sh
+     ```
+   - **Option C: External Apps Only** (Standalone)
+     ```bash
+     ./start-apps.sh
+     ```
+
+   *Review the [Full Deployment Guide](file:///d:/WF/ai-agent/docs/deployment.md) for more details.*
 
 ## 🧪 Testing & Quality
 
@@ -48,6 +58,7 @@ We follow a **TDD (Test-Driven Development)** approach using the native Node.js 
 
 ## 📚 Documentation
 
+- [Deployment Guide](file:///d:/WF/ai-agent/docs/deployment.md)
 - [Google OAuth Guide](file:///d:/WF/ai-agent/docs/google-oauth.md)
 - [Application Authentication Guide](file:///d:/WF/ai-agent/docs/auth-apps.md)
 - [Chat API Documentation](file:///d:/WF/ai-agent/docs/chat-api.md)

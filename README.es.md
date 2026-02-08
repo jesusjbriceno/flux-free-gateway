@@ -27,15 +27,25 @@
    ```
 
 2. **Configurar Entorno**:
-   Copia `.env.example` a `.env` en la raíz y en los paquetes `api` y `dashboard`.
-   *Nota: Asegúrate de configurar las credenciales de Google OAuth.*
+   Duplica `.env.example` como `.env` en la raíz y en los directorios `packages/api/` y `packages/dashboard/`.
 
-3. **Ejecutar el Script Mágico**:
-   ```bash
-   chmod +x start-aura.sh
-   ./start-aura.sh
-   ```
-   Este script se encarga de Docker, Prisma y de arrancar ambos servidores.
+3. **Elige tu Modo de Despliegue**:
+   Ofrecemos tres formas de ejecutar Aura. Ejecuta `chmod +x *.sh` para asegurar que los scripts sean ejecutables.
+
+   - **Opción A: Stack Completo en Docker** (Recomendado)
+     ```bash
+     ./start-docker-stack.sh
+     ```
+   - **Opción B: Modo Híbrido** (Para Desarrolladores)
+     ```bash
+     ./start-hybrid-aura.sh
+     ```
+   - **Opción C: Solo Aplicaciones Externas** (Standalone)
+     ```bash
+     ./start-apps.sh
+     ```
+
+   *Consulta la [Guía de Despliegue Completa](file:///d:/WF/ai-agent/docs/es/deployment.es.md) para más detalles.*
 
 ## 🧪 Testing y Calidad
 

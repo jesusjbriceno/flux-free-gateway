@@ -26,45 +26,23 @@ NC='\033[0m' # No Color
 
 echo -e "${BLUE}🌌 Starting Aura-Free-Gateway Ecosystem...${NC}"
 
-# 1. Check Docker status
-if ! docker info > /dev/null 2>&1; then
-    echo -e "${RED}❌ Docker is not running. Please start Docker and try again.${NC}"
+# 1. Wait for Database to be ready
+echo -e "${YELLOW}🗄️  Verifying database connection...${NC}"
+MAX_RETRIES=10
+RETRY_COUNT=0
+until bunx prisma db pull --print > /dev/null 2>&1 || [ $RETRY_COUNT -eq $MAX_RETRIES ]; do
+    echo -n "."
+    RETRY_COUNT=$((RETRY_COUNT+1))
+    sleep 3
+done
+
+if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+    echo -e "\n${RED}❌ Could not connect to database. Please check your DATABASE_URL in .env${NC}"
     exit 1
 fi
+echo -e "\n${GREEN}✅ Database connection established!${NC}"
 
-# 2. Start Docker Services if not already running
-echo -e "${YELLOW}🐳 Checking Docker services (Postgres & Redis)...${NC}"
-
-# Check if port 5432 is occupied (usually by another Postgres)
-DB_PORT_TO_CHECK=${DB_PORT:-5432}
-PORT_OCCUPIED=false
-if command -v lsof >/dev/null 2>&1; then
-    if lsof -Pi :$DB_PORT_TO_CHECK -sTCP:LISTEN -t >/dev/null ; then
-        PORT_OCCUPIED=true
-    fi
-elif command -v netstat >/dev/null 2>&1; then
-    if netstat -ano | grep LISTENING | grep :$DB_PORT_TO_CHECK >/dev/null ; then
-        PORT_OCCUPIED=true
-    fi
-fi
-
-if [ "$PORT_OCCUPIED" = true ]; then
-    echo -e "${RED}⚠️  Port $DB_PORT_TO_CHECK is already in use.${NC}"
-    echo -e "${YELLOW}💡 Suggestion: Stop your local Postgres or change DB_PORT in .env${NC}"
-    echo -e "${YELLOW}Proceeding anyway (Docker might still fail to bind, but if it's already our container, it's fine)...${NC}"
-fi
-
-docker-compose up -d
-
-# 3. Wait for Postgres to be ready
-echo -e "${YELLOW}🐘 Waiting for Postgres to be ready...${NC}"
-until docker exec aura-postgres pg_isready -U postgres > /dev/null 2>&1; do
-    echo -n "."
-    sleep 2
-done
-echo -e "\n${GREEN}✅ Postgres is ready!${NC}"
-
-# 4. Database Setup (Prisma)
+# 2. Database Setup (Prisma)
 echo -e "${YELLOW}🗄️  Verifying database state...${NC}"
 cd packages/api
 
@@ -86,7 +64,7 @@ fi
 
 cd ../..
 
-# 5. Start Applications
+# 3. Start Applications
 echo -e "${GREEN}🚀 All systems go! Starting API and Dashboard...${NC}"
 echo -e "${BLUE}💡 Tip: Dashboard will be at http://localhost:4321${NC}"
 echo -e "${BLUE}💡 Tip: API will be at http://localhost:3000${NC}"
