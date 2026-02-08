@@ -50,7 +50,7 @@ const base = lang === defaultLang ? '' : `/${lang}`;
             </Button>
         </div>
 
-        <script is:inline define:vars={{ base, dashboardText: "Ir al Panel de Gestión" }}>
+        <script is:inline define:vars={{ base, dashboardText: t('home.dashboardLink') }}>
             (function() {
                 const token = localStorage.getItem('aura_token');
                 if (token) {
@@ -80,20 +80,20 @@ const base = lang === defaultLang ? '' : `/${lang}`;
     <!-- Rapid Features -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-40">
         <FeatureCard 
-            title="Seguro" 
-            description="Autenticación dual por JWT y Application Keys para máxima seguridad."
+            title={t('home.features.secure.title')} 
+            description={t('home.features.secure.desc')}
             variant="blue"
             icon={`<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>`}
         />
         <FeatureCard 
-            title="Flexible" 
-            description="Soporte nativo para OpenAI, Anthropic y modelos locales de forma unificada."
+            title={t('home.features.flexible.title')} 
+            description={t('home.features.flexible.desc')}
             variant="indigo"
             icon={`<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>`}
         />
         <FeatureCard 
-            title="Eficiente" 
-            description="Rotación dinámica inteligente para evitar límites de cuota y maximizar uptime."
+            title={t('home.features.efficient.title')} 
+            description={t('home.features.efficient.desc')}
             variant="purple"
             icon={`<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>`}
         />
