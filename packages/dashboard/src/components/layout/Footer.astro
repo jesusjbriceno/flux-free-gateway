@@ -7,39 +7,45 @@ const base = lang === defaultLang ? '' : `/${lang}`;
 ---
 
 <footer class="mt-auto border-t border-[var(--card-border)] py-16 bg-white dark:bg-slate-950/50">
-    <div class="container mx-auto px-6">
-        <div class="flex flex-col md:flex-row justify-between items-center gap-8">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 flex items-center justify-center opacity-80">
-                    <img src="/logo.png?v=1.1" alt="Aura Logo" class="w-5 h-5 object-contain" />
+    <div class="w-full max-w-7xl mx-auto px-4 md:px-6">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-10">
+            <div class="space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 flex items-center justify-center opacity-80">
+                        <img src="/logo.png?v=1.1" alt="Aura Logo" class="w-5 h-5 object-contain" />
+                    </div>
+                    <span class="text-xl font-black text-[var(--foreground)] font-outfit tracking-tight">Aura Free Gateway</span>
                 </div>
-                <span class="text-lg font-bold text-[var(--foreground)] font-outfit">Aura Free Gateway</span>
+                <p class="text-[var(--foreground-muted)] text-sm font-medium max-w-md">© 2026 Aura Free Gateway. {t('footer.rights')}</p>
             </div>
-            <p class="text-[var(--foreground-muted)] text-sm font-medium">© 2026 Aura Free Gateway. {t('footer.rights')}</p>
-            <div class="flex gap-6">
-                <a href={`${base}/docs`} class="text-sm font-bold text-[var(--foreground-muted)] hover:text-blue-500 transition-colors">{t('nav.docs')}</a>
-                <a href="https://github.com/aura" class="text-sm font-bold text-[var(--foreground-muted)] hover:text-blue-500 transition-colors">GitHub</a>
-            </div>
-        </div>
 
-        <!-- Subtle Language Selector -->
-        <div class="mt-12 pt-8 border-t border-[var(--card-border)]/50 flex flex-wrap justify-center gap-2">
-            {[
-                { code: 'es', flag: '🇪🇸' },
-                { code: 'en', flag: '🇺🇸' },
-                { code: 'it', flag: '🇮🇹' },
-                { code: 'fr', flag: '🇫🇷' },
-                { code: 'pt', flag: '🇵🇹' },
-                { code: 'de', flag: '🇩🇪' }
-            ].map((l) => (
-                <button 
-                    data-footer-lang={l.code}
-                    class={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${lang === l.code ? 'bg-blue-500/10 text-blue-500 border border-blue-500/20' : 'text-[var(--foreground-muted)] hover:bg-slate-500/5 hover:text-[var(--foreground)]'}`}
-                >
-                    <span class="text-xs grayscale-[0.5] group-hover:grayscale-0">{l.flag}</span>
-                    {l.code}
-                </button>
-            ))}
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-8 lg:gap-12">
+                <!-- Navigation -->
+                <nav class="flex gap-6">
+                    <a href={`${base}/docs`} class="text-sm font-bold text-[var(--foreground-muted)] hover:text-blue-500 transition-colors uppercase tracking-widest text-[10px]">{t('nav.docs')}</a>
+                    <a href="https://github.com/aura" class="text-sm font-bold text-[var(--foreground-muted)] hover:text-blue-500 transition-colors uppercase tracking-widest text-[10px]">GitHub</a>
+                </nav>
+
+                <!-- Integrated Language Selector -->
+                <div class="flex flex-wrap gap-1.5 p-1 bg-slate-500/5 dark:bg-white/5 rounded-xl border border-[var(--card-border)]">
+                    {[
+                        { code: 'es', flag: '🇪🇸' },
+                        { code: 'en', flag: '🇺🇸' },
+                        { code: 'it', flag: '🇮🇹' },
+                        { code: 'fr', flag: '🇫🇷' },
+                        { code: 'pt', flag: '🇵🇹' },
+                        { code: 'de', flag: '🇩🇪' }
+                    ].map((l) => (
+                        <button 
+                            data-footer-lang={l.code}
+                            title={l.code.toUpperCase()}
+                            class={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${lang === l.code ? 'bg-white dark:bg-slate-800 shadow-sm text-blue-500 ring-1 ring-black/5' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-white/50 dark:hover:bg-white/5'}`}
+                        >
+                            <span class={`text-base leading-none ${lang === l.code ? '' : 'grayscale-[0.8] opacity-70'}`}>{l.flag}</span>
+                        </button>
+                    ))}
+                </div>
+            </div>
         </div>
     </div>
 </footer>
