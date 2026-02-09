@@ -15,6 +15,13 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const base = lang === 'es' ? '' : `/${lang}`;
 
+const statsLabels = {
+    models: t('stats.activeModels'),
+    apps: t('stats.apps'),
+    users: t('stats.whitelistUsers'),
+    requests: t('stats.requests24h')
+};
+
 const menuItems = [
   { 
     title: t('nav.models'), 
@@ -49,12 +56,12 @@ const menuItems = [
 
 <Container>
     <SectionHeader 
-        title="Escritorio de Gestión" 
-        description="Bienvenido al panel central de Aura Free Gateway. Desde aquí puedes supervisar y configurar todos los aspectos de tu pasarela IA."
+        title={t('mgmt.title')} 
+        description={t('mgmt.description')}
     />
 
     <!-- Quick Stats -->
-    <ManagementStats client:load />
+    <ManagementStats client:load labels={statsLabels} />
 
     <!-- Main Navigation Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">

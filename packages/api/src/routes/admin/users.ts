@@ -36,6 +36,27 @@ export const usersRoutes = new Elysia()
       data: body as any
     });
   })
+  .post('/users', async ({ body, set }) => {
+    if (!body.email.endsWith('@gmail.com')) {
+      set.status = 400;
+      return { error: 'Solo se permiten correos de @gmail.com' };
+    }
+
+    return await prisma.user.create({
+      data: {
+        email: body.email,
+        name: body.name,
+        role: 'ADMIN',
+        lang_preference: body.lang_preference
+      } as any
+    });
+  }, {
+    body: t.Object({
+      email: t.String(),
+      name: t.String(),
+      lang_preference: t.String()
+    })
+  })
   .delete('/users/:id', async ({ params: { id } }) => {
     return await prisma.user.delete({
       where: { id }

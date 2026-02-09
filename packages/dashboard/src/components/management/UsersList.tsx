@@ -41,17 +41,29 @@ export const UsersList = () => {
 
   useEffect(() => {
     fetchUsers();
+
+    const handleAddUser = () => {
+      setSelectedUser(null);
+      setIsModalOpen(true);
+    };
+
+    window.addEventListener('aura:add-user', handleAddUser);
+    return () => window.removeEventListener('aura:add-user', handleAddUser);
   }, []);
 
   const handleSubmit = async (data: any) => {
-    if (!selectedUser) return;
-    
     try {
       const apiUrl = import.meta.env.PUBLIC_API_URL || '';
       const token = localStorage.getItem('aura_token');
       
-      const response = await fetch(`${apiUrl}/api/v1/admin/users/${selectedUser.id}`, {
-        method: 'PATCH',
+      const url = selectedUser 
+        ? `${apiUrl}/api/v1/admin/users/${selectedUser.id}`
+        : `${apiUrl}/api/v1/admin/users`;
+      
+      const method = selectedUser ? 'PATCH' : 'POST';
+
+      const response = await fetch(url, {
+        method,
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -59,7 +71,7 @@ export const UsersList = () => {
         body: JSON.stringify(data)
       });
 
-      if (!response.ok) throw new Error('Failed to update user');
+      if (!response.ok) throw new Error(`Failed to ${selectedUser ? 'update' : 'create'} user`);
       
       await fetchUsers();
       setIsModalOpen(false);
@@ -172,16 +184,20 @@ export const UsersList = () => {
 
       <Modal 
         isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-        title="Editar Usuario"
+        onClose={() => {
+          setIsModalOpen(false);
+          setSelectedUser(null);
+        }} 
+        title={selectedUser ? "Editar Usuario" : "Autorizar Email"}
       >
-        {selectedUser && (
-          <UserForm 
-            user={selectedUser}
-            onSubmit={handleSubmit}
-            onCancel={() => setIsModalOpen(false)}
-          />
-        )}
+        <UserForm 
+          user={selectedUser}
+          onSubmit={handleSubmit}
+          onCancel={() => {
+            setIsModalOpen(false); // Fix: simplified close
+            setSelectedUser(null);
+          }}
+        />
       </Modal>
     </>
   );

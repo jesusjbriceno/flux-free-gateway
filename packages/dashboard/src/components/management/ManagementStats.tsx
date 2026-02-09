@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from 'react';
 
-export const ManagementStats = () => {
+interface ManagementStatsProps {
+  labels: {
+    models: string;
+    apps: string;
+    users: string;
+    requests: string;
+  };
+}
+
+export const ManagementStats = ({ labels }: ManagementStatsProps) => {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,10 +34,10 @@ export const ManagementStats = () => {
   }, []);
 
   const statConfig = [
-    { label: 'Modelos Activos', value: stats?.models ?? '0', icon: '🤖', color: 'blue' },
-    { label: 'Aplicaciones', value: stats?.apps ?? '0', icon: '📱', color: 'indigo' },
-    { label: 'Usuarios Whitelist', value: stats?.users ?? '0', icon: '👥', color: 'purple' },
-    { label: 'Peticiones (24h)', value: stats?.requests24h ?? '0', icon: '⚡', color: 'green' },
+    { label: labels.models, value: stats?.models ?? '0', icon: '🤖', color: 'blue' },
+    { label: labels.apps, value: stats?.apps ?? '0', icon: '📱', color: 'indigo' },
+    { label: labels.users, value: stats?.users ?? '0', icon: '👥', color: 'purple' },
+    { label: labels.requests, value: stats?.requests24h ?? '0', icon: '⚡', color: 'green' },
   ];
 
   return (

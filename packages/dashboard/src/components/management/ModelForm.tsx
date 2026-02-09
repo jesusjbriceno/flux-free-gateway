@@ -86,26 +86,26 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <form onSubmit={handleSubmit} className="space-y-5">
       {/* Visual Provider Selector */}
       <div className="space-y-4">
         <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">
           Seleccionar Proveedor
         </label>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2">
           {PROVIDERS.map((p) => (
             <button
               key={p.id}
               type="button"
               onClick={() => setFormData({ ...formData, provider: p.id, name: p.models[0] || formData.name })}
-              className={`flex flex-col items-center p-4 rounded-2xl border transition-all group ${
+              className={`flex flex-col items-center p-2.5 rounded-xl border transition-all group ${
                 formData.provider === p.id 
                   ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/20' 
                   : 'bg-white/50 dark:bg-black/20 border-gray-100 dark:border-white/5 text-slate-500 dark:text-slate-400 hover:border-blue-500/50 hover:bg-blue-50/50 dark:hover:bg-blue-500/5'
               }`}
             >
-              <span className="text-2xl mb-2 group-hover:scale-110 transition-transform">{p.icon}</span>
-              <span className="font-bold text-xs">{p.name}</span>
+              <span className="text-xl mb-1 group-hover:scale-110 transition-transform">{p.icon}</span>
+              <span className="font-bold text-[10px]">{p.name}</span>
             </button>
           ))}
         </div>
@@ -122,7 +122,7 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
               list="model-suggestions"
               value={formData.name}
               onChange={e => setFormData({...formData, name: e.target.value})}
-              className="w-full px-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-bold"
+              className="w-full px-4 py-3 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-bold text-sm"
               placeholder="Ej: gpt-4o"
             />
             <datalist id="model-suggestions">
@@ -145,7 +145,7 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
             max="100"
             value={formData.priority}
             onChange={e => setFormData({...formData, priority: parseInt(e.target.value)})}
-            className="w-full px-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-bold"
+            className="w-full px-4 py-3 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-bold text-sm"
           />
         </div>
       </div>
@@ -163,7 +163,7 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
               required={!initialData}
               value={formData.providerKey}
               onChange={e => setFormData({...formData, providerKey: e.target.value})}
-              className="w-full pl-12 pr-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-mono"
+              className="w-full pl-11 pr-4 py-3 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-mono text-sm"
               placeholder={initialData ? "Dejar vacío para mantener actual" : "sk-..."}
             />
           </div>
@@ -180,7 +180,7 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
               type="text"
               value={formData.config?.baseURL || ''}
               onChange={e => setFormData({...formData, config: { ...formData.config, baseURL: e.target.value }})}
-              className="w-full pl-12 pr-5 py-4 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-mono text-sm"
+              className="w-full pl-11 pr-4 py-3 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-mono text-xs"
               placeholder="https://api.openai.com/v1"
             />
           </div>
@@ -190,18 +190,18 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
       {/* Status Toggle */}
       <div className="space-y-2">
         <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Estado del Modelo</label>
-        <div className="flex p-1 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl w-fit min-w-[200px]">
+        <div className="flex p-1 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-xl w-fit min-w-[180px]">
           <button
             type="button"
             onClick={() => setFormData({...formData, status: 'ACTIVE'})}
-            className={`flex-1 py-3 px-6 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${formData.status === 'ACTIVE' ? 'bg-green-500 text-white shadow-lg shadow-green-500/20' : 'text-slate-400 hover:text-slate-600'}`}
+            className={`flex-1 py-2 px-4 rounded-lg text-[10px] font-black tracking-widest uppercase transition-all ${formData.status === 'ACTIVE' ? 'bg-green-500 text-white shadow-lg shadow-green-500/20' : 'text-slate-400 hover:text-slate-600'}`}
           >
             Activo
           </button>
           <button
             type="button"
             onClick={() => setFormData({...formData, status: 'INACTIVE'})}
-            className={`flex-1 py-3 px-6 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${formData.status === 'INACTIVE' ? 'bg-slate-500 text-white shadow-lg shadow-slate-500/20' : 'text-slate-400 hover:text-slate-600'}`}
+            className={`flex-1 py-2 px-4 rounded-lg text-[10px] font-black tracking-widest uppercase transition-all ${formData.status === 'INACTIVE' ? 'bg-slate-500 text-white shadow-lg shadow-slate-500/20' : 'text-slate-400 hover:text-slate-600'}`}
           >
             Inactivo
           </button>
@@ -212,20 +212,20 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 px-8 py-5 rounded-2xl border border-gray-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-black tracking-widest uppercase hover:bg-gray-50 dark:hover:bg-white/5 transition-all text-xs flex items-center justify-center gap-2"
+          className="flex-1 px-6 py-3.5 rounded-xl border border-gray-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-black tracking-widest uppercase hover:bg-gray-50 dark:hover:bg-white/5 transition-all text-[10px] flex items-center justify-center gap-2"
         >
-          <X size={16} strokeWidth={3} />
+          <X size={14} strokeWidth={3} />
           Cancelar
         </button>
         <button
           type="submit"
           disabled={loading || !formData.name}
-          className="flex-1 px-8 py-5 rounded-2xl bg-indigo-600 text-white font-black tracking-widest uppercase hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/20 disabled:opacity-50 text-xs flex items-center justify-center gap-2"
+          className="flex-1 px-6 py-3.5 rounded-xl bg-indigo-600 text-white font-black tracking-widest uppercase hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/20 disabled:opacity-50 text-[10px] flex items-center justify-center gap-2"
         >
           {loading ? (
-            <RefreshCw size={16} strokeWidth={3} className="animate-spin" />
+            <RefreshCw size={14} strokeWidth={3} className="animate-spin" />
           ) : (
-            <Save size={16} strokeWidth={3} />
+            <Save size={14} strokeWidth={3} />
           )}
           {initialData ? 'Actualizar' : 'Guardar'}
         </button>

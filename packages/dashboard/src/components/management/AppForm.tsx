@@ -80,7 +80,7 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
         <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Nombre de la Aplicación</label>
         <input 
@@ -89,25 +89,25 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
           autoFocus
           value={formData.name}
           onChange={e => setFormData({...formData, name: e.target.value})}
-          className="w-full px-6 py-5 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-[1.5rem] focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-lg"
+          className="w-full px-5 py-3 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-base"
           placeholder="E.g. Internal Chatbot, Mobile App..."
         />
       </div>
 
       <div className="space-y-2">
         <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Estado</label>
-        <div className="grid grid-cols-2 gap-3 p-1 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl">
+        <div className="grid grid-cols-2 gap-3 p-1 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-xl">
           <button
             type="button"
             onClick={() => setFormData({...formData, status: 'ACTIVE'})}
-            className={`py-4 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${formData.status === 'ACTIVE' ? 'bg-green-600 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
+            className={`py-2.5 rounded-lg text-[10px] font-black tracking-widest uppercase transition-all ${formData.status === 'ACTIVE' ? 'bg-green-600 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
           >
             Activo
           </button>
           <button
             type="button"
             onClick={() => setFormData({...formData, status: 'INACTIVE'})}
-            className={`py-4 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${formData.status === 'INACTIVE' ? 'bg-slate-500 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
+            className={`py-2.5 rounded-lg text-[10px] font-black tracking-widest uppercase transition-all ${formData.status === 'INACTIVE' ? 'bg-slate-500 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
           >
             Inactivo
           </button>
@@ -127,20 +127,20 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
         </div>
       )}
 
-      <div className="flex gap-4 pt-4">
+      <div className="flex gap-4 pt-2">
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 px-8 py-4 rounded-2xl border border-gray-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-bold hover:bg-gray-50 dark:hover:bg-white/5 transition-all"
+          className="flex-1 px-6 py-3 rounded-xl border border-gray-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-bold hover:bg-gray-50 dark:hover:bg-white/5 transition-all text-sm"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={loading || !formData.name}
-          className="flex-1 px-8 py-4 rounded-2xl bg-indigo-600 text-white font-black tracking-wide hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/20 disabled:opacity-50"
+          className="flex-1 px-6 py-3 rounded-xl bg-indigo-600 text-white font-black tracking-wide hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/20 disabled:opacity-50 text-sm"
         >
-          {loading ? 'Guardando...' : initialData ? 'Actualizar Aplicación' : 'Registrar Aplicación'}
+          {loading ? 'Guardando...' : initialData ? 'Actualizar' : 'Registrar'}
         </button>
       </div>
     </form>

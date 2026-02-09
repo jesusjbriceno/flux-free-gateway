@@ -23,7 +23,7 @@ const t = useTranslations(lang);
         description={t('admin.whitelistDesc')}
     >
         <div slot="actions">
-            <Button>
+            <Button id="add-user-btn">
                 <span class="text-2xl leading-none mr-2">+</span>
                 {t('admin.authEmail')}
             </Button>
@@ -32,3 +32,9 @@ const t = useTranslations(lang);
 
     <UsersList client:load />
 </Container>
+
+<script>
+    document.getElementById('add-user-btn')?.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('aura:add-user'));
+    });
+</script>
