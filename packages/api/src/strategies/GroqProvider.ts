@@ -1,20 +1,28 @@
-import { createOpenAI } from '@ai-sdk/openai';
+import { createGroq } from '@ai-sdk/groq';
 import { generateText } from 'ai';
-import { ModelProvider, InteractionOptions, ModelResponse } from './BaseProvider.ts';
+import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.ts';
 
 export class GroqProvider extends ModelProvider {
   name = 'Groq';
   provider = 'groq';
 
-  async chat(message: string, options: InteractionOptions): Promise<ModelResponse> {
-    const ai = createOpenAI({
+  constructor(apiKey: string, config?: any) {
+    super(apiKey, config);
+    this.initCircuitBreaker();
+  }
+
+  protected async doChat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
+    const ai = createGroq({
       apiKey: this.apiKey,
-      baseURL: this.config.baseURL || 'https://api.groq.com/openai/v1',
+      baseURL: this.config.baseURL,
     });
 
     const { text, usage } = await generateText({
       model: ai(options.modelId),
-      prompt: message,
+      messages: messages.map(m => ({
+        role: m.role as any,
+        content: m.content
+      })),
     });
 
     return {

@@ -1,12 +1,17 @@
 import { createOpenAI } from '@ai-sdk/openai';
 import { generateText } from 'ai';
-import { ModelProvider, InteractionOptions, ModelResponse } from './BaseProvider.ts';
+import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.ts';
 
 export class OpenAIProvider extends ModelProvider {
   name = 'OpenAI';
   provider = 'openai';
 
-  async chat(message: string, options: InteractionOptions): Promise<ModelResponse> {
+  constructor(apiKey: string, config?: any) {
+    super(apiKey, config);
+    this.initCircuitBreaker();
+  }
+
+  protected async doChat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
     const ai = createOpenAI({
       apiKey: this.apiKey,
       baseURL: this.config.baseURL,
@@ -14,7 +19,10 @@ export class OpenAIProvider extends ModelProvider {
 
     const { text, usage } = await generateText({
       model: ai(options.modelId),
-      prompt: message,
+      messages: messages.map(m => ({
+        role: m.role as any,
+        content: m.content
+      })),
     });
 
     return {

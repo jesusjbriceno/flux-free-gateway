@@ -5,11 +5,11 @@
 ## 🚀 Características
 
 - **Rotación de Modelos**: Patrón Strategy para gestionar múltiples proveedores de IA (OpenAI, Anthropic, Google Gemini, Groq, Cerebras, OpenRouter).
-- **Dashboard de Administración**: Construido con Astro + React + Tailwind CSS v4.
-- **Seguridad**: Google OAuth 2.0 con lista blanca estricta para correos @gmail.com.
+- **Dashboard de Administración**: Interfaz premium unificada basada en tablas con Astro + React + Tailwind CSS v4.
+- **Documentación para Implementadores**: Documentación técnica enfocada en la extensión e integración del sistema.
+- **Seguridad**: Google OAuth 2.0 con lista blanca estricta para correos `@gmail.com`.
 - **Alto Rendimiento**: Basado en Bun, caché con Redis y PostgreSQL.
-- **Dockerizado**: Implementación sencilla con Docker Compose.
-- **Multilingüe**: Soporte para `es`, `en`, `it`, `fr`, `pt`, `de`.
+- **Localización Completa**: Soporte para `es`, `en`, `it`, `fr`, `pt`, `de`.
 
 ## 🛠️ Stack Tecnológico
 
@@ -27,15 +27,25 @@
    ```
 
 2. **Configurar Entorno**:
-   Copia `.env.example` a `.env` en la raíz y en los paquetes `api` y `dashboard`.
-   *Nota: Asegúrate de configurar las credenciales de Google OAuth.*
+   Duplica `.env.example` como `.env` en la raíz y en los directorios `packages/api/` y `packages/dashboard/`.
 
-3. **Ejecutar el Script Mágico**:
-   ```bash
-   chmod +x start-aura.sh
-   ./start-aura.sh
-   ```
-   Este script se encarga de Docker, Prisma y de arrancar ambos servidores.
+3. **Elige tu Modo de Despliegue**:
+   Ofrecemos tres formas de ejecutar Aura. Ejecuta `chmod +x *.sh` para asegurar que los scripts sean ejecutables.
+
+   - **Opción A: Stack Completo en Docker** (Recomendado)
+     ```bash
+     ./start-docker-stack.sh
+     ```
+   - **Opción B: Modo Híbrido** (Para Desarrolladores)
+     ```bash
+     ./start-hybrid-aura.sh
+     ```
+   - **Opción C: Solo Aplicaciones Externas** (Standalone)
+     ```bash
+     ./start-apps.sh
+     ```
+
+   *Consulta la [Guía de Despliegue Completa](docs/es/deployment.es.md) para más detalles.*
 
 ## 🧪 Testing y Calidad
 
@@ -46,13 +56,15 @@ Utilizamos **TDD (Test-Driven Development)** con el test runner nativo de Node.j
 
 ## 📚 Documentación
 
-- [Guía de Google OAuth](file:///d:/WF/ai-agent/docs/es/google-oauth.es.md)
-- [Guía para Agentes (AGENTS.md)](file:///d:/WF/ai-agent/AGENTS.md)
-- [Testing y Cobertura (docs/es/testing.md)](file:///d:/WF/ai-agent/docs/es/testing.md)
+- [Guía de Google OAuth](docs/es/google-oauth.es.md)
+- [Autenticación de Aplicaciones](docs/es/auth-apps.es.md)
+- [Consumo de API de Chat](docs/es/chat-api.es.md)
+- [Guía para Agentes (AGENTS.md)](AGENTS.md)
+- [Testing y Cobertura (docs/es/testing.md)](docs/es/testing.md)
 
 ## 📄 Licencia
 
-Este proyecto está bajo la Licencia MIT - mira el archivo [LICENSE](file:///d:/WF/ai-agent/LICENSE) para más detalles.
+Este proyecto está bajo la Licencia MIT - mira el archivo [LICENSE](LICENSE) para más detalles.
 
 ---
 *Inspirado por la arquitectura y el tutorial de [@midudev](https://www.youtube.com/@midudev).*

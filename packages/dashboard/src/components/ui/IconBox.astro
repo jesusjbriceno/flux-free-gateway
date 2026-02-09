@@ -1,0 +1,34 @@
+---
+interface Props {
+  variant?: 'blue' | 'purple' | 'indigo' | 'green' | 'red' | 'neutral';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  class?: string;
+}
+
+const { variant = 'blue', size = 'md', class: className = '' } = Astro.props;
+
+const variants = {
+  blue: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+  purple: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
+  indigo: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
+  green: 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20',
+  red: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
+  neutral: 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20'
+};
+
+const sizes = {
+  sm: 'w-10 h-10 rounded-xl',
+  md: 'w-12 h-12 rounded-2xl',
+  lg: 'w-14 h-14 rounded-2xl',
+  xl: 'w-16 h-16 rounded-[1.25rem]'
+};
+---
+
+<div class:list={[
+  'flex items-center justify-center border shadow-inner transition-all duration-500',
+  variants[variant],
+  sizes[size],
+  className
+]}>
+  <slot />
+</div>

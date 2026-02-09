@@ -10,25 +10,30 @@ const { title, description, class: className = '', centered = false } = Astro.pr
 ---
 
 <div class:list={[
-  'mb-12',
+  'mb-14',
   centered && 'text-center',
   className
 ]}>
-  <h1 class:list={[
-    'text-4xl md:text-5xl font-extrabold font-outfit tracking-tight mb-4',
-    centered && 'mx-auto'
-  ]}>
-    {title}
-  </h1>
-  {description && (
-    <p class:list={[
-      'text-lg text-gray-500 dark:text-gray-400 max-w-2xl leading-relaxed',
-      centered && 'mx-auto'
-    ]}>
-      {description}
-    </p>
-  )}
-  <div class="mt-6">
-    <slot name="actions" />
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div class="flex-grow">
+      <h1 class:list={[
+        'text-4xl md:text-6xl font-black font-outfit tracking-tighter mb-4 text-[var(--foreground)]',
+        centered && 'mx-auto'
+      ]}>
+        {title}
+      </h1>
+      {description && (
+        <p class:list={[
+          'text-lg text-[var(--foreground-muted)] max-w-2xl leading-relaxed font-medium',
+          centered && 'mx-auto'
+        ]}>
+          {description}
+        </p>
+      )}
+    </div>
+    <div class="flex-shrink-0">
+      <slot name="actions" />
+    </div>
   </div>
+  <div class="mt-8 border-b border-[var(--card-border)] w-full opacity-50"></div>
 </div>

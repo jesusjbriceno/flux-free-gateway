@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "bun --filter=\"*\" dev",
     "build": "bun --filter=\"*\" build",
-    "start": "bun --filter=\"*\" start"
+    "start": "bun --filter=\"*\" start",
+    "test": "bun test"
   },
   "devDependencies": {
     "typescript": "^5.0.0"

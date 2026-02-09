@@ -1,8 +1,9 @@
 ---
-import Layout from '../../layouts/Layout.astro';
 import { TestChat } from '../TestChat';
 import { useTranslations } from '../../i18n/utils';
 import type { languages } from '../../i18n/ui';
+import Container from '../ui/Container.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
 
 interface Props {
     lang: keyof typeof languages;
@@ -12,19 +13,16 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<Layout title={t('nav.chat')}>
-    <div class="container mx-auto px-6">
-        <div class="mb-12 text-center">
-            <h2 class="text-4xl font-bold font-outfit mb-4">{t('chat.title')}</h2>
-            <p class="text-gray-500 dark:text-gray-400 max-w-xl mx-auto">
-                {t('chat.description')}
-            </p>
-        </div>
-        
-        <TestChat 
-            client:load 
-            placeholder={t('chat.placeholder')} 
-            sendLabel={t('chat.send')} 
-        />
-    </div>
-</Layout>
+<Container>
+    <SectionHeader 
+        title={t('chat.title')}
+        description={t('chat.description')}
+        centered
+    />
+    
+    <TestChat 
+        client:load 
+        placeholder={t('chat.placeholder')} 
+        sendLabel={t('chat.send')} 
+    />
+</Container>

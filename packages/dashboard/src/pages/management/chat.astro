@@ -3,8 +3,10 @@ import ChatView from '../../components/pages/Chat.astro';
 import Layout from '../../layouts/Layout.astro';
 import AuthGuard from '../../components/ui/AuthGuard.astro';
 import { defaultLang } from '../../i18n/ui';
+import ManagementMenu from '../../components/ui/ManagementMenu.astro';
 ---
 <Layout title="Chat">
     <AuthGuard />
+    <ManagementMenu />
     <ChatView lang={defaultLang} />
 </Layout>

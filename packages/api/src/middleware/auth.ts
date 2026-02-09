@@ -1,13 +1,22 @@
 import { Elysia } from 'elysia';
-import prisma from '../db';
+import prisma from '../db.ts';
 
 export const authGuard = (app: Elysia) =>
   app.derive(async ({ headers, jwt }: any) => {
     const authHeader = headers['authorization'];
     
-    // Check for JWT (User Auth)
+    // Check for JWT (User Auth) in Header or Cookie
+    let token: string | undefined;
     if (authHeader?.startsWith('Bearer ')) {
-      const token = authHeader.split(' ')[1];
+      token = authHeader.split(' ')[1];
+    } else {
+      const cookieHeader = headers['cookie'];
+      if (cookieHeader) {
+        token = cookieHeader.split(';').find((c: string) => c.trim().startsWith('aura_token='))?.split('=')[1];
+      }
+    }
+
+    if (token) {
       const payload = await jwt.verify(token);
       
       if (payload) {
@@ -27,11 +36,17 @@ export const authGuard = (app: Elysia) =>
         where: { clientId }
       });
 
-      if (app && app.clientSecret === clientSecret) {
-        return {
-          user: { id: app.id, name: app.name, role: 'APP' },
-          isApp: true
-        };
+      if (app) {
+        const secretBuffer = Buffer.from(clientSecret);
+        const appSecretBuffer = Buffer.from(app.clientSecret);
+        
+        if (secretBuffer.length === appSecretBuffer.length && 
+            require('crypto').timingSafeEqual(secretBuffer, appSecretBuffer)) {
+          return {
+            user: { id: app.id, name: app.name, role: 'APP' },
+            isApp: true
+          };
+        }
       }
     }
 
@@ -40,14 +55,17 @@ export const authGuard = (app: Elysia) =>
       isApp: false
     };
   }).guard({
-    beforeHandle: ({ user, set, path }) => {
+    beforeHandle: ({ user, set, path }: any) => {
       if (!user) {
         set.status = 401;
         return { error: 'Unauthorized: Valid JWT or Application credentials required', code: 401 };
       }
 
-      // Admin routes protection
-      if (path.includes('/admin') && user.role !== 'ADMIN') {
+      // Admin routes protection (Only ROOT and ADMIN allowed)
+      const isAdminRoute = path.includes('/admin');
+      const hasAdminRole = user.role === 'ADMIN' || user.role === 'ROOT';
+
+      if (isAdminRoute && !hasAdminRole) {
         set.status = 403;
         return { error: 'Forbidden: Admin access required', code: 403 };
       }

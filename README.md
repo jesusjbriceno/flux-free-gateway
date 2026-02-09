@@ -1,17 +1,17 @@
 # 🌌 Aura-Free-Gateway
 
-[Versión en Español (España)](file:///d:/WF/ai-agent/README.es.md)
+[Versión en Español (España)](README.es.md)
 
 **Aura-Free-Gateway** is a robust ecosystem for managing and consuming AI models in free tiers, based on the model rotation architecture popularized by @midudev.
 
 ## 🚀 Features
 
 - **Model Rotation**: Strategy pattern to handle multiple AI providers (OpenAI, Anthropic, Google Gemini, Groq, Cerebras, OpenRouter).
-- **Admin Dashboard**: Built with Astro + React + Tailwind CSS v4.
-- **Security**: Google OAuth 2.0 with strict @gmail.com whitelist.
+- **Admin Dashboard**: Unified premium table-based UI built with Astro + React + Tailwind CSS v4.
+- **Implementer-Focused Docs**: Technical documentation with focus on system extension and integration.
+- **Security**: Google OAuth 2.0 with strict `@gmail.com` whitelist.
 - **High Performance**: Powered by Bun, Redis caching, and PostgreSQL.
-- **Dockerized**: Easy deployment with Docker Compose.
-- **Multilingual**: Support for `es`, `en`, `it`, `fr`, `pt`, `de`.
+- **Full Localization**: Support for `es`, `en`, `it`, `fr`, `pt`, `de`.
 
 ## 🛠️ Stack
 
@@ -29,15 +29,25 @@
    ```
 
 2. **Configure Environment**:
-   Copy `.env.example` to `.env` in the root and in `packages/api/` and `packages/dashboard/`.
-   *Note: Ensure Google OAuth credentials are set in `packages/api/.env`.*
+   Duplicate `.env.example` as `.env` in the root and in the `packages/api/` and `packages/dashboard/` directories.
 
-3. **Run the Magic Script**:
-   ```bash
-   chmod +x start-aura.sh
-   ./start-aura.sh
-   ```
-   This script will check Docker, prepare the database, and start the development servers.
+3. **Choose your Deployment Mode**:
+   We offer three ways to run Aura. Run `chmod +x *.sh` to ensure scripts are executable.
+
+   - **Option A: Full Docker Stack** (Recommended)
+     ```bash
+     ./start-docker-stack.sh
+     ```
+   - **Option B: Hybrid Mode** (For Developers)
+     ```bash
+     ./start-hybrid-aura.sh
+     ```
+   - **Option C: External Apps Only** (Standalone)
+     ```bash
+     ./start-apps.sh
+     ```
+
+   *Review the [Full Deployment Guide](docs/deployment.md) for more details.*
 
 ## 🧪 Testing & Quality
 
@@ -48,13 +58,16 @@ We follow a **TDD (Test-Driven Development)** approach using the native Node.js 
 
 ## 📚 Documentation
 
-- [Google OAuth Setup Guide](file:///d:/WF/ai-agent/docs/es/google-oauth.es.md)
-- [Agent Guidelines (AGENTS.md)](file:///d:/WF/ai-agent/AGENTS.md)
-- [Multi-language Support](file:///d:/WF/ai-agent/packages/dashboard/src/i18n/ui.ts)
+- [Deployment Guide](docs/deployment.md)
+- [Google OAuth Guide](docs/google-oauth.md)
+- [Application Authentication Guide](docs/auth-apps.md)
+- [Chat API Documentation](docs/chat-api.md)
+- [Agent Guide (AGENTS.md)](AGENTS.md)
+- [Multi-language Support](packages/dashboard/src/i18n/ui.ts)
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](file:///d:/WF/ai-agent/LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 *Inspired by the architecture and tutorial of [@midudev](https://www.youtube.com/@midudev).*

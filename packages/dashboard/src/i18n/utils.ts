@@ -1,4 +1,4 @@
-import { languages, defaultLang, showDefaultLang } from './ui.ts';
+import { languages, defaultLang, showDefaultLang } from './ui';
 export { defaultLang };
 
 export function getLangFromUrl(url: URL) {

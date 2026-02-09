@@ -23,53 +23,59 @@ services:
     image: redis:7-alpine
     container_name: aura-redis
     restart: always
-    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    command: redis-server --requirepass ${REDIS_PASSWORD:-aura_redis_secret} --maxmemory 256mb --maxmemory-policy allkeys-lru
     ports:
       - "6379:6379"
     networks:
       - aura-network
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-aura_redis_secret}", "ping"]
       interval: 5s
       timeout: 5s
       retries: 5
 
-#  api:
-#    build: 
-#      context: .
-#      dockerfile: ./packages/api/Dockerfile
-#    container_name: aura-api
-#    networks:
-#      - aura-network
-#    depends_on:
-#      postgres:
-#        condition: service_healthy
-#      redis:
-#        condition: service_healthy
-#    environment:
-#      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-aura_db}?schema=public
-#      REDIS_URL: redis://redis:6379
-#      JWT_SECRET: ${JWT_SECRET}
-#      ROOT_EMAIL: ${ROOT_EMAIL}
-#      ROOT_LANG: ${ROOT_LANG:-ES}
-#      PORT: 3000
-#    ports:
-#      - "3000:3000"
-#
-#  dashboard:
-#    build:
-#      context: .
-#      dockerfile: ./packages/dashboard/Dockerfile
-#    container_name: aura-dashboard
-#    networks:
-#      - aura-network
-#    depends_on:
-#      - api
-#    environment:
-#      PUBLIC_API_URL: http://localhost:3000 # Client-side URL
-#      INTERNAL_API_URL: http://api:3000      # SSR Internal URL
-#    ports:
-#      - "4321:4321"
+  api:
+    build: 
+      context: .
+      dockerfile: ./packages/api/Dockerfile
+    container_name: aura-api
+    networks:
+      - aura-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-aura_db}?schema=public
+      REDIS_URL: redis://:${REDIS_PASSWORD:-aura_redis_secret}@redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      ROOT_EMAIL: ${ROOT_EMAIL}
+      ROOT_LANG: ${ROOT_LANG:-ES}
+      PORT: 3000
+    secrets:
+      - jwt_secret
+    ports:
+      - "3000:3000"
+ 
+  dashboard:
+    build:
+      context: .
+      dockerfile: ./packages/dashboard/Dockerfile
+    container_name: aura-dashboard
+    networks:
+      - aura-network
+    depends_on:
+      - api
+    environment:
+      PUBLIC_API_URL: http://localhost:3000 # Client-side URL
+      INTERNAL_API_URL: http://api:3000      # SSR Internal URL
+    ports:
+      - "4321:4321"
+
+secrets:
+  jwt_secret:
+    environment: JWT_SECRET
 
 networks:
   aura-network:
