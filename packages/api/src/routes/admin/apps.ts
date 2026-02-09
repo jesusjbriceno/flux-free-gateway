@@ -1,6 +1,7 @@
 import { Elysia, t } from 'elysia';
 import prisma from '../../db.ts';
 import { randomBytes } from 'crypto';
+import { ModelStatus } from '../../generated/prisma/client.ts';
 
 export const appsRoutes = new Elysia()
   .get('/apps', async () => {
@@ -18,7 +19,7 @@ export const appsRoutes = new Elysia()
   }, {
     body: t.Object({
       name: t.String(),
-      status: t.Optional(t.String()),
+      status: t.Optional(t.Enum(ModelStatus)),
     })
   })
   .patch('/apps/:id', async ({ params: { id }, body, set }) => {
@@ -46,7 +47,7 @@ export const appsRoutes = new Elysia()
   }, {
     body: t.Object({
       name: t.Optional(t.String()),
-      status: t.Optional(t.String()),
+      status: t.Optional(t.Enum(ModelStatus)),
       updatedAt: t.Optional(t.String({ description: 'ISO 8601 timestamp for optimistic locking' })),
     })
   })
