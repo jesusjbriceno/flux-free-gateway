@@ -21,5 +21,58 @@ const base = lang === defaultLang ? '' : `/${lang}`;
                 <a href="https://github.com/aura" class="text-sm font-bold text-[var(--foreground-muted)] hover:text-blue-500 transition-colors">GitHub</a>
             </div>
         </div>
+
+        <!-- Subtle Language Selector -->
+        <div class="mt-12 pt-8 border-t border-[var(--card-border)]/50 flex flex-wrap justify-center gap-2">
+            {[
+                { code: 'es', flag: '🇪🇸' },
+                { code: 'en', flag: '🇺🇸' },
+                { code: 'it', flag: '🇮🇹' },
+                { code: 'fr', flag: '🇫🇷' },
+                { code: 'pt', flag: '🇵🇹' },
+                { code: 'de', flag: '🇩🇪' }
+            ].map((l) => (
+                <button 
+                    data-footer-lang={l.code}
+                    class={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${lang === l.code ? 'bg-blue-500/10 text-blue-500 border border-blue-500/20' : 'text-[var(--foreground-muted)] hover:bg-slate-500/5 hover:text-[var(--foreground)]'}`}
+                >
+                    <span class="text-xs grayscale-[0.5] group-hover:grayscale-0">{l.flag}</span>
+                    {l.code}
+                </button>
+            ))}
+        </div>
     </div>
 </footer>
+
+<script is:inline define:vars={{ lang, defaultLang }}>
+    async function setAuraLang(newLang) {
+        const d = new Date();
+        d.setTime(d.getTime() + (365*24*60*60*1000));
+        document.cookie = `aura_lang=${newLang};expires=${d.toUTCString()};path=/;SameSite=Strict`;
+        
+        const token = localStorage.getItem('aura_token');
+        if (token) {
+            try {
+                const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:3000' : '';
+                await fetch(`${apiBase}/api/v1/admin/me/language`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lang: newLang.toUpperCase() })
+                });
+            } catch (e) {}
+        }
+
+        const currentPath = window.location.pathname;
+        const pathParts = currentPath.split('/').filter(Boolean);
+        if (['en', 'it', 'fr', 'pt', 'de'].includes(pathParts[0])) pathParts.shift();
+        const cleanPath = '/' + pathParts.join('/');
+        window.location.href = newLang === defaultLang ? cleanPath : `/${newLang}${cleanPath}`;
+    }
+
+    document.querySelectorAll('[data-footer-lang]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const selectedLang = btn.getAttribute('data-footer-lang');
+            if (selectedLang !== lang) setAuraLang(selectedLang);
+        });
+    });
+</script>
