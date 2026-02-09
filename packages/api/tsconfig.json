@@ -4,5 +4,5 @@
     "types": ["node"],
     "allowImportingTsExtensions": true
   },
-  "include": ["src/**/*", "../../bun.d.ts"]
+  "include": ["src/**/*", "node_modules/bun-types/bun.d.ts"]
 }

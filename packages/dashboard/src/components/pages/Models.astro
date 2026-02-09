@@ -38,5 +38,20 @@ const { isLoggedIn } = Astro.locals;
         </div>
     </div>
 
-    <ModelsList client:load translations={{ priority: t('models.priority') }} />
+    <ModelsList 
+        client:load 
+        translations={{ 
+            priority: t('models.priority'),
+            model: t('models.model'),
+            provider: t('models.provider'),
+            status: t('common.status'),
+            actions: t('common.actions'),
+            noModels: t('models.none'),
+            noModelsHelp: t('models.noneHelp'),
+            edit: t('common.edit'),
+            delete: t('common.delete'),
+            confirmDelete: t('common.confirmDelete'),
+            errorLoading: t('common.errorLoading')
+        }} 
+    />
 </Container>

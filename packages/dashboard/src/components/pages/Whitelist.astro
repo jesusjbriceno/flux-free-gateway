@@ -30,7 +30,19 @@ const t = useTranslations(lang);
         </div>
     </SectionHeader>
 
-    <UsersList client:load />
+    <UsersList 
+        client:load 
+        translations={{
+            user: t('admin.whitelist'),
+            role: 'Rol',
+            actions: t('common.actions'),
+            edit: t('common.edit'),
+            delete: t('common.delete'),
+            confirmDelete: t('common.confirmDelete'),
+            errorLoading: t('common.errorLoading'),
+            rootWarning: '⚠️ El rol ROOT no se puede degradar manualmente por seguridad.'
+        }}
+    />
 </Container>
 
 <script>

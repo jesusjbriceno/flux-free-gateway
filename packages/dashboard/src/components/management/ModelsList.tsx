@@ -3,19 +3,22 @@ import { Modal } from '../ui/Modal';
 import { ModelForm } from './ModelForm';
 import { Cpu, Pencil, Trash2 } from 'lucide-react';
 
-interface AIModel {
-  id: string;
-  name: string;
-  provider: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'ERROR';
-  priority: number;
-  config?: any;
-}
+import type { AIModel, Status } from '../../../../api/src/types';
 
 interface Props {
   translations: {
     priority: string;
     add?: string;
+    model?: string;
+    provider?: string;
+    status?: string;
+    actions?: string;
+    noModels?: string;
+    noModelsHelp?: string;
+    edit?: string;
+    delete?: string;
+    confirmDelete?: string;
+    errorLoading?: string;
   };
 }
 
@@ -24,7 +27,7 @@ export const ModelsList = ({ translations }: Props) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedModel, setSelectedModel] = useState<AIModel | null>(null);
+  const [selectedModel, setSelectedModel] = useState<AIModel | undefined>(undefined);
 
   const fetchModels = async () => {
     try {
@@ -55,7 +58,7 @@ export const ModelsList = ({ translations }: Props) => {
     const addBtn = document.getElementById('add-model-btn');
     if (addBtn) {
       const handleClick = () => {
-        setSelectedModel(null);
+        setSelectedModel(undefined);
         setIsModalOpen(true);
       };
       addBtn.addEventListener('click', handleClick);
@@ -121,7 +124,7 @@ export const ModelsList = ({ translations }: Props) => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('¿Estás seguro de eliminar este modelo?')) return;
+    if (!confirm(translations.confirmDelete || '¿Estás seguro de eliminar este modelo?')) return;
     
     try {
       const apiUrl = import.meta.env.PUBLIC_API_URL || '';
@@ -154,30 +157,30 @@ export const ModelsList = ({ translations }: Props) => {
   if (error) {
     return (
       <div className="p-8 bg-red-500/10 border border-red-500/20 rounded-2xl text-red-500 text-center font-bold">
-        ⚠️ Error al cargar modelos: {error}
+        ⚠️ {translations.errorLoading || 'Error al cargar modelos'}: {error}
       </div>
     );
   }
 
   return (
     <>
-      <div className="overflow-hidden bg-white/40 dark:bg-slate-900/40 rounded-[2.5rem] border border-white/10 glass-card">
-        <table className="w-full text-left">
+      <div className="overflow-x-auto -mx-4 md:mx-0 bg-white/40 dark:bg-slate-900/40 rounded-[1.5rem] md:rounded-[2.5rem] border border-white/10 glass-card">
+        <table className="w-full text-left min-w-[700px] md:min-w-0">
           <thead>
             <tr className="border-b border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-black/20">
-              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">Model</th>
-              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">Provider</th>
-              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">Status</th>
+              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">{translations.model || 'Model'}</th>
+              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">{translations.provider || 'Provider'}</th>
+              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">{translations.status || 'Status'}</th>
               <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">{translations.priority}</th>
-              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest text-right">Actions</th>
+              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest text-right">{translations.actions || 'Actions'}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-white/5">
             {models.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-8 py-12 text-center opacity-60">
-                  <p className="text-xl font-bold mb-2">No hay modelos registrados</p>
-                  <p className="text-sm">Configura tu primer modelo para empezar a usar Aura.</p>
+                  <p className="text-xl font-bold mb-2">{translations.noModels || 'No hay modelos registrados'}</p>
+                  <p className="text-sm">{translations.noModelsHelp || 'Configura tu primer modelo para empezar a usar Aura.'}</p>
                 </td>
               </tr>
             ) : (
@@ -231,14 +234,14 @@ export const ModelsList = ({ translations }: Props) => {
                           setIsModalOpen(true);
                         }}
                         className="p-2.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-blue-500 hover:text-white transition-all text-gray-400 group/btn"
-                        title="Editar Modelo"
+                        title={translations.edit || "Editar Modelo"}
                       >
                         <Pencil size={18} strokeWidth={2.5} className="group-hover/btn:scale-110 transition-transform" />
                       </button>
                       <button 
                         onClick={() => handleDelete(model.id)}
                         className="p-2.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-red-500 hover:text-white transition-all text-gray-400 group/btn"
-                        title="Eliminar Modelo"
+                        title={translations.delete || "Eliminar Modelo"}
                       >
                         <Trash2 size={18} strokeWidth={2.5} className="group-hover/btn:scale-110 transition-transform" />
                       </button>
@@ -260,6 +263,21 @@ export const ModelsList = ({ translations }: Props) => {
           initialData={selectedModel}
           onSubmit={handleSubmit}
           onCancel={() => setIsModalOpen(false)}
+          translations={{
+            selectProvider: translations.model || 'Seleccionar Proveedor',
+            modelId: translations.model || 'ID del Modelo',
+            priority: translations.priority || 'Prioridad',
+            apiKey: 'API Key / Secret',
+            baseUrl: 'Base URL',
+            status: translations.status || 'Estado',
+            active: 'Activo',
+            inactive: 'Inactivo',
+            cancel: 'Cancelar',
+            save: 'Guardar',
+            update: 'Actualizar',
+            placeholderApiKey: 'sk-...',
+            placeholderBaseUrl: 'https://api.openai.com/v1'
+          }}
         />
       </Modal>
     </>

@@ -1,16 +1,34 @@
 import React, { useState } from 'react';
+import type { Application, Status } from '../../../../api/src/types';
 
 interface AppFormProps {
-  initialData?: any;
-  onSubmit: (data: any) => Promise<any>;
+  initialData?: Application;
+  onSubmit: (data: Partial<Application>) => Promise<any>;
   onCancel: () => void;
   onRotateSecret?: () => Promise<any>;
+  translations: {
+    appName: string;
+    appNamePlaceholder: string;
+    status: string;
+    active: string;
+    inactive: string;
+    rotateSecret: string;
+    rotateConfirm: string;
+    cancel: string;
+    update: string;
+    register: string;
+    saving: string;
+    successRegistered: string;
+    successRegenerated: string;
+    saveSecurely: string;
+    close: string;
+  };
 }
 
-export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCancel, onRotateSecret }) => {
-  const [formData, setFormData] = useState({
+export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCancel, onRotateSecret, translations }) => {
+  const [formData, setFormData] = useState<Partial<Application>>({
     name: initialData?.name || '',
-    status: initialData?.status || 'ACTIVE'
+    status: (initialData?.status || 'ACTIVE') as Status
   });
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ clientId: string; clientSecret: string } | null>(null);
@@ -33,7 +51,7 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
   };
 
   const handleRotate = async () => {
-    if (!onRotateSecret || !confirm('¿Estás seguro de regenerar el Client Secret? Las aplicaciones actuales que lo usen dejarán de funcionar hasta que lo actualices.')) return;
+    if (!onRotateSecret || !confirm(translations.rotateConfirm)) return;
     setLoading(true);
     try {
       const data = await onRotateSecret();
@@ -53,9 +71,9 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
           <h3 className="text-xl font-black text-green-600 dark:text-green-400 font-outfit">
-            {initialData ? '¡Secreto Regenerado!' : '¡Aplicación Registrada!'}
+            {initialData ? translations.successRegenerated : translations.successRegistered}
           </h3>
-          <p className="text-sm text-green-700/60 dark:text-green-400/60 mt-1">Guarda estas credenciales en un lugar seguro. No se volverán a mostrar.</p>
+          <p className="text-sm text-green-700/60 dark:text-green-400/60 mt-1">{translations.saveSecurely}</p>
         </div>
 
         <div className="space-y-4">
@@ -73,7 +91,7 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
           onClick={onCancel}
           className="w-full py-4 mt-2 rounded-2xl bg-slate-800 text-white font-black tracking-widest uppercase hover:bg-slate-900 transition-all font-outfit"
         >
-          Cerrar
+          {translations.close}
         </button>
       </div>
     );
@@ -82,7 +100,7 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Nombre de la Aplicación</label>
+        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">{translations.appName}</label>
         <input 
           type="text"
           required
@@ -95,7 +113,7 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Estado</label>
+        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">{translations.status}</label>
         <div className="grid grid-cols-2 gap-3 p-1 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-xl">
           <button
             type="button"
@@ -122,7 +140,7 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
             className="w-full py-4 rounded-2xl border-2 border-dashed border-red-500/20 text-red-500 font-black tracking-widest uppercase hover:bg-red-500/5 transition-all flex items-center justify-center gap-3"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><path d="M16 10V5h5"/><path d="M21 5l-5 5"/></svg>
-            Regenerar Secret
+            {translations.rotateSecret}
           </button>
         </div>
       )}

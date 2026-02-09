@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChatMessage } from './chat/ChatMessage.tsx';
-import { ChatInput } from './chat/ChatInput.tsx';
-import { ChatHeader } from './chat/ChatHeader.tsx';
+import { ChatMessage } from './chat/ChatMessage';
+import { ChatInput } from './chat/ChatInput';
+import { ChatHeader } from './chat/ChatHeader';
 
 interface ApiResponse {
     content: string;

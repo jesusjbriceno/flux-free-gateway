@@ -8,12 +8,17 @@ export const usersRoutes = new Elysia()
       orderBy: { createdAt: 'desc' }
     });
   })
-  .patch('/me/language', async ({ body, user }) => {
+  .patch('/me/language', async ({ body, user, set }: any) => {
     const { lang } = body;
     
+    if (!user) {
+      set.status = 401;
+      return { error: 'Unauthorized' };
+    }
+
     // Update DB
     const updatedUser = await prisma.user.update({
-      where: { id: (user as any).id },
+      where: { id: user.id },
       data: { lang_preference: lang as any }
     });
 

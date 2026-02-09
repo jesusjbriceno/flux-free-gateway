@@ -3,19 +3,29 @@ import { Modal } from '../ui/Modal';
 import { UserForm } from './UserForm';
 import { User as UserIcon, Shield, Pencil, Trash2 } from 'lucide-react';
 
-interface User {
-  id: string;
-  email: string;
-  name?: string;
-  role: string;
+import type { User, Role } from '../../../../api/src/types';
+
+interface Props {
+  translations: {
+    user?: string;
+    cancel?: string;
+    save?: string;
+    role?: string;
+    actions?: string;
+    edit?: string;
+    delete?: string;
+    confirmDelete?: string;
+    errorLoading?: string;
+    rootWarning?: string;
+  };
 }
 
-export const UsersList = () => {
+export const UsersList = ({ translations }: Props) => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUser, setSelectedUser] = useState<User | undefined>(undefined);
 
   const fetchUsers = async () => {
     try {
@@ -43,7 +53,7 @@ export const UsersList = () => {
     fetchUsers();
 
     const handleAddUser = () => {
-      setSelectedUser(null);
+      setSelectedUser(undefined);
       setIsModalOpen(true);
     };
 
@@ -81,7 +91,7 @@ export const UsersList = () => {
   };
 
   const handleDelete = async (id: string, email: string) => {
-    if (!confirm(`¿Estás seguro de eliminar a ${email} de la whitelist?`)) return;
+    if (!confirm(`${translations.confirmDelete || '¿Estás seguro de eliminar?'} ${email}`)) return;
     
     try {
       const apiUrl = import.meta.env.PUBLIC_API_URL || '';
@@ -114,20 +124,20 @@ export const UsersList = () => {
   if (error) {
     return (
       <div className="p-8 bg-red-500/10 border border-red-500/20 rounded-2xl text-red-500 text-center font-bold">
-        ⚠️ Error al cargar usuarios: {error}
+        ⚠️ {translations.errorLoading || 'Error al cargar usuarios'}: {error}
       </div>
     );
   }
 
   return (
     <>
-      <div className="overflow-hidden bg-white/40 dark:bg-slate-900/40 rounded-[2.5rem] border border-white/10 glass-card">
-        <table className="w-full text-left">
+      <div className="overflow-x-auto -mx-4 md:mx-0 bg-white/40 dark:bg-slate-900/40 rounded-[1.5rem] md:rounded-[2.5rem] border border-white/10 glass-card">
+        <table className="w-full text-left min-w-[600px] md:min-w-0">
           <thead>
             <tr className="border-b border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-black/20">
-              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">User</th>
-              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">Role</th>
-              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest text-right">Actions</th>
+              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">{translations.user || 'User'}</th>
+              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest">{translations.role || 'Role'}</th>
+              <th className="px-8 py-5 text-sm font-bold text-gray-400 uppercase tracking-widest text-right">{translations.actions || 'Actions'}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-white/5">
@@ -161,7 +171,7 @@ export const UsersList = () => {
                         setIsModalOpen(true);
                       }}
                       className="p-2.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-blue-500 hover:text-white transition-all text-gray-400 group/btn"
-                      title="Editar Usuario"
+                      title={translations.edit || "Editar Usuario"}
                     >
                       <Pencil size={18} strokeWidth={2.5} className="group-hover/btn:scale-110 transition-transform" />
                     </button>
@@ -169,7 +179,7 @@ export const UsersList = () => {
                       <button 
                         onClick={() => handleDelete(user.id, user.email)}
                         className="p-2.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-red-500 hover:text-white transition-all text-gray-400 group/btn"
-                        title="Eliminar Usuario"
+                        title={translations.delete || "Eliminar Usuario"}
                       >
                         <Trash2 size={18} strokeWidth={2.5} className="group-hover/btn:scale-110 transition-transform" />
                       </button>
@@ -186,18 +196,28 @@ export const UsersList = () => {
         isOpen={isModalOpen} 
         onClose={() => {
           setIsModalOpen(false);
-          setSelectedUser(null);
+          setSelectedUser(undefined);
         }} 
         title={selectedUser ? "Editar Usuario" : "Autorizar Email"}
       >
-        <UserForm 
-          user={selectedUser}
-          onSubmit={handleSubmit}
-          onCancel={() => {
-            setIsModalOpen(false); // Fix: simplified close
-            setSelectedUser(null);
-          }}
-        />
+          <UserForm 
+            user={selectedUser!}
+            onSubmit={handleSubmit}
+            onCancel={() => {
+              setIsModalOpen(false);
+              setSelectedUser(undefined);
+            }}
+            translations={{
+              userLabel: translations.user || 'Usuario',
+              roleLabel: translations.role || 'Rol de Usuario',
+              admin: 'Administrador',
+              app: 'Aplicación',
+              rootWarning: translations.rootWarning || '⚠️ El rol ROOT no se puede degradar manualmente por seguridad.',
+              cancel: translations.cancel || 'Cancelar',
+              save: translations.edit || 'Actualizar Permisos',
+              saving: 'Guardando...'
+            }}
+          />
       </Modal>
     </>
   );

@@ -31,5 +31,19 @@ const { isLoggedIn } = Astro.locals;
         </div>
     </SectionHeader>
 
-    <AppsList client:load />
+    <AppsList 
+        client:load 
+        translations={{
+            application: t('nav.apps'),
+            clientId: 'Client ID',
+            status: t('common.status'),
+            actions: t('common.actions'),
+            noApps: t('common.noResults'),
+            noAppsHelp: t('apps.description'),
+            edit: t('common.edit'),
+            delete: t('common.delete'),
+            confirmDelete: t('common.confirmDelete'),
+            errorLoading: t('common.errorLoading')
+        }}
+    />
 </Container>

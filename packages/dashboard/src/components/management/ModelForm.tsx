@@ -1,10 +1,26 @@
 import React, { useState, useMemo } from 'react';
 import { Lock, Globe, Save, X, RefreshCw } from 'lucide-react';
+import type { AIModel, Status } from '../../../../api/src/types';
 
 interface ModelFormProps {
-  initialData?: any;
-  onSubmit: (data: any) => Promise<void>;
+  initialData?: AIModel;
+  onSubmit: (data: Partial<AIModel>) => Promise<void>;
   onCancel: () => void;
+  translations: {
+    selectProvider: string;
+    modelId: string;
+    priority: string;
+    apiKey: string;
+    baseUrl: string;
+    status: string;
+    active: string;
+    inactive: string;
+    cancel: string;
+    save: string;
+    update: string;
+    placeholderApiKey: string;
+    placeholderBaseUrl: string;
+  };
 }
 
 const PROVIDERS = [
@@ -59,13 +75,13 @@ const PROVIDERS = [
   }
 ];
 
-export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onCancel }) => {
-  const [formData, setFormData] = useState({
+export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onCancel, translations }) => {
+  const [formData, setFormData] = useState<Partial<AIModel>>({
     name: initialData?.name || '',
     provider: initialData?.provider || 'openai',
     providerKey: initialData?.providerKey || '',
     priority: initialData?.priority || 0,
-    status: initialData?.status || 'ACTIVE',
+    status: initialData?.status || 'ACTIVE' as Status,
     config: initialData?.config || {}
   });
   const [loading, setLoading] = useState(false);
@@ -90,7 +106,7 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
       {/* Visual Provider Selector */}
       <div className="space-y-4">
         <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">
-          Seleccionar Proveedor
+          {translations.selectProvider}
         </label>
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2">
           {PROVIDERS.map((p) => (
@@ -114,7 +130,7 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Model ID / Name */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">ID del Modelo</label>
+          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">{translations.modelId}</label>
           <div className="relative">
             <input 
               type="text"
@@ -138,7 +154,7 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
 
         {/* Priority */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Prioridad (0-100)</label>
+          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">{translations.priority} (0-100)</label>
           <input 
             type="number"
             min="0"
@@ -153,7 +169,7 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Secret / API Key */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">API Key / Secret</label>
+          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">{translations.apiKey}</label>
           <div className="relative group">
             <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
               <Lock size={18} />
@@ -171,7 +187,7 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
 
         {/* Base URL (Optional) */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Base URL (Opcional)</label>
+          <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">{translations.baseUrl}</label>
           <div className="relative group">
             <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
               <Globe size={18} />
@@ -189,21 +205,21 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
 
       {/* Status Toggle */}
       <div className="space-y-2">
-        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Estado del Modelo</label>
+        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">{translations.status}</label>
         <div className="flex p-1 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-xl w-fit min-w-[180px]">
           <button
             type="button"
             onClick={() => setFormData({...formData, status: 'ACTIVE'})}
-            className={`flex-1 py-2 px-4 rounded-lg text-[10px] font-black tracking-widest uppercase transition-all ${formData.status === 'ACTIVE' ? 'bg-green-500 text-white shadow-lg shadow-green-500/20' : 'text-slate-400 hover:text-slate-600'}`}
+            className={`flex-1 py-3 px-6 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${formData.status === 'ACTIVE' ? 'bg-green-500 text-white shadow-lg shadow-green-500/20' : 'text-slate-400 hover:text-slate-600'}`}
           >
-            Activo
+            {translations.active}
           </button>
           <button
             type="button"
             onClick={() => setFormData({...formData, status: 'INACTIVE'})}
-            className={`flex-1 py-2 px-4 rounded-lg text-[10px] font-black tracking-widest uppercase transition-all ${formData.status === 'INACTIVE' ? 'bg-slate-500 text-white shadow-lg shadow-slate-500/20' : 'text-slate-400 hover:text-slate-600'}`}
+            className={`flex-1 py-3 px-6 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${formData.status === 'INACTIVE' ? 'bg-slate-500 text-white shadow-lg shadow-slate-500/20' : 'text-slate-400 hover:text-slate-600'}`}
           >
-            Inactivo
+            {translations.inactive}
           </button>
         </div>
       </div>
@@ -212,10 +228,10 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 px-6 py-3.5 rounded-xl border border-gray-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-black tracking-widest uppercase hover:bg-gray-50 dark:hover:bg-white/5 transition-all text-[10px] flex items-center justify-center gap-2"
+          className="flex-1 px-8 py-5 rounded-2xl border border-gray-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-black tracking-widest uppercase hover:bg-gray-50 dark:hover:bg-white/5 transition-all text-xs flex items-center justify-center gap-2"
         >
-          <X size={14} strokeWidth={3} />
-          Cancelar
+          <X size={16} strokeWidth={3} />
+          {translations.cancel}
         </button>
         <button
           type="submit"
@@ -223,11 +239,11 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
           className="flex-1 px-6 py-3.5 rounded-xl bg-indigo-600 text-white font-black tracking-widest uppercase hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/20 disabled:opacity-50 text-[10px] flex items-center justify-center gap-2"
         >
           {loading ? (
-            <RefreshCw size={14} strokeWidth={3} className="animate-spin" />
+            <RefreshCw size={16} strokeWidth={3} className="animate-spin" />
           ) : (
-            <Save size={14} strokeWidth={3} />
+            <Save size={16} strokeWidth={3} />
           )}
-          {initialData ? 'Actualizar' : 'Guardar'}
+          {initialData ? translations.update : translations.save}
         </button>
       </div>
     </form>
