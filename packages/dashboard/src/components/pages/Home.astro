@@ -52,8 +52,8 @@ const base = lang === defaultLang ? '' : `/${lang}`;
 
         <script is:inline define:vars={{ base, dashboardText: t('home.dashboardLink') }}>
             (function() {
-                const token = localStorage.getItem('aura_token');
-                if (token) {
+                const isAuthenticated = !!localStorage.getItem('aura_token');
+                if (isAuthenticated) {
                     const btnContainer = document.getElementById('hero-auth-button');
                     if (btnContainer) {
                         btnContainer.innerHTML = `

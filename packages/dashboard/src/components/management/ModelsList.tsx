@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../ui/Modal';
 import { ModelForm } from './ModelForm';
+import { useToast } from '../ui/Toast';
+import { withProviders } from '../ui/withProviders';
+import { fetchAuth } from '../../lib/api';
 import { Cpu, Pencil, Trash2 } from 'lucide-react';
 
 import type { AIModel, Status } from '../../../../api/src/types';
@@ -22,23 +25,17 @@ interface Props {
   };
 }
 
-export const ModelsList = ({ translations }: Props) => {
+const ModelsListInner = ({ translations }: Props) => {
   const [models, setModels] = useState<AIModel[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedModel, setSelectedModel] = useState<AIModel | undefined>(undefined);
+  const { error: showError } = useToast();
 
   const fetchModels = async () => {
     try {
-      const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-      const token = localStorage.getItem('aura_token');
-      
-      const response = await fetch(`${apiUrl}/api/v1/admin/models`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
+      const response = await fetchAuth('/api/v1/admin/models');
 
       if (!response.ok) throw new Error('Failed to fetch models');
       
@@ -55,34 +52,29 @@ export const ModelsList = ({ translations }: Props) => {
     fetchModels();
 
     // Listen for add button click from parent Astro component
+    const handleClick = () => {
+      setSelectedModel(undefined);
+      setIsModalOpen(true);
+    };
+
     const addBtn = document.getElementById('add-model-btn');
-    if (addBtn) {
-      const handleClick = () => {
-        setSelectedModel(undefined);
-        setIsModalOpen(true);
-      };
-      addBtn.addEventListener('click', handleClick);
-      return () => addBtn.removeEventListener('click', handleClick);
-    }
+    addBtn?.addEventListener('click', handleClick);
+
+    return () => {
+      addBtn?.removeEventListener('click', handleClick);
+    };
   }, []);
 
   const handleSubmit = async (data: any) => {
     try {
-      const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-      const token = localStorage.getItem('aura_token');
-      
-      const url = selectedModel 
-        ? `${apiUrl}/api/v1/admin/models/${selectedModel.id}` 
-        : `${apiUrl}/api/v1/admin/models`;
+      const path = selectedModel 
+        ? `/api/v1/admin/models/${selectedModel.id}` 
+        : `/api/v1/admin/models`;
       
       const method = selectedModel ? 'PATCH' : 'POST';
 
-      const response = await fetch(url, {
+      const response = await fetchAuth(path, {
         method,
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify(data)
       });
 
@@ -94,22 +86,16 @@ export const ModelsList = ({ translations }: Props) => {
       await fetchModels();
       setIsModalOpen(false);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error al guardar');
+      showError(err instanceof Error ? err.message : 'Error al guardar');
     }
   };
 
   const handleToggleStatus = async (model: AIModel) => {
     try {
-      const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-      const token = localStorage.getItem('aura_token');
       const newStatus = model.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
       
-      const response = await fetch(`${apiUrl}/api/v1/admin/models/${model.id}`, {
+      const response = await fetchAuth(`/api/v1/admin/models/${model.id}`, {
         method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify({ status: newStatus })
       });
 
@@ -118,7 +104,7 @@ export const ModelsList = ({ translations }: Props) => {
       // Update local state for immediate feedback
       setModels(prev => prev.map(m => m.id === model.id ? { ...m, status: newStatus as any } : m));
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error al cambiar estado');
+      showError(err instanceof Error ? err.message : 'Error al cambiar estado');
       await fetchModels(); // Revert on failure
     }
   };
@@ -127,20 +113,14 @@ export const ModelsList = ({ translations }: Props) => {
     if (!confirm(translations.confirmDelete || '¿Estás seguro de eliminar este modelo?')) return;
     
     try {
-      const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-      const token = localStorage.getItem('aura_token');
-      
-      const response = await fetch(`${apiUrl}/api/v1/admin/models/${id}`, {
+      const response = await fetchAuth(`/api/v1/admin/models/${id}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
       });
 
       if (!response.ok) throw new Error('Failed to delete model');
       await fetchModels();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error al eliminar');
+      showError(err instanceof Error ? err.message : 'Error al eliminar');
     }
   };
 
@@ -283,3 +263,5 @@ export const ModelsList = ({ translations }: Props) => {
     </>
   );
 };
+
+export const ModelsList = withProviders(ModelsListInner);

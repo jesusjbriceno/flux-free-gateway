@@ -23,13 +23,13 @@ services:
     image: redis:7-alpine
     container_name: aura-redis
     restart: always
-    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    command: redis-server --requirepass ${REDIS_PASSWORD:-aura_redis_secret} --maxmemory 256mb --maxmemory-policy allkeys-lru
     ports:
       - "6379:6379"
     networks:
       - aura-network
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-aura_redis_secret}", "ping"]
       interval: 5s
       timeout: 5s
       retries: 5

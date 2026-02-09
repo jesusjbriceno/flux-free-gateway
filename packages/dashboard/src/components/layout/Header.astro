@@ -75,17 +75,19 @@ const base = lang === defaultLang ? '' : `/${lang}`;
         }
     });
 
-    function decodeJwt(token) {
+    function decodeJwtPayload(token) {
         try {
-            const base64Url = token.split('.')[1];
-            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-            const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-            return JSON.parse(jsonPayload);
-        } catch (e) { return null; }
+            const payload = token.split('.')[1];
+            const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+            return JSON.parse(json);
+        } catch (e) {
+            return null;
+        }
     }
 
     function updateAuthUI() {
         const token = localStorage.getItem('aura_token');
+        const isAuthenticated = !!token;
         const loginLink = document.getElementById('login-link');
         const dropdownWrapper = document.getElementById('user-dropdown-wrapper');
         const avatarImg = document.getElementById('user-avatar-img');
@@ -93,8 +95,8 @@ const base = lang === defaultLang ? '' : `/${lang}`;
         const emailDropdown = document.getElementById('user-email-dropdown');
         const roleDropdown = document.getElementById('user-role-dropdown');
         
-        if (token) {
-            const user = decodeJwt(token);
+        if (isAuthenticated) {
+            const user = token ? decodeJwtPayload(token) : null;
             if (user && dropdownWrapper) {
                 loginLink?.classList.add('hidden');
                 dropdownWrapper.classList.remove('hidden');
@@ -129,11 +131,9 @@ const base = lang === defaultLang ? '' : `/${lang}`;
 
         logoutBtn?.addEventListener('click', () => {
             localStorage.removeItem('aura_token');
-            document.cookie = "aura_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-            window.location.href = lang === defaultLang ? '/' : `/${lang}`;
+            window.location.href = `${base}/login`;
         });
     }
 
     updateAuthUI();
-    window.addEventListener('storage', (e) => { if (e.key === 'aura_token') updateAuthUI(); });
 </script>

@@ -94,7 +94,10 @@ const base = lang === defaultLang ? '' : `/${lang}`;
                 const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:3000' : '';
                 await fetch(`${apiBase}/api/v1/admin/me/language`, {
                     method: 'PATCH',
-                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
                     body: JSON.stringify({ lang: newLang.toUpperCase() })
                 });
             } catch (e) {}

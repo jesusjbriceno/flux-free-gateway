@@ -1,0 +1,41 @@
+# docker-compose.test.yml — Base de datos y Redis aislados para tests de integración
+# Uso: docker compose -f docker-compose.test.yml up -d
+# Los servicios usan puertos distintos (5433, 6380) para no colisionar con el entorno de desarrollo.
+
+services:
+  postgres-test:
+    image: postgres:15-alpine
+    container_name: aura-postgres-test
+    environment:
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_pass
+      POSTGRES_DB: aura_test_db
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data  # RAM-only → rápido y efímero
+    networks:
+      - aura-test-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test_user -d aura_test_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  redis-test:
+    image: redis:7-alpine
+    container_name: aura-redis-test
+    command: redis-server --requirepass test_redis_pass --maxmemory 64mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6380:6379"
+    networks:
+      - aura-test-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "test_redis_pass", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+networks:
+  aura-test-network:
+    driver: bridge

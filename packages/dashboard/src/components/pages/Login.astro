@@ -52,28 +52,9 @@ const t = useTranslations(lang);
 </Container>
 
 <script>
-    (function() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const token = urlParams.get('token');
-        
-        if (token) {
-            console.log('[Aura Auth] Token detected in URL');
-            
-            // Save to localStorage - this is what AuthGuard will check
-            localStorage.setItem('aura_token', token);
-            console.log('[Aura Auth] Token saved to localStorage');
-            
-            // Redirect directly to management
-            const currentPath = window.location.pathname;
-            const targetPath = currentPath.replace('/login', '/management');
-            console.log('[Aura Auth] Redirecting to:', targetPath);
-            window.location.replace(targetPath);
-            return;
-        }
-    })();
-
     // Handle Login Button Action
     document.getElementById('google-login')?.addEventListener('click', () => {
-        window.location.href = 'http://localhost:3000/auth/google';
+        const apiUrl = (import.meta as any).env.PUBLIC_API_URL || 'http://localhost:3000';
+        window.location.href = `${apiUrl}/auth/google`;
     });
 </script>

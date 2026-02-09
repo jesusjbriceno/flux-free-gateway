@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import prisma from '../../db';
+import prisma from '../../db.ts';
 import { ensureRedis } from '../../lib/redis';
 
 export const usersRoutes = new Elysia()
@@ -35,11 +35,28 @@ export const usersRoutes = new Elysia()
       lang: t.String()
     })
   })
-  .patch('/users/:id', async ({ params: { id }, body }) => {
-    return await prisma.user.update({
-      where: { id },
-      data: body as any
-    });
+  .patch('/users/:id', async ({ params: { id }, body, set }: { params: { id: string }, body: any, set: any }) => {
+    // V-009: Optimistic locking
+    const whereClause: any = { id };
+    if (body.updatedAt) {
+      whereClause.updatedAt = new Date(body.updatedAt);
+    }
+
+    try {
+      return await prisma.user.update({
+        where: whereClause,
+        data: {
+          name: body.name,
+          lang_preference: body.lang_preference
+        }
+      });
+    } catch (err: any) {
+      if (err.code === 'P2025') {
+        set.status = 409;
+        return { error: 'Conflict: the record was modified by another request. Please refresh and retry.' };
+      }
+      throw err;
+    }
   })
   .post('/users', async ({ body, set }) => {
     if (!body.email.endsWith('@gmail.com')) {

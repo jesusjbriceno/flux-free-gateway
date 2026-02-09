@@ -5,7 +5,12 @@ export class OpenRouterProvider extends ModelProvider {
   name = 'OpenRouter';
   provider = 'openrouter';
 
-  async chat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
+  constructor(apiKey: string, config?: any) {
+    super(apiKey, config);
+    this.initCircuitBreaker();
+  }
+
+  protected async doChat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
     const client = new OpenRouter({
       apiKey: this.apiKey,
     });

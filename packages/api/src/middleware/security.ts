@@ -1,10 +1,9 @@
 import { Elysia, Context } from 'elysia';
+import { trackError } from '../lib/error-tracker.ts';
 
 export const securityMiddleware = (app: Elysia) =>
   app
-    .onError(({ code, error, set }: any) => {
-      console.error(`[Error] ${code}: ${error.message}`);
-      
+    .onError(({ code, error, set, request, requestId }: any) => {
       const statusMap: Record<string, number> = {
         'NOT_FOUND': 404,
         'VALIDATION': 400,
@@ -14,9 +13,22 @@ export const securityMiddleware = (app: Elysia) =>
       };
 
       set.status = statusMap[code as string] || 500;
+
+      // Trackear errores 5xx y errores inesperados
+      if (set.status >= 500) {
+        const url = request ? new URL(request.url) : null;
+        trackError(error, 'error', {
+          requestId,
+          method: request?.method,
+          path: url?.pathname,
+          code,
+        });
+      }
+      
+      const isProd = process.env.NODE_ENV === 'production';
       
       return {
-        error: error.message || 'Internal Server Error',
+        error: isProd ? 'Internal Server Error' : (error.message || 'Internal Server Error'),
         code: set.status
       };
     })

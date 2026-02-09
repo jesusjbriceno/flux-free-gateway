@@ -1,12 +1,14 @@
 import { Elysia, t } from 'elysia';
 import { jwt } from '@elysiajs/jwt';
-import prisma from '../db';
+import { timingSafeEqual } from 'crypto';
+import prisma from '../db.ts';
+import { getSecret } from '../lib/secrets.ts';
 
 export const authRoutes = new Elysia({ prefix: '/auth' })
   .use(
     jwt({
       name: 'jwt',
-      secret: process.env.JWT_SECRET!
+      secret: getSecret('JWT_SECRET', 'jwt_secret')
     })
   )
   .get('/google', ({ redirect }) => {
@@ -87,14 +89,19 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
       picture: googleUser.picture
     });
 
-    const dashboardUrl = process.env.NODE_ENV === 'production' ? '/' : 'http://localhost:4321';
+    const isProd = process.env.NODE_ENV === 'production';
+    const dashboardUrl = isProd ? '/' : 'http://localhost:4321';
     const lang = dbUser!.lang_preference.toLowerCase();
     const langPrefix = lang === 'es' ? '' : `/${lang}`;
-    
-    // Set language cookie on redirect
-    set.headers['Set-Cookie'] = `aura_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Strict`;
-    
-    return redirect(`${dashboardUrl}${langPrefix}/login?token=${accessToken}`);
+
+    // Set language cookie (readable by JS)
+    const cookieOptions = `Path=/; Max-Age=31536000; SameSite=Lax;${isProd ? ' Secure;' : ''}`;
+    (set.headers as any)['Set-Cookie'] = [
+      `aura_lang=${lang}; ${cookieOptions}`,
+    ];
+
+    // Pass token via URL param so the dashboard stores it in localStorage
+    return redirect(`${dashboardUrl}${langPrefix}/management?token=${accessToken}`);
   })
   .post('/app', async ({ body, jwt, set }) => {
     const { clientId, clientSecret } = body;
@@ -103,7 +110,15 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
       where: { clientId }
     });
 
-    if (!app || app.clientSecret !== clientSecret || app.status !== 'ACTIVE') {
+    if (!app || app.status !== 'ACTIVE') {
+      set.status = 401;
+      return { error: 'Invalid application credentials or inactive status' };
+    }
+
+    // V-002: Timing-safe comparison to prevent timing attacks
+    const secretBuffer = Buffer.from(clientSecret);
+    const appSecretBuffer = Buffer.from(app.clientSecret);
+    if (secretBuffer.length !== appSecretBuffer.length || !timingSafeEqual(secretBuffer, appSecretBuffer)) {
       set.status = 401;
       return { error: 'Invalid application credentials or inactive status' };
     }

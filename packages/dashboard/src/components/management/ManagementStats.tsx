@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { fetchAuth } from '../../lib/api';
 
 interface ManagementStatsProps {
   labels: {
@@ -16,11 +17,7 @@ export const ManagementStats = ({ labels }: ManagementStatsProps) => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-        const token = localStorage.getItem('aura_token');
-        const response = await fetch(`${apiUrl}/api/v1/admin/stats`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
+        const response = await fetchAuth('/api/v1/admin/stats');
         if (response.ok) {
           setStats(await response.json());
         }

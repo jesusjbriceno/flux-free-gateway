@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../ui/Modal';
 import { UserForm } from './UserForm';
+import { useToast } from '../ui/Toast';
+import { withProviders } from '../ui/withProviders';
+import { fetchAuth } from '../../lib/api';
 import { User as UserIcon, Shield, Pencil, Trash2 } from 'lucide-react';
 
 import type { User, Role } from '../../../../api/src/types';
@@ -20,23 +23,17 @@ interface Props {
   };
 }
 
-export const UsersList = ({ translations }: Props) => {
+const UsersListInner = ({ translations }: Props) => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | undefined>(undefined);
+  const { error: showError } = useToast();
 
   const fetchUsers = async () => {
     try {
-      const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-      const token = localStorage.getItem('aura_token');
-      
-      const response = await fetch(`${apiUrl}/api/v1/admin/users`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
+      const response = await fetchAuth('/api/v1/admin/users');
 
       if (!response.ok) throw new Error('Failed to fetch users');
       
@@ -63,21 +60,14 @@ export const UsersList = ({ translations }: Props) => {
 
   const handleSubmit = async (data: any) => {
     try {
-      const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-      const token = localStorage.getItem('aura_token');
-      
-      const url = selectedUser 
-        ? `${apiUrl}/api/v1/admin/users/${selectedUser.id}`
-        : `${apiUrl}/api/v1/admin/users`;
+      const path = selectedUser 
+        ? `/api/v1/admin/users/${selectedUser.id}`
+        : `/api/v1/admin/users`;
       
       const method = selectedUser ? 'PATCH' : 'POST';
 
-      const response = await fetch(url, {
+      const response = await fetchAuth(path, {
         method,
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify(data)
       });
 
@@ -86,7 +76,7 @@ export const UsersList = ({ translations }: Props) => {
       await fetchUsers();
       setIsModalOpen(false);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error al actualizar');
+      showError(err instanceof Error ? err.message : 'Error al actualizar');
     }
   };
 
@@ -94,20 +84,14 @@ export const UsersList = ({ translations }: Props) => {
     if (!confirm(`${translations.confirmDelete || '¿Estás seguro de eliminar?'} ${email}`)) return;
     
     try {
-      const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-      const token = localStorage.getItem('aura_token');
-      
-      const response = await fetch(`${apiUrl}/api/v1/admin/users/${id}`, {
+      const response = await fetchAuth(`/api/v1/admin/users/${id}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
       });
 
       if (!response.ok) throw new Error('Failed to delete user');
       await fetchUsers();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error al eliminar');
+      showError(err instanceof Error ? err.message : 'Error al eliminar');
     }
   };
 
@@ -222,3 +206,5 @@ export const UsersList = ({ translations }: Props) => {
     </>
   );
 };
+
+export const UsersList = withProviders(UsersListInner);

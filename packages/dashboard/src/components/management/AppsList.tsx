@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../ui/Modal';
 import { AppForm } from './AppForm';
+import { useToast } from '../ui/Toast';
+import { withProviders } from '../ui/withProviders';
+import { fetchAuth } from '../../lib/api';
 import { LayoutDashboard, Pencil, Trash2 } from 'lucide-react';
 import type { Application, Status } from '../../../../api/src/types';
 
@@ -21,23 +24,17 @@ interface Props {
   };
 }
 
-export const AppsList = ({ translations }: Props) => {
+const AppsListInner = ({ translations }: Props) => {
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedApp, setSelectedApp] = useState<Application | undefined>(undefined);
+  const { error: showError } = useToast();
 
   const fetchApps = async () => {
     try {
-      const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-      const token = localStorage.getItem('aura_token');
-      
-      const response = await fetch(`${apiUrl}/api/v1/admin/apps`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
+      const response = await fetchAuth('/api/v1/admin/apps');
 
       if (!response.ok) throw new Error('Failed to fetch apps');
       
@@ -54,33 +51,28 @@ export const AppsList = ({ translations }: Props) => {
     fetchApps();
 
     // Listen for add button click from parent Astro component
+    const handleClick = () => {
+      setSelectedApp(undefined);
+      setIsModalOpen(true);
+    };
+
     const addBtn = document.getElementById('add-app-btn');
-    if (addBtn) {
-      const handleClick = () => {
-        setSelectedApp(undefined);
-        setIsModalOpen(true);
-      };
-      addBtn.addEventListener('click', handleClick);
-      return () => addBtn.removeEventListener('click', handleClick);
-    }
+    addBtn?.addEventListener('click', handleClick);
+
+    return () => {
+      addBtn?.removeEventListener('click', handleClick);
+    };
   }, []);
 
   const handleSubmit = async (data: any) => {
-    const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-    const token = localStorage.getItem('aura_token');
-    
-    const url = selectedApp 
-      ? `${apiUrl}/api/v1/admin/apps/${selectedApp.id}` 
-      : `${apiUrl}/api/v1/admin/apps`;
+    const path = selectedApp 
+      ? `/api/v1/admin/apps/${selectedApp.id}` 
+      : `/api/v1/admin/apps`;
     
     const method = selectedApp ? 'PATCH' : 'POST';
 
-    const response = await fetch(url, {
+    const response = await fetchAuth(path, {
       method,
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
       body: JSON.stringify(data)
     });
 
@@ -93,14 +85,9 @@ export const AppsList = ({ translations }: Props) => {
 
   const handleRotateSecret = async () => {
     if (!selectedApp) return;
-    const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-    const token = localStorage.getItem('aura_token');
     
-    const response = await fetch(`${apiUrl}/api/v1/admin/apps/${selectedApp.id}/rotate-secret`, {
+    const response = await fetchAuth(`/api/v1/admin/apps/${selectedApp.id}/rotate-secret`, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
     });
 
     if (!response.ok) throw new Error('Failed to rotate secret');
@@ -113,20 +100,14 @@ export const AppsList = ({ translations }: Props) => {
     if (!confirm(`${translations.confirmDelete || '¿Estás seguro de eliminar?'} "${name}"`)) return;
     
     try {
-      const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-      const token = localStorage.getItem('aura_token');
-      
-      const response = await fetch(`${apiUrl}/api/v1/admin/apps/${id}`, {
+      const response = await fetchAuth(`/api/v1/admin/apps/${id}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
       });
 
       if (!response.ok) throw new Error('Failed to delete app');
       await fetchApps();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error al eliminar');
+      showError(err instanceof Error ? err.message : 'Error al eliminar');
     }
   };
 
@@ -254,3 +235,5 @@ export const AppsList = ({ translations }: Props) => {
     </>
   );
 };
+
+export const AppsList = withProviders(AppsListInner);

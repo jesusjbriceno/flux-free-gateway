@@ -1,6 +1,6 @@
-import { Elysia } from 'elysia';
-import prisma from '../../db';
-import crypto from 'crypto';
+import { Elysia, t } from 'elysia';
+import prisma from '../../db.ts';
+import { randomBytes } from 'crypto';
 
 export const appsRoutes = new Elysia()
   .get('/apps', async () => {
@@ -10,17 +10,48 @@ export const appsRoutes = new Elysia()
   })
   .post('/apps', async ({ body }) => {
     return await prisma.application.create({
-      data: body as any
+      data: {
+        name: body.name,
+        status: body.status,
+      }
     });
+  }, {
+    body: t.Object({
+      name: t.String(),
+      status: t.Optional(t.String()),
+    })
   })
-  .patch('/apps/:id', async ({ params: { id }, body }) => {
-    return await prisma.application.update({
-      where: { id },
-      data: body as any
-    });
+  .patch('/apps/:id', async ({ params: { id }, body, set }) => {
+    // V-009: Optimistic locking
+    const whereClause: any = { id };
+    if (body.updatedAt) {
+      whereClause.updatedAt = new Date(body.updatedAt);
+    }
+
+    try {
+      return await prisma.application.update({
+        where: whereClause,
+        data: {
+          name: body.name,
+          status: body.status,
+        }
+      });
+    } catch (err: any) {
+      if (err.code === 'P2025') {
+        set.status = 409;
+        return { error: 'Conflict: the record was modified by another request. Please refresh and retry.' };
+      }
+      throw err;
+    }
+  }, {
+    body: t.Object({
+      name: t.Optional(t.String()),
+      status: t.Optional(t.String()),
+      updatedAt: t.Optional(t.String({ description: 'ISO 8601 timestamp for optimistic locking' })),
+    })
   })
   .post('/apps/:id/rotate-secret', async ({ params: { id } }) => {
-    const newSecret = crypto.randomUUID();
+    const newSecret = randomBytes(32).toString('base64url'); // 256 bits (V-005)
     return await prisma.application.update({
       where: { id },
       data: { clientSecret: newSecret }

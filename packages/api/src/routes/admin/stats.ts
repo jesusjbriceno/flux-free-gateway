@@ -1,5 +1,5 @@
 import { Elysia } from 'elysia';
-import prisma from '../../db';
+import prisma from '../../db.ts';
 
 export const statsRoutes = new Elysia()
   .get('/stats', async () => {

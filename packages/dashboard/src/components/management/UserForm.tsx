@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useToast } from '../ui/Toast';
 import type { User, Role, Lang } from '../../../../api/src/types';
 
 interface UserFormProps {
@@ -24,11 +25,12 @@ export const UserForm: React.FC<UserFormProps> = ({ user, onSubmit, onCancel, tr
   const [name, setName] = useState(user?.name || '');
   const [langPreference, setLangPreference] = useState<Lang>(user?.lang_preference as Lang || 'ES');
   const [loading, setLoading] = useState(false);
+  const { warning } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isNew && !email.endsWith('@gmail.com')) {
-      alert('Solo se permiten correos de @gmail.com');
+      warning('Solo se permiten correos de @gmail.com');
       return;
     }
     setLoading(true);

@@ -6,7 +6,12 @@ export class AnthropicProvider extends ModelProvider {
   name = 'Anthropic';
   provider = 'anthropic';
 
-  async chat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
+  constructor(apiKey: string, config?: any) {
+    super(apiKey, config);
+    this.initCircuitBreaker();
+  }
+
+  protected async doChat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
     const ai = createAnthropic({
       apiKey: this.apiKey,
       baseURL: this.config.baseURL,

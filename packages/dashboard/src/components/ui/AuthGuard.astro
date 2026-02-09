@@ -7,7 +7,7 @@
  * Usage:
  * <AuthGuard />
  * 
- * This component checks for the auth token in localStorage.
+ * This component checks for the aura_token in localStorage.
  * If not found, it redirects to the login page.
  */
 ---
@@ -21,17 +21,26 @@
 
 <script>
     (function() {
-        const token = localStorage.getItem('aura_token');
+        // Capture token from URL if present (fallback)
+        const url = new URL(window.location.href);
+        const urlToken = url.searchParams.get('token');
+        if (urlToken) {
+            localStorage.setItem('aura_token', urlToken);
+            url.searchParams.delete('token');
+            window.history.replaceState({}, '', url.pathname + (url.search || ''));
+        }
+
+        const isAuthenticated = !!localStorage.getItem('aura_token');
         const loadingEl = document.getElementById('auth-guard-loading');
         
-        if (!token) {
-            console.log('[AuthGuard] No token found, redirecting to login');
+        if (!isAuthenticated) {
+            console.log('[AuthGuard] No auth token found, redirecting to login');
             window.location.replace('/login');
             return;
         }
         
-        // Token exists - hide loading and show content
-        console.log('[AuthGuard] Token verified, showing content');
+        // Authenticated - hide loading and show content
+        console.log('[AuthGuard] Session verified, showing content');
         if (loadingEl) {
             loadingEl.style.display = 'none';
         }

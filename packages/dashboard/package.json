@@ -9,7 +9,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "type-check": "tsc --noEmit",
-    "test": "node --import tsx --test test/**/*.test.ts"
+    "test": "node --import tsx --test test/**/*.test.ts",
+    "test:e2e": "bunx playwright test",
+    "test:e2e:headed": "bunx playwright test --headed"
   },
   "dependencies": {
     "@astrojs/react": "^4.2.0",
@@ -19,10 +21,11 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.2",
     "@tailwindcss/vite": "^4.0.3",
-    "tailwindcss": "^4.0.3",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
+    "tailwindcss": "^4.0.3",
     "typescript": "^5.7.3"
   }
 }

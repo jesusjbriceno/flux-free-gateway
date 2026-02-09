@@ -61,12 +61,27 @@ describe('Admin Apps Routes', () => {
       new Request('http://localhost/apps', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'App 2', clientId: 'cid2', clientSecret: 'cs2' })
+        body: JSON.stringify({ name: 'App 2' })
       })
     );
     const data: any = await response.json();
     expect(data.name).toBe('App 2');
     expect(mockApps.length).toBe(2);
+  });
+
+  test('POST /apps - should not allow mass assignment of clientId/clientSecret', async () => {
+    const response = await app.handle(
+      new Request('http://localhost/apps', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Hacked', clientId: 'injected', clientSecret: 'injected' })
+      })
+    );
+    const data: any = await response.json();
+    // clientId and clientSecret should NOT be in the created data
+    expect(data.name).toBe('Hacked');
+    expect(data.clientId).toBeUndefined();
+    expect(data.clientSecret).toBeUndefined();
   });
 
   test('PATCH /apps/:id - should update an application', async () => {
@@ -81,13 +96,15 @@ describe('Admin Apps Routes', () => {
     expect(data.name).toBe('App 1 Updated');
   });
 
-  test('POST /apps/:id/rotate-secret - should rotate secret', async () => {
+  test('POST /apps/:id/rotate-secret - should rotate secret with 256-bit entropy', async () => {
     const oldSecret = mockApps[0].clientSecret;
     const response = await app.handle(
       new Request('http://localhost/apps/1/rotate-secret', { method: 'POST' })
     );
     const data: any = await response.json();
     expect(data.clientSecret).not.toBe(oldSecret);
+    // base64url of 32 bytes = 43 chars
+    expect(data.clientSecret.length).toBeGreaterThanOrEqual(43);
   });
 
   test('DELETE /apps/:id - should delete an application', async () => {

@@ -1,5 +1,5 @@
-import prisma from '../db';
-import { AIModel, ModelStatus } from '@prisma/client';
+import prisma from '../db.ts';
+import { AIModel, ModelStatus } from '../generated/prisma/client.ts';
 import { ensureRedis, getRedisClient } from '../lib/redis';
 import { 
   OpenAIProvider, 
@@ -14,6 +14,7 @@ import {
 export class ModelManager {
   private static instance: ModelManager;
   private providers: Map<string, ModelProvider> = new Map();
+  private syncLock: Promise<void> | null = null;
 
   private constructor() {}
 
@@ -32,6 +33,21 @@ export class ModelManager {
   }
 
   async syncModels() {
+    // V-014: Mutex — si ya hay un sync en curso, esperar a que termine
+    if (this.syncLock) {
+      await this.syncLock;
+      return;
+    }
+
+    this.syncLock = this._doSync();
+    try {
+      await this.syncLock;
+    } finally {
+      this.syncLock = null;
+    }
+  }
+
+  private async _doSync() {
     await this.ensureRedis();
     const redis = getRedisClient();
     console.log('🔄 Syncing models with database...');

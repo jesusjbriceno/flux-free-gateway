@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage } from './chat/ChatMessage';
 import { ChatInput } from './chat/ChatInput';
 import { ChatHeader } from './chat/ChatHeader';
+import { fetchAuth } from '../lib/api';
 
 interface ApiResponse {
     content: string;
@@ -36,14 +37,8 @@ export const TestChat = ({ placeholder, sendLabel }: Props) => {
         setLoading(true);
 
         try {
-            const apiUrl = import.meta.env.PUBLIC_API_URL || '';
-            const token = localStorage.getItem('aura_token');
-            const response = await fetch(`${apiUrl}/api/v1/chat`, {
+            const response = await fetchAuth('/api/v1/chat', {
                 method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
                 body: JSON.stringify({ message: currentInput })
             });
 

@@ -1,6 +1,6 @@
 /// <reference types="bun-types" />
 import { expect, test, mock, describe, beforeEach } from "bun:test";
-import { ModelStatus } from "@prisma/client";
+import { ModelStatus } from "../../src/generated/prisma/client";
 
 // Mock modules BEFORE importing ModelManager
 mock.module("../../src/db", () => ({

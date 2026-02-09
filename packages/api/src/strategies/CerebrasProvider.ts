@@ -6,7 +6,12 @@ export class CerebrasProvider extends ModelProvider {
   name = 'Cerebras';
   provider = 'cerebras';
 
-  async chat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
+  constructor(apiKey: string, config?: any) {
+    super(apiKey, config);
+    this.initCircuitBreaker();
+  }
+
+  protected async doChat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
     const ai = createCerebras({
       apiKey: this.apiKey,
     });

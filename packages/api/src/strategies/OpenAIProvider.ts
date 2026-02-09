@@ -6,7 +6,12 @@ export class OpenAIProvider extends ModelProvider {
   name = 'OpenAI';
   provider = 'openai';
 
-  async chat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
+  constructor(apiKey: string, config?: any) {
+    super(apiKey, config);
+    this.initCircuitBreaker();
+  }
+
+  protected async doChat(messages: Message[], options: InteractionOptions): Promise<ModelResponse> {
     const ai = createOpenAI({
       apiKey: this.apiKey,
       baseURL: this.config.baseURL,
