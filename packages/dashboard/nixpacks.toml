@@ -1,0 +1,14 @@
+# Nixpacks configuration for Astro Hybrid Dashboard
+[phases.setup]
+nixPkgs = ['bun']
+
+[phases.install]
+cmds = ['bun install --frozen-lockfile']
+
+[phases.build]
+# Build de Astro para generar los assets estáticos y el servidor SSR
+cmds = ['bun run build']
+
+[start]
+# Ejecutamos el punto de entrada del servidor generado por el adaptador
+cmd = 'bun ./dist/server/entry.mjs'

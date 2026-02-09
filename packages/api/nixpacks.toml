@@ -1,0 +1,14 @@
+# Nixpacks configuration for Bun API
+[phases.setup]
+nixPkgs = ['bun', 'openssl'] # openssl is mandatory for Prisma client
+
+[phases.install]
+cmds = ['bun install --frozen-lockfile']
+
+[phases.build]
+# Generamos el cliente de Prisma para el entorno de producción
+cmds = ['bun x prisma generate']
+
+[start]
+# Ejecución directa con Bun para máximo rendimiento
+cmd = 'bun x prisma migrate deploy && bun src/db/seed.ts && bun src/index.ts'
