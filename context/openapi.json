@@ -123,6 +123,59 @@
         }
       }
     },
+    "/metrics": {
+      "get": {
+        "summary": "Prometheus metrics",
+        "responses": {
+          "200": {
+            "description": "Metrics in text format",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/errors/recent": {
+      "get": {
+        "summary": "Get recent errors",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent errors",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/errors/stats": {
+      "get": {
+        "summary": "Get error stats",
+        "responses": {
+          "200": {
+            "description": "Error stats",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/chat": {
       "post": {
         "summary": "Chat with a rotated model",
@@ -286,6 +339,18 @@
         }
       }
     },
+    "/api/v1/admin/apps/{id}/rotate-secret": {
+      "post": {
+        "summary": "Rotate application secret",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Secret rotated" }
+        }
+      }
+    },
     "/api/v1/admin/apps/{id}": {
       "patch": {
         "summary": "Update an application",
@@ -304,16 +369,6 @@
           "200": { "description": "App updated" }
         }
       },
-      "post": {
-        "summary": "Rotate application secret",
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": { "description": "Secret rotated" }
-        }
-      },
       "delete": {
         "summary": "Delete an application",
         "security": [{ "bearerAuth": [] }],
@@ -326,20 +381,36 @@
       }
     },
     "/api/v1/admin/users": {
-        "get": {
-            "summary": "List all users (whitelist)",
-            "security": [{ "bearerAuth": [] }],
-            "responses": {
-                "200": { 
-                  "description": "List of users",
-                   "content": {
-                    "application/json": {
-                      "schema": { "type": "array", "items": { "$ref": "#/components/schemas/User" } }
-                    }
-                  }
-                }
+      "get": {
+        "summary": "List all users (whitelist)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "List of users",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/User" } }
+              }
             }
+          }
         }
+      },
+      "post": {
+        "summary": "Create a user",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateUser" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "User created" },
+          "400": { "description": "Invalid email" }
+        }
+      }
     },
     "/api/v1/admin/users/{id}": {
         "patch": {
@@ -369,6 +440,28 @@
                 "200": { "description": "User deleted" }
             }
         }
+    },
+    "/api/v1/admin/me/language": {
+      "patch": {
+        "summary": "Update current user language",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "lang": { "type": "string" } },
+                "required": ["lang"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Language updated" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
     }
   },
   "components": {
@@ -419,7 +512,8 @@
           "providerKey": { "type": "string" },
           "priority": { "type": "integer" },
           "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "ERROR"] },
-          "config": { "type": "object" }
+          "config": { "type": "object" },
+          "updatedAt": { "type": "string" }
         }
       },
       "User": {
@@ -436,7 +530,16 @@
         "type": "object",
         "properties": {
           "name": { "type": "string" },
-          "role": { "type": "string", "enum": ["ADMIN", "APP"] },
+          "lang_preference": { "type": "string", "enum": ["ES", "EN", "IT", "FR", "PT", "DE"] },
+          "updatedAt": { "type": "string" }
+        }
+      },
+      "CreateUser": {
+        "type": "object",
+        "required": ["email", "name", "lang_preference"],
+        "properties": {
+          "email": { "type": "string" },
+          "name": { "type": "string" },
           "lang_preference": { "type": "string", "enum": ["ES", "EN", "IT", "FR", "PT", "DE"] }
         }
       },
@@ -461,7 +564,8 @@
         "type": "object",
         "properties": {
           "name": { "type": "string" },
-          "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "ERROR"] }
+          "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "ERROR"] },
+          "updatedAt": { "type": "string" }
         }
       }
     }

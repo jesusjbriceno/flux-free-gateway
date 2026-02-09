@@ -27,3 +27,6 @@ Update your `.env` file with the obtained values:
 GOOGLE_CLIENT_ID=your_client_id
 GOOGLE_CLIENT_SECRET=your_client_secret
 ```
+
+## 4. Whitelist de acceso
+Solo se aceptan usuarios con correo `@gmail.com`.

@@ -27,3 +27,6 @@ Actualiza tu archivo `.env` con los valores obtenidos:
 GOOGLE_CLIENT_ID=tu_id_de_cliente
 GOOGLE_CLIENT_SECRET=tu_secreto_de_cliente
 ```
+
+## 4. Lista blanca de acceso
+Solo se aceptan usuarios con correo `@gmail.com`.
