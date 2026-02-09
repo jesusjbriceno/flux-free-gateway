@@ -58,7 +58,8 @@ jobs:
 
       - name: Run Dashboard tests
         working-directory: packages/dashboard
-        run: bun run test || echo "⚠️ Dashboard tests: some may not exist yet"
+        run: |
+          bun run test || echo "Dashboard tests: some may not exist yet"
 
   # ─── Build ────────────────────────────────────────────────────
   build:

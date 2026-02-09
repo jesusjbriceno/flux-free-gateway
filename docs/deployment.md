@@ -53,12 +53,7 @@ Assumes you already have a running Postgres and Redis (either locally or managed
 Configure your environment by duplicating the `.env-example` files in each package or creating a root `.env`.
 
 ### Key Variables
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DATABASE_URL` | Prisma connection string | `postgresql://...` |
-| `REDIS_URL` | Redis connection string | `redis://localhost:6379` |
-| `JWT_SECRET` | Secret for token signing | (Required) |
-| `ROOT_EMAIL` | Initial admin email | (Required) |
+Consulta el detalle completo en [docs/deployment/environment-variables.md](docs/deployment/environment-variables.md).
 
 ---
 
@@ -79,5 +74,11 @@ Configure your environment by duplicating the `.env-example` files in each packa
 
 Upon the first launch:
 1. The system will automatically run Prisma migrations.
-2. Initial seed data (default models like `gemini-1.5-flash`) will be created.
+2. Initial seed data (default models like `gpt-5-nano`, `gemini-3-flash-preview`, `llama-3.3-70b-versatile`) will be created.
 3. Access the dashboard at `http://localhost:4321` and log in with your configured `ROOT_EMAIL`.
+
+## ✅ Deployment Checklist (DB)
+
+1. Run Prisma migrations.
+2. Check if core data exists (root user + initial models).
+3. If missing, run the seed.
