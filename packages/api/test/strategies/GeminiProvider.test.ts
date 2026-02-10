@@ -1,6 +1,6 @@
 /// <reference types="bun-types" />
 import { test, expect, mock } from 'bun:test';
-import { GeminiProvider } from '../../src/strategies/GeminiProvider.ts';
+import { GeminiProvider } from '../../src/strategies/GeminiProvider.js';
 
 // Mock the modules
 mock.module('ai', () => ({

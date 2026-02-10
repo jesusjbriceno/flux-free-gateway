@@ -1,7 +1,7 @@
 import { Elysia, t } from 'elysia';
-import prisma from '../../db.ts';
-import { ModelStatus } from '../../generated/prisma/client.ts';
-import { ModelManager } from '../../core/ModelManager.ts';
+import prisma from '../../db.js';
+import { ModelStatus } from '../../generated/prisma/client.js';
+import { ModelManager } from '../../core/ModelManager.js';
 
 const modelManager = ModelManager.getInstance();
 

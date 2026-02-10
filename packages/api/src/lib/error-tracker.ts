@@ -1,5 +1,5 @@
-import { ensureRedis } from './redis.ts';
-import { logger } from './logger.ts';
+import { ensureRedis } from './redis.js';
+import { logger } from './logger.js';
 
 /**
  * Error Tracker centralizado para Aura Free Gateway.

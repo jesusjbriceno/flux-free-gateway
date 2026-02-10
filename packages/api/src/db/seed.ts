@@ -1,5 +1,5 @@
-import prisma from '../db.ts';
-import { Role, Lang, ModelStatus } from '../generated/prisma/client.ts';
+import prisma from '../db.js';
+import { Role, Lang, ModelStatus } from '../generated/prisma/client.js';
 
 async function main() {
   const rootEmail = process.env.ROOT_EMAIL;

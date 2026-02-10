@@ -1,6 +1,6 @@
 import { createOpenAI } from '@ai-sdk/openai';
 import { generateText } from 'ai';
-import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.ts';
+import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.js';
 
 export class OpenAIProvider extends ModelProvider {
   name = 'OpenAI';

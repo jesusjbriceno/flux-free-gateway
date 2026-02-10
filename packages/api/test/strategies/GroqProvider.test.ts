@@ -1,6 +1,6 @@
 /// <reference types="bun-types" />
 import { test, expect, mock } from 'bun:test';
-import { GroqProvider } from '../../src/strategies/GroqProvider.ts';
+import { GroqProvider } from '../../src/strategies/GroqProvider.js';
 
 // Mock the modules
 mock.module('ai', () => ({

@@ -1,8 +1,17 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+
+    "rootDir": "src",
+    "outDir": "dist",
+
     "types": ["node"],
-    "allowImportingTsExtensions": true
+
+    "noEmit": false,
+    "isolatedModules": false
   },
-  "include": ["src/**/*", "node_modules/bun-types/bun.d.ts"]
+  "include": ["src/**/*.ts"]
 }
