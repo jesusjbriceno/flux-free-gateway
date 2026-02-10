@@ -7,6 +7,12 @@ export default defineConfig({
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      allowedHosts: [
+        'dashboard-aura-gateway.jesusjbriceno.dev',
+        'api-aura-gateway.jesusjbriceno.dev'
+      ]
+    }
   },
   i18n: {
     defaultLocale: 'es',
