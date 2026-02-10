@@ -1,0 +1,11 @@
+[phases.setup]
+nixPkgs = ["bun"]
+
+[phases.install]
+cmds = ["bun install"]
+
+[phases.build]
+cmds = ["cd packages/dashboard && bun run build"]
+
+[start]
+cmd = "bun packages/dashboard/dist/server/entry.mjs"

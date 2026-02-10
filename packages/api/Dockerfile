@@ -1,23 +1,23 @@
 FROM oven/bun:latest
+
 WORKDIR /app
 
-# Copiar configuración raíz
+# Copy root configurations
 COPY package.json bun.lock ./
-COPY tsconfig.base.json ./
+COPY tsconfig.json ./
 
-# Copiar paquetes
-COPY packages/shared ./packages/shared
+# Copy packages
 COPY packages/api ./packages/api
+COPY packages/shared ./packages/shared
 
-# Instalar dependencias
+# Install dependencies including workspace packages
 RUN bun install
 
 WORKDIR /app/packages/api
 
-# Generar el cliente de Prisma durante el build
-RUN bunx prisma generate
+# Generate Prisma client
+RUN bun run prisma:generate
 
 EXPOSE 3000
 
-# Ejecutar migraciones y luego iniciar la app
-CMD ["sh", "-c", "bunx prisma migrate deploy && bun run src/index.ts"]
+CMD ["bun", "run", "dev"]
