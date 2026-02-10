@@ -1,93 +1,144 @@
-🚀 Plan de Despliegue: Ecosistema Aura en Coolify (Monorepo)
+# 🛰️ Guía de despliegue: Aura Free Gateway en Coolify
 
-Este documento contiene las configuraciones exactas para desplegar tu infraestructura en un VPS KVM 2 de Hostinger.
+Esta guía explica cómo desplegar el API y el Dashboard del monorepo Aura en Coolify, conectándolos a PostgreSQL y Redis.
 
-1. Configuración de Base de Datos y Redis (Proyecto: Infra)
+---
 
-Crea los servicios de PostgreSQL y Redis primero. Anota sus nombres de servicio (ej: postgresql y redis) para la red interna.
+## Resumen
 
-2. Aplicación: API (Bun + Prisma)
+- Orden de despliegue recomendado:
+  1. Servicios de datos (Postgres, Redis)
+  2. API (packages/api)
+  3. Dashboard (packages/dashboard)
 
-Base Directory: /
+---
 
-Build Pack: Nixpacks
+## 1. Build context (requisito crítico)
 
-Install Command: bun install
+Al tratarse de un monorepo con `packages/shared`, el contexto de build debe ser la raíz del repositorio. Si el contexto apunta a la carpeta de cada paquete, las importaciones a `packages/shared` fallarán.
 
-Build Command: bun x prisma generate --schema=packages/api/prisma/schema.prisma
+---
 
-Start Command: bun packages/api/src/index.ts
+## 2. Networking y variables
 
-Fichero packages/api/nixpacks.toml (Copy-Paste)
+- Asegúrate de que PostgreSQL y Redis estén en la misma red interna de Coolify.
+- Usa el host interno que Coolify asigne (ej. `postgresql`) en `DATABASE_URL` y `REDIS_URL`.
 
-[phases.setup]
-nixPkgs = ["bun", "openssl"]
+---
 
-[phases.install]
-cmds = ["bun install"]
+## 3. Ejemplo: `docker-compose.yml` (para Coolify)
 
-[phases.build]
-cmds = ["bun x prisma generate --schema=packages/api/prisma/schema.prisma"]
+Usa la siguiente estructura como referencia al crear un recurso Docker Compose en Coolify:
 
-[start]
-cmd = "bun packages/api/src/index.ts"
+```yaml
+version: '3.8'
 
+services:
+  api:
+    image: aura-api:latest
+    build:
+      context: .
+      dockerfile: packages/api/Dockerfile
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - PORT=3000
+    labels:
+      - "coolify.managed=true"
+    networks:
+      - coolify-network
+    healthcheck:
+      test: ["CMD-SHELL", "bun -e \"fetch('http://localhost:3000/metrics').then(r => r.ok ? process.exit(0) : process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
-3. Aplicación: Dashboard (Astro Hybrid)
+  dashboard:
+    image: aura-dashboard:latest
+    build:
+      context: .
+      dockerfile: packages/dashboard/Dockerfile
+    environment:
+      - VITE_API_URL=https://${API_FQDN}
+    depends_on:
+      api:
+        condition: service_healthy
+    labels:
+      - "coolify.managed=true"
+    networks:
+      - coolify-network
 
-Base Directory: /
+networks:
+  coolify-network:
+    external: true
+    name: coolify
+```
 
-Build Pack: Nixpacks
+---
 
-Install Command: bun install
+## 4. Dockerfile del API — ejecutar migraciones en el start
 
-Build Command: cd packages/dashboard && bun run build
+Ejemplo de `packages/api/Dockerfile` que genera Prisma durante el build y ejecuta migraciones al iniciar:
 
-Start Command: cd packages/dashboard && bun ./dist/server/entry.mjs
+```dockerfile
+FROM oven/bun:latest
+WORKDIR /app
 
-Fichero packages/dashboard/nixpacks.toml (Copy-Paste Corregido)
+# Copiar archivos raíz
+COPY package.json bun.lock ./
+COPY tsconfig.base.json ./
 
-[phases.setup]
-nixPkgs = ["bun"]
+# Copiar paquetes
+COPY packages/shared ./packages/shared
+COPY packages/api ./packages/api
 
-[phases.install]
-cmds = ["bun install"]
+# Instalar dependencias
+RUN bun install
 
-[phases.build]
-# Cambiamos al directorio del paquete para que Astro genere el dist localmente
-cmds = ["cd packages/dashboard && bun run build"]
+WORKDIR /app/packages/api
 
-[start]
-# IMPORTANTE: Ejecutamos DESDE el directorio del paquete para evitar errores de rutas
-cmd = "cd packages/dashboard && bun ./dist/server/entry.mjs"
+# Generar cliente de Prisma
+RUN bunx prisma generate
 
+EXPOSE 3000
 
-4. Configuración de Red y Dominios (Proxy)
+# Ejecutar migraciones y arrancar
+CMD ["sh", "-c", "bunx prisma migrate deploy && bun run src/index.ts"]
+```
 
-API (https://api.tudominio.com)
+> Nota: `prisma migrate deploy` asegura que las migraciones se apliquen en producción antes de aceptar conexiones.
 
-Domains: Configura tu subdominio de API.
+---
 
-Healthcheck:
+## 5. Pasos críticos en la UI de Coolify
 
-Path: /metrics
+1. Crear el Stack: Projects → Tu Proyecto → New Resource → Docker Compose.
+2. Subir `docker-compose.yml` o pegar la configuración similar al ejemplo.
+3. Añadir variables de entorno: `DATABASE_URL`, `REDIS_URL`, `ROOT_EMAIL`, etc.
+4. Asignar dominios: `api.tudominio.com`, `dashboard.tudominio.com`.
+5. Configurar Health Check del API: path `/metrics`.
 
-Port: 3000
+---
 
-Dashboard (https://dashboard.tudominio.com)
+## 6. Observabilidad
 
-Domains: Configura tu subdominio principal.
+- El API expone métricas en `/metrics`. Coolify puede usar ese endpoint para healthchecks.
+- Para monitorización externa, apunta Prometheus a `http://api:3000/metrics` dentro de la red.
 
-Healthcheck:
+---
 
-Path: /
+## 7. Troubleshooting
 
-Port: 3000
+- **Migraciones fallan**: revisa logs del contenedor; si `prisma migrate deploy` falla, el servidor no arrancará.
+- **Shared package no encontrado**: verifica que `context` en el `docker-compose` sea la raíz `.`.
+- **Errores por OpenSSL / Prisma Client**: añade `openssl` en `nixPkgs` si construyes con Nixpacks.
+- **Builds que consumen mucha RAM**: en VPS pequeños (KVM 2) reduce `Concurrent Builds` o aumenta recursos.
 
-5. Solución de Errores Comunes en Monorepos
+---
 
-Error "No such file": Asegúrate de que el comando start incluya el cd packages/dashboard.
+Si quieres, puedo:
 
-Error "Prisma Client": Si el API falla, verifica que openssl esté en nixPkgs.
-
-Memoria KVM 2: Si el build falla por falta de RAM, ve a las configuraciones de Coolify y limita los "Concurrent Builds" a 1.
+- Validar y ajustar los `nixpacks.toml` para `packages/api` y `packages/dashboard`.
+- Añadir un script de `entrypoint` más robusto que verifique la DB antes de ejecutar migraciones.
