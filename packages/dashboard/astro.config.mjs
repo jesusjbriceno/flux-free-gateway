@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
-  adapter: node({
+  adapter: nodeAdapter({
       mode: 'standalone'
   }),
   integrations: [react()],
@@ -17,6 +17,9 @@ export default defineConfig({
         'api-aura-gateway.jesusjbriceno.dev'
       ]
     }
+  },
+  build: {
+    target: 'esnext'
   },
   i18n: {
     defaultLocale: 'es',
