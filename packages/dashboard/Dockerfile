@@ -4,7 +4,7 @@ WORKDIR /app
 
 # Copy root configurations
 COPY package.json bun.lock ./
-COPY tsconfig.json ./
+COPY tsconfig.json tsconfig.base.json ./
 
 # Copy packages
 COPY packages/dashboard ./packages/dashboard
