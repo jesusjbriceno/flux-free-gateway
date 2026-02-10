@@ -30,6 +30,7 @@ services:
       dockerfile: packages/dashboard/Dockerfile
     environment:
       - VITE_API_URL=https://${API_FQDN} 
+      - NODE_ENV=production
     # depends_on:
     #   api:
     #     condition: service_healthy # El dashboard esperará a que el API pase el healthcheck

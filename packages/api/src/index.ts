@@ -23,16 +23,16 @@ const app = new Elysia()
     try {
       const { default: prisma } = await import('./db.js');
       await prisma.$queryRaw`SELECT 1`;
-      return { 
-        status: 'ok', 
+      return {
+        status: 'ok',
         database: 'connected',
-        timestamp: new Date().toISOString() 
+        timestamp: new Date().toISOString()
       };
     } catch (error) {
-      return { 
-        status: 'error', 
+      return {
+        status: 'error',
         database: 'disconnected',
-        timestamp: new Date().toISOString() 
+        timestamp: new Date().toISOString()
       };
     }
   })
@@ -42,9 +42,12 @@ const app = new Elysia()
       .use(adminRoutes)
       .use(chatRoutes)
   )
-  .listen(process.env.PORT || 3000);
+  .listen({
+    port: Number(process.env.PORT) || 3000,
+    hostname: '0.0.0.0'
+  });
 
-logger.info('Server started', { 
-  host: app.server?.hostname, 
-  port: app.server?.port 
+logger.info('Server started', {
+  host: app.server?.hostname,
+  port: app.server?.port
 });
