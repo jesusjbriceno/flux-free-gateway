@@ -1,20 +1,28 @@
 FROM oven/bun:latest as builder
 WORKDIR /app
 
-# 1. Copiamos TODOS los archivos de configuración raíz
+# 1. Copiamos archivos de configuración base
 COPY package.json bun.lock tsconfig.json tsconfig.base.json ./
+
+# 2. Copiamos los package.json de los paquetes para que Bun enlace el workspace (CLAVE)
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/dashboard/package.json ./packages/dashboard/
+
+# 3. Instalamos dependencias (esto creará los node_modules correctos)
+RUN bun install
+
+# 4. Copiamos el resto del código
 COPY packages/shared ./packages/shared
 COPY packages/dashboard ./packages/dashboard
 
-# 2. Instalación y Build con contexto de producción
-RUN bun install
+# 5. Construcción (Forzando producción)
 ENV NODE_ENV=production
 RUN bun run --cwd packages/dashboard build
 
 FROM oven/bun:latest
 WORKDIR /app
 
-# 3. Copiamos dist y los node_modules necesarios para el runtime de Astro
+# 6. Copiamos dist y los módulos necesarios para correr
 COPY --from=builder /app/packages/dashboard/dist ./dist
 COPY --from=builder /app/packages/dashboard/package.json .
 COPY --from=builder /app/node_modules ./node_modules
