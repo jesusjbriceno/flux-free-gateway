@@ -1,8 +1,8 @@
 import { Elysia, t } from 'elysia';
 import { jwt } from '@elysiajs/jwt';
 import { timingSafeEqual } from 'crypto';
-import prisma from '../db.ts';
-import { getSecret } from '../lib/secrets.ts';
+import prisma from '../db.js';
+import { getSecret } from '../lib/secrets.js';
 
 export const authRoutes = new Elysia({ prefix: '/auth' })
   .use(

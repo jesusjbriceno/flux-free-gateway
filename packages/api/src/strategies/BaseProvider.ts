@@ -1,5 +1,5 @@
-import { CircuitBreaker } from '../lib/circuit-breaker.ts';
-import { metrics } from '../lib/metrics.ts';
+import { CircuitBreaker } from '../lib/circuit-breaker.js';
+import { metrics } from '../lib/metrics.js';
 
 export type ChatRole = 'system' | 'user' | 'assistant';
 

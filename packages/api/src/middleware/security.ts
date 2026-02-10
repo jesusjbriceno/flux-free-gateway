@@ -1,5 +1,5 @@
 import { Elysia, Context } from 'elysia';
-import { trackError } from '../lib/error-tracker.ts';
+import { trackError } from '../lib/error-tracker.js';
 
 export const securityMiddleware = (app: Elysia) =>
   app

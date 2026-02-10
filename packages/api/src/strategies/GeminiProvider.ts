@@ -1,6 +1,6 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { generateText } from 'ai';
-import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.ts';
+import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.js';
 
 export class GeminiProvider extends ModelProvider {
   name = 'Google Gemini';

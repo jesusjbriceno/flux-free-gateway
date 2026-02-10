@@ -1,5 +1,5 @@
-import prisma from '../db.ts';
-import { AIModel, ModelStatus } from '../generated/prisma/client.ts';
+import prisma from '../db.js';
+import { AIModel, ModelStatus } from '../generated/prisma/client.js';
 import { ensureRedis, getRedisClient } from '../lib/redis';
 import { 
   OpenAIProvider, 

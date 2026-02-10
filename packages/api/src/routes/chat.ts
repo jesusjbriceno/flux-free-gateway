@@ -1,6 +1,6 @@
 import { Elysia, t } from 'elysia';
-import { ModelManager } from '../core/ModelManager.ts';
-import { Message } from '../strategies/BaseProvider.ts';
+import { ModelManager } from '../core/ModelManager.js';
+import { Message } from '../strategies/BaseProvider.js';
 
 const modelManager = ModelManager.getInstance();
 await modelManager.syncModels();

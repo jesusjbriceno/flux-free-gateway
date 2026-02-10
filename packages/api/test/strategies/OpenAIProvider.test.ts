@@ -1,6 +1,6 @@
 /// <reference types="bun-types" />
 import { test, expect, mock } from 'bun:test';
-import { OpenAIProvider } from '../../src/strategies/OpenAIProvider.ts';
+import { OpenAIProvider } from '../../src/strategies/OpenAIProvider.js';
 
 // Mock the modules
 mock.module('ai', () => ({

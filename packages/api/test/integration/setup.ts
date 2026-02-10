@@ -8,7 +8,7 @@
  *   docker compose -f docker-compose.test.yml up -d
  */
 
-import { PrismaClient } from '../../src/generated/prisma/client.ts';
+import { PrismaClient } from '../../src/generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Elysia } from 'elysia';
 import { sign } from 'jsonwebtoken';

@@ -1,13 +1,13 @@
 import { Elysia } from 'elysia';
 import { cors } from '@elysiajs/cors';
-import { securityMiddleware } from './middleware/security.ts';
-import { observabilityMiddleware } from './middleware/observability.ts';
-import { authGuard } from './middleware/auth.ts';
-import { authRoutes } from './routes/auth.ts';
-import { adminRoutes } from './routes/admin/index.ts';
-import { chatRoutes } from './routes/chat.ts';
-import { metricsRoutes } from './routes/metrics.ts';
-import { logger } from './lib/logger.ts';
+import { securityMiddleware } from './middleware/security.js';
+import { observabilityMiddleware } from './middleware/observability.js';
+import { authGuard } from './middleware/auth.js';
+import { authRoutes } from './routes/auth.js';
+import { adminRoutes } from './routes/admin/index.js';
+import { chatRoutes } from './routes/chat.js';
+import { metricsRoutes } from './routes/metrics.js';
+import { logger } from './lib/logger.js';
 
 const app = new Elysia()
   .use(cors({
@@ -21,7 +21,7 @@ const app = new Elysia()
   .get('/', () => ({ status: 'Aura-Free-Gateway API is online' }))
   .get('/health', async () => {
     try {
-      const { default: prisma } = await import('./db.ts');
+      const { default: prisma } = await import('./db.js');
       await prisma.$queryRaw`SELECT 1`;
       return { 
         status: 'ok', 

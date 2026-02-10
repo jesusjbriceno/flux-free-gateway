@@ -1,6 +1,6 @@
 /// <reference types="bun-types" />
 import { test, expect, mock } from 'bun:test';
-import { CerebrasProvider } from '../../src/strategies/CerebrasProvider.ts';
+import { CerebrasProvider } from '../../src/strategies/CerebrasProvider.js';
 
 // Mock the modules before importing or using classes that use them
 mock.module('ai', () => ({

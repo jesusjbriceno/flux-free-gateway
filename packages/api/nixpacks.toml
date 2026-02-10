@@ -1,12 +1,14 @@
 [phases.setup]
 nixPkgs = ["bun", "openssl"]
 
+
 [phases.install]
 cmds = ["bun install"]
 
+
 [phases.build]
-# IMPORTANTE: Ruta al esquema de prisma relativa al root
-cmds = ["bun x prisma generate --schema=packages/api/prisma/schema.prisma"]
+cmds = ["bun run build"]
+
 
 [start]
-cmd = "bun packages/api/src/index.ts"
+cmd = "bun run start"

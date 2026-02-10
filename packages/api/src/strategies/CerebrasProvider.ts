@@ -1,6 +1,6 @@
 import { createCerebras } from '@ai-sdk/cerebras';
 import { generateText } from 'ai';
-import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.ts';
+import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.js';
 
 export class CerebrasProvider extends ModelProvider {
   name = 'Cerebras';

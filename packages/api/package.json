@@ -1,18 +1,17 @@
 {
   "name": "@aura/api",
   "version": "1.0.0",
-  "main": "src/index.ts",
+  "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "dev": "bun --hot src/index.ts",
+    "dev": "bun --hot --tsconfig tsconfig.dev.json src/index.ts",
+    "build": "bunx prisma generate && bunx tsc -p tsconfig.json",
+    "start": "node dist/index.js",
     "prisma:generate": "bunx prisma generate",
-    "prisma:migrate": "bunx prisma migrate dev && bunx prisma generate",
+    "prisma:migrate": "bunx prisma migrate deploy",
     "prisma:seed": "bun src/db/seed.ts",
     "type-check": "bunx tsc --noEmit",
-    "test": "bun test test/core test/lib test/middleware test/routes test/strategies",
-    "test:unit": "bun test test/core test/lib test/middleware test/routes test/strategies",
-    "test:integration": "bun test test/integration",
-    "test:all": "bun test test/core test/middleware test/routes test/strategies test/integration/model-manager-concurrency.test.ts"
+    "test": "bun test"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.37",
