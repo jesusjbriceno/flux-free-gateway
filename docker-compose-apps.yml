@@ -16,12 +16,12 @@ services:
     networks:
       - coolify-network
     # Health Check nativo para Coolify v4
-    healthcheck:
-      test: ["CMD-SHELL", "bun -e \"fetch('http://localhost:3000/metrics').then(r => r.ok ? process.exit(0) : process.exit(1))\""]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
+    # healthcheck:
+    #   test: ["CMD-SHELL", "bun -e \"fetch('http://localhost:3000/metrics').then(r => r.ok ? process.exit(0) : process.exit(1))\""]
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 5
+    #   start_period: 30s
 
   dashboard:
     image: aura-dashboard:latest
