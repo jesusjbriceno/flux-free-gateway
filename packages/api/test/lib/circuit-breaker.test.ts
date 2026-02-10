@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach } from 'bun:test';
-import { CircuitBreaker, CircuitOpenError } from '../../src/lib/circuit-breaker.ts';
+import { CircuitBreaker, CircuitOpenError } from '../../src/lib/circuit-breaker.js';
 
 describe('CircuitBreaker', () => {
   let cb: CircuitBreaker;

@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
-import { metrics } from '../lib/metrics.ts';
-import { getRecentErrors, getErrorStats } from '../lib/error-tracker.ts';
+import { metrics } from '../lib/metrics.js';
+import { getRecentErrors, getErrorStats } from '../lib/error-tracker.js';
 
 /**
  * Rutas de observabilidad:

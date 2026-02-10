@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import prisma from '../../db.ts';
+import prisma from '../../db.js';
 import { ensureRedis } from '../../lib/redis';
 
 export const usersRoutes = new Elysia()

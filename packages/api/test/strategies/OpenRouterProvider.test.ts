@@ -1,6 +1,6 @@
 /// <reference types="bun-types" />
 import { test, expect, mock } from 'bun:test';
-import { OpenRouterProvider } from '../../src/strategies/OpenRouterProvider.ts';
+import { OpenRouterProvider } from '../../src/strategies/OpenRouterProvider.js';
 
 // Mock OpenRouter SDK
 mock.module('@openrouter/sdk', () => ({

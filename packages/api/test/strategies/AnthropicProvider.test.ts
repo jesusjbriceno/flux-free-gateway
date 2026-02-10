@@ -1,6 +1,6 @@
 /// <reference types="bun-types" />
 import { test, expect, mock } from 'bun:test';
-import { AnthropicProvider } from '../../src/strategies/AnthropicProvider.ts';
+import { AnthropicProvider } from '../../src/strategies/AnthropicProvider.js';
 
 // Mock the modules before importing or using classes that use them
 mock.module('ai', () => ({

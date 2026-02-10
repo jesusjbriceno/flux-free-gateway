@@ -1,6 +1,6 @@
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { generateText } from 'ai';
-import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.ts';
+import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.js';
 
 export class AnthropicProvider extends ModelProvider {
   name = 'Anthropic';

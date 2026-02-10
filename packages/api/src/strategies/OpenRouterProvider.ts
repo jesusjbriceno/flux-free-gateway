@@ -1,5 +1,5 @@
 import { OpenRouter } from '@openrouter/sdk';
-import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.ts';
+import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.js';
 
 export class OpenRouterProvider extends ModelProvider {
   name = 'OpenRouter';

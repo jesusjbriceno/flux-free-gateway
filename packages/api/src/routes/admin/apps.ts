@@ -1,7 +1,7 @@
 import { Elysia, t } from 'elysia';
-import prisma from '../../db.ts';
+import prisma from '../../db.js';
 import { randomBytes } from 'crypto';
-import { ModelStatus } from '../../generated/prisma/client.ts';
+import { ModelStatus } from '../../generated/prisma/client.js';
 
 export const appsRoutes = new Elysia()
   .get('/apps', async () => {

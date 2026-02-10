@@ -1,5 +1,5 @@
-import { metrics } from './metrics.ts';
-import { logger } from './logger.ts';
+import { metrics } from './metrics.js';
+import { logger } from './logger.js';
 
 /**
  * Circuit Breaker para proveedores AI.

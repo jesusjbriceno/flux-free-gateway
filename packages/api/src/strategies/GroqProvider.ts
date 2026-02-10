@@ -1,6 +1,6 @@
 import { createGroq } from '@ai-sdk/groq';
 import { generateText } from 'ai';
-import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.ts';
+import { ModelProvider, InteractionOptions, ModelResponse, Message } from './BaseProvider.js';
 
 export class GroqProvider extends ModelProvider {
   name = 'Groq';

@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
-import { logger, createRequestLogger } from '../lib/logger.ts';
-import { metrics } from '../lib/metrics.ts';
+import { logger, createRequestLogger } from '../lib/logger.js';
+import { metrics } from '../lib/metrics.js';
 
 /**
  * Middleware de observabilidad:
