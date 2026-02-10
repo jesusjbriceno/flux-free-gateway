@@ -1,19 +1,22 @@
 FROM oven/bun:latest as builder
 WORKDIR /app
 
-# Copiar archivos raíz y paquetes
-COPY package.json bun.lock tsconfig.base.json ./
+# Copiamos archivos de configuración de la raíz (CRÍTICO)
+COPY package.json bun.lock tsconfig.json tsconfig.base.json ./
 COPY packages/shared ./packages/shared
 COPY packages/dashboard ./packages/dashboard
 
 RUN bun install
-# Construir el dashboard (esto desactiva la barra de depuración)
+# Forzamos producción para quitar la barra de Astro
+ENV NODE_ENV=production
 RUN bun run --cwd packages/dashboard build
 
 FROM oven/bun:latest
 WORKDIR /app
 COPY --from=builder /app/packages/dashboard/dist ./dist
 COPY --from=builder /app/packages/dashboard/package.json .
+COPY --from=builder /app/node_modules ./node_modules
 
-# Asegúrate de tener el adaptador de Bun o Node en astro.config.mjs
-CMD ["bun", "./dist/server/entry.mjs"] 
+EXPOSE 4321
+# Ahora entry.mjs sí existirá gracias al output: 'server'
+CMD ["bun", "./dist/server/entry.mjs"]
