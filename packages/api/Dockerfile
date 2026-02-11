@@ -1,5 +1,5 @@
 # ============================================================
-# packages/api/Dockerfile — Depuración y Construcción Robusta
+# packages/api/Dockerfile — Producción con pnpm deploy
 # ============================================================
 
 # ── Stage 1: Dependencias ──────────────────────────────────
@@ -13,7 +13,6 @@ COPY tsconfig.base.json ./
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/api/package.json ./packages/api/
 
-# Instalamos todo el workspace para asegurar que los links internos funcionen
 RUN pnpm install --frozen-lockfile
 
 # ── Stage 2: Build ─────────────────────────────────────────
@@ -35,12 +34,9 @@ ARG API_FQDN
 ARG COOLIFY_URL
 ARG COOLIFY_FQDN
 ARG SERVICE_FQDN_API
-# Añade aquí cualquier otra que veas en los logs de Coolify
 
-# Pasamos a ENV para el build
 ENV DATABASE_URL=$DATABASE_URL
-ENV NODE_ENV=development 
-# Usamos development para el build para asegurar que las devDeps estén presentes
+ENV NODE_ENV=development
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/api/node_modules ./packages/api/node_modules
@@ -48,31 +44,28 @@ COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_module
 
 COPY . .
 
-# --- PASO DE DEPURACIÓN CRÍTICO ---
-# Vamos a listar archivos para verificar que el schema existe donde pnpm cree que está
-RUN ls -R packages/api/prisma || echo "⚠️ Carpeta prisma no encontrada"
-
 WORKDIR /app/packages/api
-
-# Ejecutamos con verbosidad para ver el error real antes de que muera
 RUN pnpm prisma generate && pnpm build
+
+# Crear bundle standalone con pnpm deploy (resuelve symlinks de pnpm)
+WORKDIR /app
+RUN pnpm deploy --filter @flux/api --prod /deploy
+
+# Copiar artefactos generados durante el build (no existen antes de pnpm deploy)
+RUN cp -r /app/packages/api/dist /deploy/dist && \
+    mkdir -p /deploy/src && \
+    cp -r /app/packages/api/src/generated /deploy/src/generated
 
 # ── Stage 3: Runtime ───────────────────────────────────────
 FROM node:22-alpine AS runtime
 RUN apk add --no-cache openssl
-RUN corepack enable && corepack prepare pnpm@9 --activate && \
-    addgroup --system --gid 1001 nodejs && \
+RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 flux
 WORKDIR /app
 
 ENV NODE_ENV=production
 
-COPY --from=builder /app/packages/api/dist ./dist
-COPY --from=builder /app/packages/api/package.json ./package.json
-COPY --from=builder /app/packages/api/node_modules ./node_modules
-COPY --from=builder /app/packages/api/prisma ./prisma
-# Importante: Si generas el cliente en una ruta custom, asegúrate de copiarla
-COPY --from=builder /app/packages/api/src/generated ./src/generated 
+COPY --from=builder /deploy ./
 
 USER flux
 EXPOSE 3000

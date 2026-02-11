@@ -1,5 +1,5 @@
 # ============================================================
-# packages/dashboard/Dockerfile — Node.js 22 + pnpm (multi-etapa)
+# packages/dashboard/Dockerfile — Node.js 22 + pnpm deploy (multi-etapa)
 # ============================================================
 
 # ── Stage 1: Dependencias ──────────────────────────────────
@@ -27,6 +27,9 @@ COPY --from=deps /app/packages/dashboard/node_modules ./packages/dashboard/node_
 # Copiar node_modules de shared solo si existen (puede no tener dependencias propias)
 RUN mkdir -p ./packages/shared/node_modules
 COPY --from=deps /app/packages/shared/package.json ./packages/shared/package.json
+
+# Copiar manifiestos del workspace (necesarios para pnpm deploy)
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Copiar código fuente (necesario para resolver imports de workspace)
 COPY tsconfig.base.json tsconfig.json ./
@@ -64,6 +67,13 @@ ENV API_FQDN=$API_FQDN
 WORKDIR /app/packages/dashboard
 RUN pnpm build
 
+# Crear bundle standalone con pnpm deploy (resuelve symlinks de pnpm)
+WORKDIR /app
+RUN pnpm deploy --filter @flux/dashboard --prod /deploy
+
+# Copiar dist generado durante el build
+RUN cp -r /app/packages/dashboard/dist /deploy/dist
+
 # ── Stage 3: Runtime (producción) ──────────────────────────
 FROM node:22-alpine AS runtime
 
@@ -76,12 +86,7 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=4321
 
-# Copiar build de Astro (server + client)
-COPY --from=builder /app/packages/dashboard/dist ./dist
-
-# Copiar node_modules y package.json (Astro standalone necesita node_modules en runtime para SSR)
-COPY --from=builder /app/packages/dashboard/node_modules ./node_modules
-COPY --from=builder /app/packages/dashboard/package.json ./package.json
+COPY --from=builder /deploy ./
 
 USER flux
 EXPOSE 4321
