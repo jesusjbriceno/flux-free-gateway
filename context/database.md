@@ -1,4 +1,4 @@
-# Aura-Free-Gateway: Database Schema
+# Flux Gate: Database Schema
 
 Este documento describe la estructura de datos utilizada por el sistema, gestionada a través de Prisma.
 

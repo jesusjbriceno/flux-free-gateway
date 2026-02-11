@@ -7,7 +7,7 @@ import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
 import Glow from '../ui/Glow.astro';
 import FeatureCard from '../ui/FeatureCard.astro';
-import heroImg from '../../assets/aura_hero.png';
+import heroImg from '../../assets/flux_hero.png';
 
 interface Props {
     lang: keyof typeof languages;
@@ -32,7 +32,7 @@ const base = lang === defaultLang ? '' : `/${lang}`;
         </div>
 
         <h1 class="text-6xl md:text-8xl font-black font-outfit tracking-tighter mb-10 max-w-5xl leading-[0.95] text-[var(--foreground)]">
-            {t('home.welcome')} <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600">Aura Free Gateway</span>
+            {t('home.welcome')} <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600">Flux Gate</span>
         </h1>
         
         <p class="text-2xl text-[var(--foreground-muted)] max-w-3xl mx-auto leading-relaxed mb-16 font-semibold opacity-90">
@@ -52,7 +52,7 @@ const base = lang === defaultLang ? '' : `/${lang}`;
 
         <script is:inline define:vars={{ base, dashboardText: t('home.dashboardLink') }}>
             (function() {
-                const isAuthenticated = !!localStorage.getItem('aura_token');
+                const isAuthenticated = !!localStorage.getItem('flux_token');
                 if (isAuthenticated) {
                     const btnContainer = document.getElementById('hero-auth-button');
                     if (btnContainer) {
@@ -71,7 +71,7 @@ const base = lang === defaultLang ? '' : `/${lang}`;
             <div class="absolute -inset-4 bg-gradient-to-r from-blue-500 via-indigo-600 to-purple-600 rounded-[3rem] blur-2xl opacity-10 group-hover:opacity-20 transition duration-1000"></div>
             <div class="relative glass-card !p-4 rounded-[3rem] overflow-hidden border-[var(--card-border)] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] dark:shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)]">
                 <div class="bg-slate-50 dark:bg-black/60 rounded-[2.5rem] overflow-hidden aspect-video flex items-center justify-center border border-[var(--card-border)]">
-                     <img src={heroImg.src} alt="Aura Hero" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-[30s]" />
+                     <img src={heroImg.src} alt="Flux Gate Hero" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-[30s]" />
                 </div>
             </div>
         </div>

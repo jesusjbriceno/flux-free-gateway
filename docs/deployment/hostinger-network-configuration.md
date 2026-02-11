@@ -6,7 +6,7 @@ Debido a que estas en un VPS KVM 2 con recursos limitados, la comunicacion inter
 
 - Coolify utiliza una red Docker bridge por defecto.
 - Usa el service name definido en Coolify para las cadenas de conexion.
-- Ejemplo: si tu base de datos se llama `aura-db`, el host en tu `DATABASE_URL` debe ser `aura-db`.
+- Ejemplo: si tu base de datos se llama `flux-db`, el host en tu `DATABASE_URL` debe ser `flux-db`.
 
 ## 2) Optimizacion de PostgreSQL
 

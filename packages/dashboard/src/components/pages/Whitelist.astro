@@ -47,6 +47,6 @@ const t = useTranslations(lang);
 
 <script>
     document.getElementById('add-user-btn')?.addEventListener('click', () => {
-        window.dispatchEvent(new CustomEvent('aura:add-user'));
+        window.dispatchEvent(new CustomEvent('flux:add-user'));
     });
 </script>

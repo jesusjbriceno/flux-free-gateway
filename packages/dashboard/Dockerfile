@@ -1,61 +1,65 @@
-# STAGE 1: Base
-FROM oven/bun:1-alpine AS base
-WORKDIR /usr/src/app
+# ============================================================
+# packages/dashboard/Dockerfile — Node.js 22 + pnpm (multi-etapa)
+# ============================================================
 
-# STAGE 2: Dependencias (Deps - All)
-FROM base AS deps
-# 1. Copiamos los archivos de configuración del monorepo raíz
-# Usamos wildcard bun.lock* para soportar bun.lock o bun.lockb
-COPY package.json bun.lock* tsconfig.json tsconfig.base.json ./
+# ── Stage 1: Dependencias ──────────────────────────────────
+FROM node:22-alpine AS deps
+RUN corepack enable && corepack prepare pnpm@9 --activate
+WORKDIR /app
 
-# 2. Copiamos los package.json de TODOS los workspaces
-# Esto es CRUCIAL para que Bun entienda el grafo de dependencias completo
-COPY packages/api/package.json ./packages/api/package.json
-COPY packages/dashboard/package.json ./packages/dashboard/package.json
-COPY packages/shared/package.json ./packages/shared/package.json
+# Copiar manifiestos del monorepo
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY tsconfig.base.json tsconfig.json ./
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/dashboard/package.json ./packages/dashboard/
 
-# 3. Instalamos TODAS las dependencias.
-# CRÍTICO: NO usar --production aquí. Astro necesita devDependencies (Vite, Tailwind) para compilar.
-# Quitamos --frozen-lockfile para evitar errores de checksum entre plataformas,
-# Bun generará un lockfile fresco compatible con Alpine.
-RUN bun install
+# Instalar TODAS las dependencias (devDeps necesarias para Vite/Tailwind/Astro build)
+RUN pnpm install --frozen-lockfile --filter @flux/dashboard...
 
-# STAGE 3: Build
-FROM base AS build
-WORKDIR /usr/src/app
+# ── Stage 2: Build ─────────────────────────────────────────
+FROM node:22-alpine AS builder
+RUN corepack enable && corepack prepare pnpm@9 --activate
+WORKDIR /app
 
-# Copiamos node_modules completos de la etapa anterior
-COPY --from=deps /usr/src/app/node_modules ./node_modules
-COPY --from=deps /usr/src/app/packages ./packages
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/packages/dashboard/node_modules ./packages/dashboard/node_modules
 
-# Copiamos el código fuente completo
-COPY . .
+# Copiar node_modules de shared solo si existen (puede no tener dependencias propias)
+RUN mkdir -p ./packages/shared/node_modules
+COPY --from=deps /app/packages/shared/package.json ./packages/shared/package.json
 
-# Argumentos de build
+# Copiar código fuente (necesario para resolver imports de workspace)
+COPY tsconfig.base.json tsconfig.json ./
+COPY packages/shared ./packages/shared
+COPY packages/dashboard ./packages/dashboard
+
+# Build args para variables públicas (Astro las resuelve en tiempo de compilación)
 ARG PUBLIC_API_URL
 ENV PUBLIC_API_URL=$PUBLIC_API_URL
 
-# Construimos el Dashboard
-WORKDIR /usr/src/app/packages/dashboard
-RUN bun run build
+WORKDIR /app/packages/dashboard
+RUN pnpm build
 
-# STAGE 4: Runner (Producción)
-FROM oven/bun:1-alpine AS release
-WORKDIR /usr/src/app
+# ── Stage 3: Runtime (producción) ──────────────────────────
+FROM node:22-alpine AS runtime
 
-# Copiamos los artefactos construidos
-COPY --from=build /usr/src/app/packages/dashboard/dist ./dist
+# Seguridad: usuario no-root
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 flux
+WORKDIR /app
 
-# Copiamos los node_modules de la etapa de build.
-# Nota: Incluye devDependencies. Aunque aumenta el tamaño de la imagen, es la forma
-# más segura de evitar errores de "módulo no encontrado" en runtime con Bun en monorepos complejos.
-COPY --from=build /usr/src/app/node_modules ./node_modules
-COPY --from=build /usr/src/app/packages/dashboard/package.json ./package.json
-
-# Entorno
+ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=4321
+
+# Copiar build de Astro (server + client)
+COPY --from=builder /app/packages/dashboard/dist ./dist
+
+# Copiar node_modules y package.json (Astro standalone necesita node_modules en runtime para SSR)
+COPY --from=builder /app/packages/dashboard/node_modules ./node_modules
+COPY --from=builder /app/packages/dashboard/package.json ./package.json
+
+USER flux
 EXPOSE 4321
 
-# Ejecutar el servidor SSR de Astro
-CMD ["bun", "./dist/server/entry.mjs"]
+CMD ["node", "./dist/server/entry.mjs"]

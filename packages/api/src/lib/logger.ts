@@ -1,5 +1,5 @@
 /**
- * Logger estructurado para Aura Free Gateway
+ * Logger estructurado para Flux Gate
  * Proporciona logs en formato JSON en producción y formato legible en desarrollo.
  * Incluye request-id para trazabilidad distribuida.
  */

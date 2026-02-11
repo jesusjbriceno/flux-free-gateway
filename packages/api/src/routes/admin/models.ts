@@ -1,20 +1,52 @@
-import { Elysia, t } from 'elysia';
+import { Hono } from 'hono';
+import { zValidator } from '@hono/zod-validator';
+import { z } from 'zod';
 import prisma from '../../db.js';
 import { ModelStatus } from '../../generated/prisma/client.js';
 import { ModelManager } from '../../core/ModelManager.js';
 
 const modelManager = ModelManager.getInstance();
 
-export const modelsRoutes = new Elysia()
-  .get('/models', async () => {
-    return await prisma.aIModel.findMany({
-      orderBy: { priority: 'desc' }
+const createModelSchema = z.object({
+  name: z.string(),
+  provider: z.string(),
+  providerKey: z.string(),
+  priority: z.number(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'ERROR']),
+  config: z.any().optional(),
+});
+
+const updateModelSchema = z.object({
+  name: z.string().optional(),
+  provider: z.string().optional(),
+  providerKey: z.string().optional(),
+  priority: z.number().optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'ERROR']).optional(),
+  config: z.any().optional(),
+  updatedAt: z.string().optional(),
+});
+
+const validateJson = <T extends z.ZodTypeAny>(schema: T) =>
+  zValidator('json', schema, (result, c) => {
+    if (!result.success) {
+      return c.json({ error: 'Validation error', issues: result.error.issues }, 422);
+    }
+  });
+
+export const modelsRoutes = new Hono()
+  .get('/models', async (c) => {
+    const models = await prisma.aIModel.findMany({
+      orderBy: { priority: 'desc' },
     });
+    return c.json(models);
   })
-  .post('/models', async ({ body, set }) => {
-    if (body.status === ModelStatus.ACTIVE && (body.providerKey.includes('placeholder') || body.providerKey === '')) {
-      set.status = 400;
-      return { error: 'Cannot activate model with placeholder or empty provider key' };
+  .post('/models', validateJson(createModelSchema), async (c) => {
+    const body = c.req.valid('json');
+    if (
+      body.status === ModelStatus.ACTIVE &&
+      (body.providerKey.includes('placeholder') || body.providerKey === '')
+    ) {
+      return c.json({ error: 'Cannot activate model with placeholder or empty provider key' }, 400);
     }
     const model = await prisma.aIModel.create({
       data: {
@@ -24,32 +56,25 @@ export const modelsRoutes = new Elysia()
         priority: body.priority,
         status: body.status,
         config: body.config,
-      }
+      },
     });
     await modelManager.syncModels();
-    return model;
-  }, {
-    body: t.Object({
-      name: t.String(),
-      provider: t.String(),
-      providerKey: t.String(),
-      priority: t.Number(),
-      status: t.Enum(ModelStatus),
-      config: t.Optional(t.Any())
-    })
+    return c.json(model);
   })
-  .patch('/models/:id', async ({ params: { id }, body, set }) => {
+  .patch('/models/:id', validateJson(updateModelSchema), async (c) => {
+    const { id } = c.req.param();
+    const body = c.req.valid('json');
+
     if (body.status === ModelStatus.ACTIVE) {
       const current = await prisma.aIModel.findUnique({ where: { id } });
-      const newKey = body.providerKey !== undefined ? body.providerKey : current?.providerKey;
-      
+      const newKey = body.providerKey ?? current?.providerKey;
+
       if (!newKey || newKey.includes('placeholder') || newKey === '') {
-        set.status = 400;
-        return { error: 'Cannot activate model with placeholder or empty provider key' };
+        return c.json({ error: 'Cannot activate model with placeholder or empty provider key' }, 400);
       }
     }
 
-    // V-009: Optimistic locking — si envían updatedAt, verificar concurrencia
+    // V-009: Optimistic locking — si envian updatedAt, verificar concurrencia
     const whereClause: any = { id };
     if (body.updatedAt) {
       whereClause.updatedAt = new Date(body.updatedAt);
@@ -65,32 +90,25 @@ export const modelsRoutes = new Elysia()
           priority: body.priority,
           status: body.status,
           config: body.config,
-        }
+        },
       });
       await modelManager.syncModels();
-      return model;
+      return c.json(model);
     } catch (err: any) {
       if (err.code === 'P2025') {
-        set.status = 409;
-        return { error: 'Conflict: the record was modified by another request. Please refresh and retry.' };
+        return c.json(
+          { error: 'Conflict: the record was modified by another request. Please refresh and retry.' },
+          409
+        );
       }
       throw err;
     }
-  }, {
-    body: t.Object({
-      name: t.Optional(t.String()),
-      provider: t.Optional(t.String()),
-      providerKey: t.Optional(t.String()),
-      priority: t.Optional(t.Number()),
-      status: t.Optional(t.Enum(ModelStatus)),
-      config: t.Optional(t.Any()),
-      updatedAt: t.Optional(t.String({ description: 'ISO 8601 timestamp for optimistic locking' })),
-    })
   })
-  .delete('/models/:id', async ({ params: { id } }) => {
+  .delete('/models/:id', async (c) => {
+    const { id } = c.req.param();
     const model = await prisma.aIModel.delete({
-      where: { id }
+      where: { id },
     });
     await modelManager.syncModels();
-    return model;
+    return c.json(model);
   });

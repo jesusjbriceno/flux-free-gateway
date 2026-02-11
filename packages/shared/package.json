@@ -1,5 +1,5 @@
 {
-  "name": "@aura/shared",
+  "name": "@flux/shared",
   "version": "1.1.0",
   "main": "index.ts",
   "type": "module",

@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   api:
-    image: aura-api:latest
+    image: flux-api:latest
     build:
       context: .
       dockerfile: packages/api/Dockerfile
@@ -19,14 +19,14 @@ services:
       - coolify-network
     # Health Check nativo para Coolify v4
     # healthcheck:
-    #   test: ["CMD-SHELL", "bun -e \"fetch('http://localhost:3000/health').then(r => r.ok ? process.exit(0) : process.exit(1))\""]
+    #   test: ["CMD-SHELL", "curl -f http://localhost:3000/health || exit 1"]
     #   interval: 10s
     #   timeout: 5s
     #   retries: 5
     #   start_period: 30s
 
   dashboard:
-    image: aura-dashboard:latest
+    image: flux-dashboard:latest
     build:
       context: .
       dockerfile: packages/dashboard/Dockerfile

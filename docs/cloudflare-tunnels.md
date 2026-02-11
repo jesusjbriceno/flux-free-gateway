@@ -14,7 +14,7 @@ Cloudflare Tunnel provides a secure way to connect your local environment to the
    ```
 2. **Create a Tunnel**:
    ```bash
-   cloudflared tunnel create aura-tunnel
+   cloudflared tunnel create flux-tunnel
    ```
    Note the Tunnel ID generated.
 
@@ -26,19 +26,19 @@ Cloudflare Tunnel provides a secure way to connect your local environment to the
    credentials-file: /path/to/credentials.json
 
    ingress:
-     - hostname: aura.yourdomain.com
+   - hostname: flux.yourdomain.com
        service: http://localhost:4321
      - service: http_status:404
    ```
 
 4. **Assign a CNAME**:
    ```bash
-   cloudflared tunnel route dns aura-tunnel aura.yourdomain.com
+   cloudflared tunnel route dns flux-tunnel flux.yourdomain.com
    ```
 
 5. **Run the Tunnel**:
    ```bash
-   cloudflared tunnel run aura-tunnel
+   cloudflared tunnel run flux-tunnel
    ```
 
 ## 3. Alternative (Remote Management)

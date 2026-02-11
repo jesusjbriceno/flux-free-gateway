@@ -1,11 +1,13 @@
-import { Elysia } from 'elysia';
-import { statsRoutes } from './stats';
-import { modelsRoutes } from './models';
-import { appsRoutes } from './apps';
-import { usersRoutes } from './users';
+import { Hono } from 'hono';
+import { statsRoutes } from './stats.js';
+import { modelsRoutes } from './models.js';
+import { appsRoutes } from './apps.js';
+import { usersRoutes } from './users.js';
 
-export const adminRoutes = new Elysia({ prefix: '/admin' })
-  .use(statsRoutes)
-  .use(modelsRoutes)
-  .use(appsRoutes)
-  .use(usersRoutes);
+export const adminRoutes = new Hono();
+
+// Montar sub-routers de admin
+adminRoutes.route('/', statsRoutes);
+adminRoutes.route('/', modelsRoutes);
+adminRoutes.route('/', appsRoutes);
+adminRoutes.route('/', usersRoutes);

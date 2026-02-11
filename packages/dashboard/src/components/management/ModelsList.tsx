@@ -160,7 +160,7 @@ const ModelsListInner = ({ translations }: Props) => {
               <tr>
                 <td colSpan={5} className="px-8 py-12 text-center opacity-60">
                   <p className="text-xl font-bold mb-2">{translations.noModels || 'No hay modelos registrados'}</p>
-                  <p className="text-sm">{translations.noModelsHelp || 'Configura tu primer modelo para empezar a usar Aura.'}</p>
+                  <p className="text-sm">{translations.noModelsHelp || 'Configura tu primer modelo para empezar a usar Flux.'}</p>
                 </td>
               </tr>
             ) : (

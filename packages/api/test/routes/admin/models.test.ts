@@ -1,23 +1,23 @@
-/// <reference types="bun-types" />
-import { test, expect, describe, mock, beforeEach } from 'bun:test';
-import { Elysia } from 'elysia';
-import { ModelStatus } from '../../../src/generated/prisma/client';
+import { test, describe, mock, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { Hono } from 'hono';
+const { ModelStatus } = await import('../../../src/generated/prisma/client.ts');
 
 // Mock DB — used by both the routes AND the real ModelManager internally
 let mockModels: any[] = [];
-mock.module('../../../src/db', () => ({
-  default: {
+mock.module('../../../src/db', {
+  defaultExport: {
     aIModel: {
-      findMany: mock(() => Promise.resolve([...mockModels])),
-      findUnique: mock((args: any) => {
+      findMany: mock.fn(() => Promise.resolve([...mockModels])),
+      findUnique: mock.fn((args: any) => {
         return Promise.resolve(mockModels.find(m => m.id === args.where.id) || null);
       }),
-      create: mock((args: any) => {
+      create: mock.fn((args: any) => {
         const newModel = { id: `m-${Date.now()}`, ...args.data, createdAt: new Date(), updatedAt: new Date() };
         mockModels.push(newModel);
         return Promise.resolve(newModel);
       }),
-      update: mock((args: any) => {
+      update: mock.fn((args: any) => {
         const index = mockModels.findIndex(m => m.id === args.where.id);
         if (index !== -1) {
           mockModels[index] = { ...mockModels[index], ...args.data };
@@ -25,7 +25,7 @@ mock.module('../../../src/db', () => ({
         }
         return Promise.resolve(null);
       }),
-      delete: mock((args: any) => {
+      delete: mock.fn((args: any) => {
         const index = mockModels.findIndex(m => m.id === args.where.id);
         if (index !== -1) {
           const deleted = mockModels.splice(index, 1);
@@ -35,23 +35,25 @@ mock.module('../../../src/db', () => ({
       }),
     },
   },
-}));
+});
 
 // Mock Redis — ModelManager.syncModels() uses redis internally
-mock.module('redis', () => ({
-  createClient: () => ({
-    connect: mock(() => Promise.resolve()),
-    get: mock(() => Promise.resolve(null)),
-    set: mock(() => Promise.resolve()),
-    incr: mock(() => Promise.resolve(1)),
-    isOpen: false,
-  }),
-}));
+mock.module('redis', {
+  namedExports: {
+    createClient: () => ({
+      connect: mock.fn(() => Promise.resolve()),
+      get: mock.fn(() => Promise.resolve(null)),
+      set: mock.fn(() => Promise.resolve()),
+      incr: mock.fn(() => Promise.resolve(1)),
+      isOpen: false,
+    }),
+  },
+});
 
-import { modelsRoutes } from '../../../src/routes/admin/models.ts';
+const { modelsRoutes } = await import('../../../src/routes/admin/models.ts');
 
 describe('Admin Models Routes', () => {
-  const app = new Elysia().use(modelsRoutes);
+  const app = new Hono().route('/', modelsRoutes);
 
   beforeEach(() => {
     mockModels = [
@@ -77,15 +79,15 @@ describe('Admin Models Routes', () => {
   });
 
   test('GET /models - should return all models', async () => {
-    const response = await app.handle(new Request('http://localhost/models'));
-    expect(response.status).toBe(200);
+    const response = await app.fetch(new Request('http://localhost/models'));
+    assert.strictEqual(response.status, 200);
     const data: any = await response.json();
-    expect(data.length).toBe(2);
-    expect(data[0].name).toBe('gpt-4o');
+    assert.strictEqual(data.length, 2);
+    assert.strictEqual(data[0].name, 'gpt-4o');
   });
 
   test('POST /models - should create a new model', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/models', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -98,14 +100,14 @@ describe('Admin Models Routes', () => {
         }),
       })
     );
-    expect(response.status).toBe(200);
+    assert.strictEqual(response.status, 200);
     const data: any = await response.json();
-    expect(data.name).toBe('llama-3');
-    expect(data.provider).toBe('groq');
+    assert.strictEqual(data.name, 'llama-3');
+    assert.strictEqual(data.provider, 'groq');
   });
 
   test('POST /models - should reject ACTIVE model with placeholder key', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/models', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -118,13 +120,13 @@ describe('Admin Models Routes', () => {
         }),
       })
     );
-    expect(response.status).toBe(400);
+    assert.strictEqual(response.status, 400);
     const data: any = await response.json();
-    expect(data.error).toContain('placeholder');
+    assert.ok(data.error.includes('placeholder'));
   });
 
   test('POST /models - should reject ACTIVE model with empty key', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/models', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -137,59 +139,59 @@ describe('Admin Models Routes', () => {
         }),
       })
     );
-    expect(response.status).toBe(400);
+    assert.strictEqual(response.status, 400);
   });
 
   test('PATCH /models/:id - should update a model', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/models/m1', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: 'gpt-4o-updated', priority: 20 }),
       })
     );
-    expect(response.status).toBe(200);
+    assert.strictEqual(response.status, 200);
     const data: any = await response.json();
-    expect(data.name).toBe('gpt-4o-updated');
-    expect(data.priority).toBe(20);
+    assert.strictEqual(data.name, 'gpt-4o-updated');
+    assert.strictEqual(data.priority, 20);
   });
 
   test('PATCH /models/:id - should not allow activation with placeholder key', async () => {
     mockModels[1].providerKey = 'placeholder-key';
 
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/models/m2', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'ACTIVE' }),
       })
     );
-    expect(response.status).toBe(400);
+    assert.strictEqual(response.status, 400);
     const data: any = await response.json();
-    expect(data.error).toContain('placeholder');
+    assert.ok(data.error.includes('placeholder'));
   });
 
   test('PATCH /models/:id - should validate body schema (rejects invalid types)', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/models/m1', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ priority: 'not-a-number' }),
       })
     );
-    expect(response.status).toBe(422);
+    assert.strictEqual(response.status, 422);
   });
 
   test('DELETE /models/:id - should delete a model', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/models/m1', { method: 'DELETE' })
     );
-    expect(response.status).toBe(200);
-    expect(mockModels.length).toBe(1);
+    assert.strictEqual(response.status, 200);
+    assert.strictEqual(mockModels.length, 1);
   });
 
   test('POST /models - should not allow mass assignment of id/createdAt', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/models', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -205,7 +207,7 @@ describe('Admin Models Routes', () => {
       })
     );
     const data: any = await response.json();
-    expect(data.name).toBe('safe-model');
-    expect(data.id).not.toBe('injected-id');
+    assert.strictEqual(data.name, 'safe-model');
+    assert.notStrictEqual(data.id, 'injected-id');
   });
 });

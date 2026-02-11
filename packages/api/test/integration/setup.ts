@@ -10,12 +10,12 @@
 
 import { PrismaClient } from '../../src/generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { Elysia } from 'elysia';
-import { sign } from 'jsonwebtoken';
+import { Hono } from 'hono';
+import * as jose from 'jose';
 
 const TEST_DATABASE_URL =
   process.env.DATABASE_URL ??
-  'postgresql://test_user:test_pass@localhost:5433/aura_test_db?schema=public';
+  'postgresql://test_user:test_pass@localhost:5433/flux_test_db?schema=public';
 const TEST_JWT_SECRET = process.env.JWT_SECRET ?? 'test-jwt-secret-for-integration-tests-only';
 
 let prisma: PrismaClient;
@@ -76,28 +76,32 @@ export function getTestPrisma(): PrismaClient {
 /**
  * Genera un JWT de test con el rol y email dados.
  */
-export function generateTestJWT(payload: {
+export async function generateTestJWT(payload: {
   email: string;
   role: string;
   name?: string;
-}): string {
-  return sign(payload, TEST_JWT_SECRET, { expiresIn: '1h' });
+}): Promise<string> {
+  const secret = new TextEncoder().encode(TEST_JWT_SECRET);
+  return new jose.SignJWT(payload as Record<string, unknown>)
+    .setProtectedHeader({ alg: 'HS256' })
+    .setExpirationTime('1h')
+    .sign(secret);
 }
 
 /**
- * Crea un helper para hacer requests autenticadas a una app Elysia.
+ * Crea un helper para hacer requests autenticadas a una app Hono.
  */
-export function createAuthRequest(app: Elysia, token: string) {
+export function createAuthRequest(app: Hono, token: string) {
   return {
     get: (path: string) =>
-      app.handle(
+      app.fetch(
         new Request(`http://localhost${path}`, {
           headers: { Authorization: `Bearer ${token}` },
         })
       ),
 
     post: (path: string, body: any) =>
-      app.handle(
+      app.fetch(
         new Request(`http://localhost${path}`, {
           method: 'POST',
           headers: {
@@ -109,7 +113,7 @@ export function createAuthRequest(app: Elysia, token: string) {
       ),
 
     patch: (path: string, body: any) =>
-      app.handle(
+      app.fetch(
         new Request(`http://localhost${path}`, {
           method: 'PATCH',
           headers: {
@@ -121,7 +125,7 @@ export function createAuthRequest(app: Elysia, token: string) {
       ),
 
     delete: (path: string) =>
-      app.handle(
+      app.fetch(
         new Request(`http://localhost${path}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token}` },

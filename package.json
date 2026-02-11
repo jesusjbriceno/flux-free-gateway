@@ -1,15 +1,18 @@
 {
-  "name": "aura-free-gateway",
+  "name": "flux-gate",
   "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "packages/*"
-  ],
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": ["packages/*"],
   "scripts": {
-    "dev": "bun --filter=\"*\" dev",
-    "build": "bun --filter=\"*\" build",
-    "start": "bun --filter=\"*\" start",
-    "test": "bun test"
+    "dev": "pnpm -r run dev",
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test",
+    "lint": "pnpm -r run lint",
+    "clean": "rm -rf node_modules packages/*/node_modules packages/*/dist"
   },
   "devDependencies": {
     "typescript": "^5.0.0"

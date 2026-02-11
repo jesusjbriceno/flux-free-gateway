@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Aura-Free-Gateway Full Docker Stack Startup Script
+# Flux Gate Full Docker Stack Startup Script
 # Usage: ./start-docker-stack.sh
 
 # Colors for better output
@@ -10,7 +10,7 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m' # No Color
 
-echo -e "${BLUE}🌌 Starting Aura-Free-Gateway as a Docker Stack...${NC}"
+echo -e "${BLUE}🌌 Starting Flux Gate as a Docker Stack...${NC}"
 
 # 1. Check Docker status
 if ! docker info > /dev/null 2>&1; then
@@ -36,7 +36,7 @@ echo -e "${YELLOW}⏳ Waiting for API to be operational...${NC}"
         echo -n "."
         sleep 3
     done
-    echo -e "\n${GREEN}✨ Aura Stack is fully operational!${NC}"
+    echo -e "\n${GREEN}✨ Flux Gate stack is fully operational!${NC}"
     echo -e "${BLUE}💡 Dashboard: http://localhost:4321${NC}"
     echo -e "${BLUE}💡 API: http://localhost:3000${NC}"
 )
