@@ -2,10 +2,11 @@
 FROM oven/bun:1-alpine AS base
 WORKDIR /usr/src/app
 
-# STAGE 2: Dependencias (Deps)
+# STAGE 2: Dependencias (Deps - All)
 FROM base AS deps
 # 1. Copiamos los archivos de configuración del monorepo raíz
-COPY package.json bun.lock tsconfig.json tsconfig.base.json ./
+# Usamos wildcard bun.lock* para soportar bun.lock o bun.lockb
+COPY package.json bun.lock* tsconfig.json tsconfig.base.json ./
 
 # 2. Copiamos los package.json de TODOS los workspaces
 # Esto es CRUCIAL para que Bun entienda el grafo de dependencias completo
@@ -13,16 +14,17 @@ COPY packages/api/package.json ./packages/api/package.json
 COPY packages/dashboard/package.json ./packages/dashboard/package.json
 COPY packages/shared/package.json ./packages/shared/package.json
 
-# 3. Instalamos dependencias.
-# Intentamos usar --frozen-lockfile. Si falla por diferencias de plataforma (macOS vs Linux),
-# se puede quitar temporalmente para regenerarlo, pero lo ideal en CI es mantenerlo.
-RUN bun install --frozen-lockfile --production
+# 3. Instalamos TODAS las dependencias.
+# CRÍTICO: NO usar --production aquí. Astro necesita devDependencies (Vite, Tailwind) para compilar.
+# Quitamos --frozen-lockfile para evitar errores de checksum entre plataformas,
+# Bun generará un lockfile fresco compatible con Alpine.
+RUN bun install
 
 # STAGE 3: Build
 FROM base AS build
 WORKDIR /usr/src/app
 
-# Copiamos node_modules de la etapa anterior (ya instalados)
+# Copiamos node_modules completos de la etapa anterior
 COPY --from=deps /usr/src/app/node_modules ./node_modules
 COPY --from=deps /usr/src/app/packages ./packages
 
@@ -43,7 +45,10 @@ WORKDIR /usr/src/app
 
 # Copiamos los artefactos construidos
 COPY --from=build /usr/src/app/packages/dashboard/dist ./dist
-# Copiamos node_modules de producción (esto incluye 'shared' linkeado si bun lo hizo bien)
+
+# Copiamos los node_modules de la etapa de build.
+# Nota: Incluye devDependencies. Aunque aumenta el tamaño de la imagen, es la forma
+# más segura de evitar errores de "módulo no encontrado" en runtime con Bun en monorepos complejos.
 COPY --from=build /usr/src/app/node_modules ./node_modules
 COPY --from=build /usr/src/app/packages/dashboard/package.json ./package.json
 
