@@ -45,16 +45,16 @@ COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_module
 COPY . .
 
 WORKDIR /app/packages/api
-RUN pnpm prisma generate && pnpm build
+RUN pnpm build
 
 # Crear bundle standalone con pnpm deploy (resuelve symlinks de pnpm)
 WORKDIR /app
 RUN pnpm deploy --filter @flux/api --prod /deploy
 
-# Copiar artefactos generados durante el build (no existen antes de pnpm deploy)
+# Copiar artefactos del build al bundle
 RUN cp -r /app/packages/api/dist /deploy/dist && \
-    mkdir -p /deploy/src && \
-    cp -r /app/packages/api/src/generated /deploy/src/generated
+    cp -r /app/packages/api/prisma /deploy/prisma && \
+    cp /app/packages/api/prisma.config.ts /deploy/prisma.config.ts 2>/dev/null || true
 
 # ── Stage 3: Runtime ───────────────────────────────────────
 FROM node:22-alpine AS runtime

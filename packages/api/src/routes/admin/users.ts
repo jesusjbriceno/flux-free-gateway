@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import prisma from '../../db.js';
-import { ensureRedis } from '../../lib/redis';
+import { ensureRedis } from '../../lib/redis.js';
 
 const userLanguageSchema = z.object({
   lang: z.string(),

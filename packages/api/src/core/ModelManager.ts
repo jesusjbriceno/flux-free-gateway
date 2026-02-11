@@ -1,6 +1,6 @@
 import prisma from '../db.js';
 import { AIModel, ModelStatus } from '../generated/prisma/client.js';
-import { ensureRedis, getRedisClient } from '../lib/redis';
+import { ensureRedis, getRedisClient } from '../lib/redis.js';
 import { 
   OpenAIProvider, 
   AnthropicProvider, 
@@ -9,7 +9,7 @@ import {
   CerebrasProvider, 
   OpenRouterProvider, 
   ModelProvider 
-} from '../strategies';
+} from '../strategies/index.js';
 
 export class ModelManager {
   private static instance: ModelManager;
