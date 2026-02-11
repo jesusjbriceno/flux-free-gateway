@@ -21,6 +21,15 @@ FROM node:22-alpine AS builder
 RUN corepack enable && corepack prepare pnpm@9 --activate
 WORKDIR /app
 
+# Declarar los ARG que Coolify envía (obligatorio para que RUN los vea)
+ARG DATABASE_URL
+ARG PUBLIC_API_URL
+# Si tienes más variables necesarias en build-time, añadelas aquí
+
+# Convertirlas a ENV para que pnpm prisma:generate las detecte
+ENV DATABASE_URL=$DATABASE_URL
+ENV PUBLIC_API_URL=$PUBLIC_API_URL
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/api/node_modules ./packages/api/node_modules
 
