@@ -70,17 +70,17 @@ cd packages/api
 
 # Check if migrations/push are needed by checking a table (e.g., User)
 # We use prisma db pull or similar to check connection and schema
-if ! bunx prisma db pull --print > /dev/null 2>&1; then
+if ! npx prisma db pull --print > /dev/null 2>&1; then
     echo -e "${YELLOW}🔄 Database schema not found. Pushing schema...${NC}"
-    bunx prisma db push
+    npx prisma db push
     echo -e "${YELLOW}🌱 Seeding initial data...${NC}"
-    bun run prisma:seed
+    pnpm run prisma:seed
 else
     # Check if we have at least one user (the root)
-    USER_COUNT=$(bunx prisma user count 2>/dev/null || echo "0")
+    USER_COUNT=$(npx prisma user count 2>/dev/null || echo "0")
     if [ "$USER_COUNT" -eq "0" ]; then
         echo -e "${YELLOW}🌱 Database is empty. Seeding initial data...${NC}"
-        bun run prisma:seed
+        pnpm run prisma:seed
     fi
 fi
 
@@ -96,7 +96,7 @@ echo -e "${YELLOW}🌐 Health check will be available at http://localhost:${API_
 (
     MAX_RETRIES=20
     RETRY_COUNT=0
-    # Wait a bit for bun to start
+    # Wait a bit for the server to start
     sleep 5
     until $(curl -s http://localhost:${API_PORT:-3000}/health | grep -q '"status":"ok"'); do
         RETRY_COUNT=$((RETRY_COUNT+1))
@@ -110,4 +110,4 @@ echo -e "${YELLOW}🌐 Health check will be available at http://localhost:${API_
     fi
 ) &
 
-bun run dev
+pnpm run dev

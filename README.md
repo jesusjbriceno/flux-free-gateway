@@ -10,13 +10,13 @@
 - **Admin Dashboard**: Unified premium table-based UI built with Astro + React + Tailwind CSS v4.
 - **Implementer-Focused Docs**: Technical documentation with focus on system extension and integration.
 - **Security**: Google OAuth 2.0 with strict `@gmail.com` whitelist.
-- **High Performance**: Powered by Bun, Redis caching, and PostgreSQL.
+- **High Performance**: Powered by Node.js, Redis caching, and PostgreSQL.
 - **Full Localization**: Support for `es`, `en`, `it`, `fr`, `pt`, `de`.
 
 ## 🛠️ Stack
 
-- **Runtime**: Bun
-- **Backend**: ElysiaJS, Prisma, Redis
+- **Runtime**: Node.js 22 LTS
+- **Backend**: Hono, Prisma, Redis
 - **Frontend**: Astro, React, Tailwind CSS v4
 - **Database**: PostgreSQL
 
@@ -53,7 +53,7 @@
 
 We follow a **TDD (Test-Driven Development)** approach using the native Node.js test runner.
 
-- **Run all tests**: `bun run test` (or manually via node test runner)
+- **Run all tests**: `pnpm run test`
 - **Coverage**: Native coverage reports are generated via `node --test --experimental-test-coverage`.
 
 ## 📚 Documentation

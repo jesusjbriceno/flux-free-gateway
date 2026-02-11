@@ -7,7 +7,7 @@ on:
     branches: [main, develop]
 
 env:
-  BUN_VERSION: '1.2'
+  NODE_VERSION: '22'
 
 jobs:
   # ─── Lint & Type-check ────────────────────────────────────────
@@ -16,24 +16,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v4
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma client
         working-directory: packages/api
-        run: bun run prisma:generate
+        run: pnpm run prisma:generate
 
       - name: Type-check API
         working-directory: packages/api
-        run: bun run type-check
+        run: pnpm run type-check
 
       - name: Type-check Dashboard
         working-directory: packages/dashboard
-        run: bun run type-check
+        run: pnpm run type-check
 
   # ─── Unit Tests ───────────────────────────────────────────────
   test-unit:
@@ -41,25 +45,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v4
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma client
         working-directory: packages/api
-        run: bun run prisma:generate
+        run: pnpm run prisma:generate
 
       - name: Run API unit tests
         working-directory: packages/api
-        run: bun run test:unit
+        run: pnpm run test:unit
 
       - name: Run Dashboard tests
         working-directory: packages/dashboard
         run: |
-          bun run test || echo "Dashboard tests: some may not exist yet"
+          pnpm run test || echo "Dashboard tests: some may not exist yet"
 
   # ─── Build ────────────────────────────────────────────────────
   build:
@@ -68,20 +76,24 @@ jobs:
     needs: [lint, test-unit]
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v4
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma client
         working-directory: packages/api
-        run: bun run prisma:generate
+        run: pnpm run prisma:generate
 
       - name: Build Dashboard
         working-directory: packages/dashboard
-        run: bun run build
+        run: pnpm run build
 
   # ─── Security Audit ───────────────────────────────────────────
   audit:
@@ -89,18 +101,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v4
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
-      - name: Audit API dependencies
-        working-directory: packages/api
-        run: bun pm ls --all 2>&1 | head -100
-        # bun audit no existe aún, listamos deps para revisión manual
-
-      - name: Check for known vulnerabilities (npm audit)
-        run: npx audit-ci --moderate || echo "⚠️ Vulnerabilities found — review required"
+      - name: Audit dependencies
+        run: pnpm audit --prod || echo "⚠️ Vulnerabilities found — review required"
         continue-on-error: true

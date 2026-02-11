@@ -6,8 +6,8 @@ This file provides context and instructions for AI agents working on this projec
 Aura-Free-Gateway is a model rotation system (OpenAI-compatible) designed to maximize free-tier usage across multiple providers (OpenAI, Anthropic, Gemini, Groq, etc.).
 
 ## 🛠️ Architecture
-- **Monorepo**: Managed with Bun Workspaces.
-  - `packages/api`: ElysiaJS backend with Prisma (PostgreSQL).
+- **Monorepo**: Managed with pnpm Workspaces.
+  - `packages/api`: Hono backend with Prisma (PostgreSQL).
   - `packages/dashboard`: Astro frontend with React & Tailwind CSS v4.
 - **API Documentation**: A static OpenAPI 3.0 document is available at `context/openapi.json`.
 - **Database**: Prisma handles schema and migrations. Check `packages/api/prisma/schema.prisma`.
@@ -23,21 +23,21 @@ Aura-Free-Gateway is a model rotation system (OpenAI-compatible) designed to max
 
 ### Development Workflow
 1. **Context First**: Always check `context/openapi.json` for API structure and `schema.prisma` for data models.
-2. **Startup**: Use `./start-aura.sh` or `bun dev` in both package directories.
-3. **Database Changes**: Run `bun run prisma:migrate` in `packages/api` after schema changes.
+2. **Startup**: Use `./start-hybrid-aura.sh` or `pnpm run dev` in both package directories.
+3. **Database Changes**: Run `pnpm run prisma:migrate` in `packages/api` after schema changes.
 4. **Environment**: Ensure `.env` is configured (see `.env.example`).
 5. **Versioning Policy**: When committing to `develop` or `main` branches, you MUST increase the version number in all relevant `package.json` files (root, `packages/api`, `packages/dashboard`) following Semantic Versioning (SemVer) principles.
 
 ### Coding Standards
 - **Git Flow**: Follow standard Git Flow. New features go to `feature/` branches, then merged into `develop`.
-- **Imports**: Use explicit `.ts` or `.tsx` extensions in imports to remain compatible with native Node.js runners and Bun.
+- **Imports**: Use explicit `.ts` or `.tsx` extensions in imports to remain compatible with native Node.js runners.
 - **Styling**: Tailwind CSS v4 is mandatory. Aim for "vibrant, premium, and dynamic" designs. Avoid default/plain looks.
 - **I18n**: Never hardcode UI strings. Use the translations system in `packages/dashboard/src/i18n/`.
-- **Type Safety**: Leverage Zod and Elysia's `t` (TypeBox) for API validation.
+- **Type Safety**: Leverage Zod and `@hono/zod-validator` for API validation.
 
 ### 🧪 Testing & Verification
 - **Unit Tests**: Place `*.test.ts` next to the source files.
-- **Execution**: Run with `bun run test` or `node --experimental-strip-types --test path/to/test.ts`.
+- **Execution**: Run with `pnpm run test` or `node --import tsx --test path/to/test.ts`.
 - **Manual Check**: Verify dashboard changes on `http://localhost:4321` and API on `http://localhost:3000`.
 
 ## 🗺️ Roadmap Status

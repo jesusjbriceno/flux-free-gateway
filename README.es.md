@@ -8,13 +8,13 @@
 - **Dashboard de Administración**: Interfaz premium unificada basada en tablas con Astro + React + Tailwind CSS v4.
 - **Documentación para Implementadores**: Documentación técnica enfocada en la extensión e integración del sistema.
 - **Seguridad**: Google OAuth 2.0 con lista blanca estricta para correos `@gmail.com`.
-- **Alto Rendimiento**: Basado en Bun, caché con Redis y PostgreSQL.
+- **Alto Rendimiento**: Basado en Node.js, caché con Redis y PostgreSQL.
 - **Localización Completa**: Soporte para `es`, `en`, `it`, `fr`, `pt`, `de`.
 
 ## 🛠️ Stack Tecnológico
 
-- **Runtime**: Bun
-- **Backend**: ElysiaJS, Prisma, Redis
+- **Runtime**: Node.js 22 LTS
+- **Backend**: Hono, Prisma, Redis
 - **Frontend**: Astro, React, Tailwind CSS v4
 - **Base de Datos**: PostgreSQL
 

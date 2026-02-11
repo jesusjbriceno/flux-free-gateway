@@ -19,9 +19,9 @@ echo "✅ PostgreSQL listo."
 echo "📦 Ejecutando migraciones Prisma contra BD de test..."
 cd packages/api
 DATABASE_URL="postgresql://test_user:test_pass@localhost:5433/aura_test_db?schema=public" \
-  bunx prisma migrate deploy 2>/dev/null || \
+  npx prisma migrate deploy 2>/dev/null || \
 DATABASE_URL="postgresql://test_user:test_pass@localhost:5433/aura_test_db?schema=public" \
-  bunx prisma db push --force-reset
+  npx prisma db push --force-reset
 
 echo "✅ BD de test lista. Puedes ejecutar:"
-echo "   cd packages/api && bun test test/integration"
+echo "   cd packages/api && pnpm run test:integration"

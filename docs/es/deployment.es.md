@@ -5,7 +5,7 @@ Aura-Free-Gateway está diseñado para ser flexible y fácil de desplegar. Ofrec
 ## 📋 Prerrequisitos
 
 - [Docker](https://docs.docker.com/get-docker/) y Docker Compose.
-- [Bun](https://bun.sh/) (Opcional, pero recomendado para ejecución local).
+- [Node.js](https://nodejs.org/) >= 22 y [pnpm](https://pnpm.io/) >= 9.
 
 ---
 
@@ -24,7 +24,7 @@ Este modo compila y ejecuta todo (API, Dashboard, Postgres, Redis) en contenedor
   - Dashboard: `http://localhost:4321`
 
 ### 2. Modo Híbrido (Recomendado para Desarrolladores)
-Ejecuta Postgres y Redis en contenedores Docker, pero corre el API y el Dashboard localmente con `bun dev`. Esto permite una recarga rápida (hot-reload) manteniendo la infraestructura portable.
+Ejecuta Postgres y Redis en contenedores Docker, pero corre el API y el Dashboard localmente con `pnpm run dev`. Esto permite una recarga rápida (hot-reload) manteniendo la infraestructura portable.
 
 - **Ideal para**: Desarrollar nuevas funciones, depurar proveedores.
 - **Comandos**:
