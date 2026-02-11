@@ -1,6 +1,6 @@
-# 🌌 Aura-Free-Gateway
+# 🌌 Flux Gate
 
-**Aura-Free-Gateway** es un ecosistema robusto para la gestión y consumo de modelos de IA en capa gratuita, basado en la arquitectura de rotación de modelos popularizada por @midudev.
+**Flux Gate** es un ecosistema robusto para la gestión y consumo de modelos de IA en capa gratuita, basado en la arquitectura de rotación de modelos popularizada por @midudev.
 
 ## 🚀 Características
 
@@ -22,15 +22,15 @@
 
 1. **Clonar el repositorio**:
    ```bash
-   git clone https://github.com/jesusjbriceno/aura-free-gateway.git
-   cd aura-free-gateway
+  git clone https://github.com/jesusjbriceno/flux-gate.git
+  cd flux-gate
    ```
 
 2. **Configurar Entorno**:
    Duplica `.env.example` como `.env` en la raíz y en los directorios `packages/api/` y `packages/dashboard/`.
 
 3. **Elige tu Modo de Despliegue**:
-   Ofrecemos tres formas de ejecutar Aura. Ejecuta `chmod +x *.sh` para asegurar que los scripts sean ejecutables.
+  Ofrecemos tres formas de ejecutar Flux Gate. Ejecuta `chmod +x *.sh` para asegurar que los scripts sean ejecutables.
 
    - **Opción A: Stack Completo en Docker** (Recomendado)
      ```bash
@@ -38,7 +38,7 @@
      ```
    - **Opción B: Modo Híbrido** (Para Desarrolladores)
      ```bash
-     ./start-hybrid-aura.sh
+    ./start-hybrid-flux.sh
      ```
    - **Opción C: Solo Aplicaciones Externas** (Standalone)
      ```bash

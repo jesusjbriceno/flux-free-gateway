@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Aura-Free-Gateway Unified Startup Script
-# Usage: ./start-aura.sh
+# Flux Gate Unified Startup Script
+# Usage: ./start-apps.sh
 
 # Load environment variables from root .env if it exists
 if [ -f .env ]; then
@@ -24,7 +24,7 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m' # No Color
 
-echo -e "${BLUE}🌌 Starting Aura-Free-Gateway Ecosystem...${NC}"
+echo -e "${BLUE}🌌 Starting Flux Gate Ecosystem...${NC}"
 
 # 1. Wait for Database to be ready
 echo -e "${YELLOW}🗄️  Verifying database connection...${NC}"

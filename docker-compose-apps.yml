@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   api:
-    image: aura-api:latest
+    image: flux-api:latest
     build:
       context: .
       dockerfile: packages/api/Dockerfile
@@ -26,7 +26,7 @@ services:
     #   start_period: 30s
 
   dashboard:
-    image: aura-dashboard:latest
+    image: flux-dashboard:latest
     build:
       context: .
       dockerfile: packages/dashboard/Dockerfile

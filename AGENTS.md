@@ -1,9 +1,9 @@
-# Aura-Free-Gateway: Agent Guidelines
+# Flux Gate: Agent Guidelines
 
 This file provides context and instructions for AI agents working on this project. It is updated periodically to reflect the project's evolution.
 
 ## 🌌 Project Overview
-Aura-Free-Gateway is a model rotation system (OpenAI-compatible) designed to maximize free-tier usage across multiple providers (OpenAI, Anthropic, Gemini, Groq, etc.).
+Flux Gate is a model rotation system (OpenAI-compatible) designed to maximize free-tier usage across multiple providers (OpenAI, Anthropic, Gemini, Groq, etc.).
 
 ## 🛠️ Architecture
 - **Monorepo**: Managed with pnpm Workspaces.
@@ -23,7 +23,7 @@ Aura-Free-Gateway is a model rotation system (OpenAI-compatible) designed to max
 
 ### Development Workflow
 1. **Context First**: Always check `context/openapi.json` for API structure and `schema.prisma` for data models.
-2. **Startup**: Use `./start-hybrid-aura.sh` or `pnpm run dev` in both package directories.
+2. **Startup**: Use `./start-hybrid-flux.sh` or `pnpm run dev` in both package directories.
 3. **Database Changes**: Run `pnpm run prisma:migrate` in `packages/api` after schema changes.
 4. **Environment**: Ensure `.env` is configured (see `.env.example`).
 5. **Versioning Policy**: When committing to `develop` or `main` branches, you MUST increase the version number in all relevant `package.json` files (root, `packages/api`, `packages/dashboard`) following Semantic Versioning (SemVer) principles.

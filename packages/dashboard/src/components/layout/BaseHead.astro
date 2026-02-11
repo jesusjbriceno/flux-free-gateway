@@ -14,7 +14,7 @@ const { title } = Astro.props;
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
 <meta name="generator" content={Astro.generator} />
-<title>{title} | Aura</title>
+<title>{title} | Flux Gate</title>
 
 <script is:inline>
     // On page load or when changing themes, best to add inline in `head` to avoid FOUC
@@ -30,7 +30,7 @@ const { title } = Astro.props;
     const url = new URL(window.location.href);
     const token = url.searchParams.get('token');
     if (token) {
-        localStorage.setItem('aura_token', token);
+        localStorage.setItem('flux_token', token);
         url.searchParams.delete('token');
         window.history.replaceState({}, '', url.pathname + (url.search || ''));
     }

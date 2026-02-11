@@ -1,9 +1,9 @@
-# Testing y Cobertura en Aura-Free-Gateway
+# Testing y Cobertura en Flux Gate
 
 Este documento detalla la estrategia de pruebas y calidad del proyecto.
 
 ## 🚀 Estrategia de Pruebas
-Aura utiliza el **test runner nativo de Node.js** (disponible desde Node.js 18/20) para evitar dependencias pesadas y aprovechar la velocidad del runtime.
+Flux Gate utiliza el **test runner nativo de Node.js** (disponible desde Node.js 18/20) para evitar dependencias pesadas y aprovechar la velocidad del runtime.
 
 ### Ejecución de Tests
 Para ejecutar todos los tests del monorepo:

@@ -86,7 +86,7 @@ authRoutes.get('/auth/google/callback', async (c) => {
 
   // Cookie de idioma
   const cookieOptions = `Path=/; Max-Age=31536000; SameSite=Lax;${isProd ? ' Secure;' : ''}`;
-  c.header('Set-Cookie', `aura_lang=${lang}; ${cookieOptions}`);
+  c.header('Set-Cookie', `flux_lang=${lang}; ${cookieOptions}`);
 
   return c.redirect(`${dashboardUrl}${langPrefix}/management?token=${accessToken}`);
 });

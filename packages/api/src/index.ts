@@ -37,7 +37,7 @@ app.use('*', securityMiddleware);
 app.route('/', authRoutes);
 app.route('/', metricsRoutes);
 
-app.get('/', (c) => c.json({ status: 'Aura-Free-Gateway API is online' }));
+app.get('/', (c) => c.json({ status: 'Flux Gate API is online' }));
 
 app.get('/health', async (c) => {
   try {

@@ -7,7 +7,7 @@
  * Usage:
  * <AuthGuard />
  * 
- * This component checks for the aura_token in localStorage.
+ * This component checks for the flux_token in localStorage.
  * If not found, it redirects to the login page.
  */
 ---
@@ -25,12 +25,12 @@
         const url = new URL(window.location.href);
         const urlToken = url.searchParams.get('token');
         if (urlToken) {
-            localStorage.setItem('aura_token', urlToken);
+            localStorage.setItem('flux_token', urlToken);
             url.searchParams.delete('token');
             window.history.replaceState({}, '', url.pathname + (url.search || ''));
         }
 
-        const isAuthenticated = !!localStorage.getItem('aura_token');
+        const isAuthenticated = !!localStorage.getItem('flux_token');
         const loadingEl = document.getElementById('auth-guard-loading');
         
         if (!isAuthenticated) {

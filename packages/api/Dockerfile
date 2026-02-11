@@ -14,7 +14,7 @@ COPY packages/shared/package.json ./packages/shared/
 COPY packages/api/package.json ./packages/api/
 
 # Instalar dependencias (solo las necesarias para api + shared)
-RUN pnpm install --frozen-lockfile --filter @aura/api...
+RUN pnpm install --frozen-lockfile --filter @flux/api...
 
 # ── Stage 2: Build ─────────────────────────────────────────
 FROM node:22-alpine AS builder
@@ -37,7 +37,7 @@ RUN pnpm prisma:generate && pnpm build
 FROM node:22-alpine AS runtime
 RUN corepack enable && corepack prepare pnpm@9 --activate && \
     addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 aura
+    adduser --system --uid 1001 flux
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -51,7 +51,7 @@ COPY --from=builder /app/packages/api/node_modules ./node_modules
 COPY --from=builder /app/packages/api/prisma ./prisma
 COPY --from=builder /app/packages/api/src/generated ./src/generated
 
-USER aura
+USER flux
 EXPOSE 3000
 
 # Ejecutar migraciones y arrancar

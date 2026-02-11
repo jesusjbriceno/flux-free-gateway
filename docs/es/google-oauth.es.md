@@ -1,6 +1,6 @@
 # Guía de Configuración de Google OAuth 2.0
 
-Para habilitar el inicio de sesión con Google en Aura-Free-Gateway, sigue estos pasos:
+Para habilitar el inicio de sesión con Google en Flux Gate, sigue estos pasos:
 
 ## 1. Configuración en Google Cloud Console
 1. Accede a [Google Cloud Console](https://console.cloud.google.com/).

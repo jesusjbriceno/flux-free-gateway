@@ -15,7 +15,7 @@ import * as jose from 'jose';
 
 const TEST_DATABASE_URL =
   process.env.DATABASE_URL ??
-  'postgresql://test_user:test_pass@localhost:5433/aura_test_db?schema=public';
+  'postgresql://test_user:test_pass@localhost:5433/flux_test_db?schema=public';
 const TEST_JWT_SECRET = process.env.JWT_SECRET ?? 'test-jwt-secret-for-integration-tests-only';
 
 let prisma: PrismaClient;

@@ -119,7 +119,7 @@ pnpm install
 ```jsonc
 // package.json (raíz)
 {
-  "name": "aura-free-gateway",
+  "name": "flux-gate",
   "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@9.15.4",
@@ -158,7 +158,7 @@ packages:
 
 ```jsonc
 {
-  "name": "@aura/api",
+  "name": "@flux/api",
   "version": "1.0.0",
   "main": "dist/index.js",
   "type": "module",
@@ -335,7 +335,7 @@ export const authGuard = createMiddleware(async (c, next) => {
     if (cookieHeader) {
       token = cookieHeader
         .split(';')
-        .find((ck) => ck.trim().startsWith('aura_token='))
+        .find((ck) => ck.trim().startsWith('flux_token='))
         ?.split('=')[1];
     }
   }
@@ -485,7 +485,7 @@ authRoutes.get('/auth/google/callback', async (c) => {
 
   // Cookie de idioma
   const cookieOptions = `Path=/; Max-Age=31536000; SameSite=Lax;${isProd ? ' Secure;' : ''}`;
-  c.header('Set-Cookie', `aura_lang=${lang}; ${cookieOptions}`);
+  c.header('Set-Cookie', `flux_lang=${lang}; ${cookieOptions}`);
 
   return c.redirect(`${dashboardUrl}${langPrefix}/management?token=${accessToken}`);
 });
@@ -522,7 +522,7 @@ authRoutes.post('/auth/app', zValidator('json', appAuthSchema), async (c) => {
 
 > **Nota**: Se requiere instalar `@hono/zod-validator` como reemplazo de `t.Object()` de Elysia:
 > ```bash
-> pnpm add @hono/zod-validator --filter @aura/api
+> pnpm add @hono/zod-validator --filter @flux/api
 > ```
 
 #### `packages/api/src/routes/chat.ts`
@@ -676,7 +676,7 @@ app.use('*', securityMiddleware);
 app.route('/', authRoutes);
 app.route('/', metricsRoutes);
 
-app.get('/', (c) => c.json({ status: 'Aura-Free-Gateway API is online' }));
+app.get('/', (c) => c.json({ status: 'Flux Gate API is online' }));
 
 app.get('/health', async (c) => {
   try {
@@ -790,7 +790,7 @@ COPY packages/shared/package.json ./packages/shared/
 COPY packages/api/package.json ./packages/api/
 
 # Instalar dependencias (solo las necesarias para api + shared)
-RUN pnpm install --frozen-lockfile --filter @aura/api...
+RUN pnpm install --frozen-lockfile --filter @flux/api...
 
 # ── Stage 2: Build ─────────────────────────────────────────
 FROM node:22-alpine AS builder
@@ -817,7 +817,7 @@ RUN corepack enable && corepack prepare pnpm@9 --activate
 
 # Seguridad: usuario no-root
 RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 aura
+    adduser --system --uid 1001 flux
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -831,7 +831,7 @@ COPY --from=builder /app/packages/api/node_modules ./node_modules
 COPY --from=builder /app/packages/api/prisma ./prisma
 COPY --from=builder /app/packages/api/src/generated ./src/generated
 
-USER aura
+USER flux
 EXPOSE 3000
 
 # Ejecutar migraciones y arrancar
@@ -846,7 +846,7 @@ CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
 
 ```jsonc
 {
-  "name": "@aura/dashboard",
+  "name": "@flux/dashboard",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
@@ -931,7 +931,7 @@ COPY packages/shared/package.json ./packages/shared/
 COPY packages/dashboard/package.json ./packages/dashboard/
 
 # Instalar TODAS las dependencias (devDeps necesarias para Vite/Tailwind/Astro build)
-RUN pnpm install --frozen-lockfile --filter @aura/dashboard...
+RUN pnpm install --frozen-lockfile --filter @flux/dashboard...
 
 # ── Stage 2: Build ─────────────────────────────────────────
 FROM node:22-alpine AS builder
@@ -958,7 +958,7 @@ RUN pnpm build
 FROM node:22-alpine AS runtime
 
 RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 aura
+  adduser --system --uid 1001 flux
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -973,7 +973,7 @@ COPY --from=builder /app/packages/dashboard/dist ./dist
 COPY --from=builder /app/packages/dashboard/node_modules ./node_modules
 COPY --from=builder /app/packages/dashboard/package.json ./package.json
 
-USER aura
+USER flux
 EXPOSE 4321
 
 CMD ["node", "./dist/server/entry.mjs"]
@@ -1020,8 +1020,8 @@ export default defineConfig({
 1. Coolify → New Resource → **Database** → PostgreSQL
 2. Configurar:
    - Version: `15`
-   - Database: `aura_db`
-   - Anotar el **Internal URL** que Coolify genera (ej: `postgresql://postgres:xxx@db-xxx:5432/aura_db`)
+  - Database: `flux_db`
+  - Anotar el **Internal URL** que Coolify genera (ej: `postgresql://postgres:xxx@db-xxx:5432/flux_db`)
 
 #### Paso 2: Crear Redis (Service)
 
@@ -1046,7 +1046,7 @@ export default defineConfig({
 
 3. **Variables de entorno**:
 ```env
-DATABASE_URL=postgresql://postgres:PASSWORD@COOLIFY_PG_INTERNAL_HOST:5432/aura_db
+DATABASE_URL=postgresql://postgres:PASSWORD@COOLIFY_PG_INTERNAL_HOST:5432/flux_db
 REDIS_URL=redis://:REDIS_PASSWORD@COOLIFY_REDIS_INTERNAL_HOST:6379
 JWT_SECRET=tu-secreto-seguro-de-32-chars-min
 ROOT_EMAIL=admin@example.com
@@ -1055,7 +1055,7 @@ PORT=3000
 NODE_ENV=production
 GOOGLE_CLIENT_ID=xxx
 GOOGLE_CLIENT_SECRET=xxx
-PUBLIC_API_URL=https://api-aura-gateway.tudominio.dev
+PUBLIC_API_URL=https://api-flux-gate.tudominio.dev
 ```
 
 4. **Health Check** (en Coolify):
@@ -1084,7 +1084,7 @@ Start Period: 40s
 
 3. **Variables de entorno**:
 ```env
-PUBLIC_API_URL=https://api-aura-gateway.tudominio.dev
+PUBLIC_API_URL=https://api-flux-gate.tudominio.dev
 NODE_ENV=production
 HOST=0.0.0.0
 PORT=4321
@@ -1092,7 +1092,7 @@ PORT=4321
 
 4. **Build Arguments** (en Coolify, sección Build):
 ```
-PUBLIC_API_URL=https://api-aura-gateway.tudominio.dev
+PUBLIC_API_URL=https://api-flux-gate.tudominio.dev
 ```
 
 > **⚠️ Importante**: `PUBLIC_API_URL` debe estar como **Build Argument** además de variable de entorno, porque Astro la resuelve en tiempo de compilación (no en runtime).
@@ -1108,7 +1108,7 @@ PUBLIC_API_URL=https://api-aura-gateway.tudominio.dev
 
 | Problema | Causa | Solución |
 |---|---|---|
-| `Module not found: @aura/shared` | Base Directory no es `/` | Configurar Base Directory como `/` en Coolify |
+| `Module not found: @flux/shared` | Base Directory no es `/` | Configurar Base Directory como `/` en Coolify |
 | Build falla en `pnpm install --frozen-lockfile` | `pnpm-lock.yaml` desincronizado | Ejecutar `pnpm install` localmente y commitear el lockfile |
 | Dashboard no conecta al API | URL interna vs pública | El Dashboard SSR debe usar la URL interna para llamadas server-side y la pública para client-side |
 | Health check falla | Puerto mal configurado | Verificar que el `EXPOSE` del Dockerfile coincida con Ports Exposes en Coolify |
@@ -1211,8 +1211,8 @@ const { payload } = await jose.jwtVerify(token, secret);
 - [ ] Ningún archivo `.ts` importa de `bun:test` o `elysia`
 - [ ] `pnpm build` (desde la raíz) compila sin errores
 - [ ] `pnpm test` (desde la raíz) ejecuta sin errores
-- [ ] Docker build del API: `docker build -f packages/api/Dockerfile -t aura-api .`
-- [ ] Docker build del Dashboard: `docker build -f packages/dashboard/Dockerfile -t aura-dashboard .`
+- [ ] Docker build del API: `docker build -f packages/api/Dockerfile -t flux-api .`
+- [ ] Docker build del Dashboard: `docker build -f packages/dashboard/Dockerfile -t flux-dashboard .`
 - [ ] Healthcheck del API responde en `/health`
 - [ ] Dashboard arranca y sirve páginas con hidratación React funcional
 
@@ -1232,7 +1232,7 @@ const { payload } = await jose.jwtVerify(token, secret);
 ## 9. CI/CD Migrado (`.github/workflows/ci.yml`)
 
 ```yaml
-name: CI — Aura Free Gateway
+name: CI — Flux Gate
 
 on:
   push:
@@ -1258,9 +1258,9 @@ jobs:
           cache: 'pnpm'
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @aura/api prisma:generate
-      - run: pnpm --filter @aura/api type-check
-      - run: pnpm --filter @aura/dashboard type-check
+      - run: pnpm --filter @flux/api prisma:generate
+      - run: pnpm --filter @flux/api type-check
+      - run: pnpm --filter @flux/dashboard type-check
 
   test-unit:
     name: Unit Tests
@@ -1276,9 +1276,9 @@ jobs:
           cache: 'pnpm'
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @aura/api prisma:generate
-      - run: pnpm --filter @aura/api test
-      - run: pnpm --filter @aura/dashboard test || echo "Dashboard tests: some may not exist yet"
+      - run: pnpm --filter @flux/api prisma:generate
+      - run: pnpm --filter @flux/api test
+      - run: pnpm --filter @flux/dashboard test || echo "Dashboard tests: some may not exist yet"
 
   build:
     name: Build
@@ -1295,9 +1295,9 @@ jobs:
           cache: 'pnpm'
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @aura/api prisma:generate
-      - run: pnpm --filter @aura/api build
-      - run: pnpm --filter @aura/dashboard build
+      - run: pnpm --filter @flux/api prisma:generate
+      - run: pnpm --filter @flux/api build
+      - run: pnpm --filter @flux/dashboard build
 
   audit:
     name: Dependency Audit

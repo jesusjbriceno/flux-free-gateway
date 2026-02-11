@@ -1,6 +1,6 @@
 # 🔐 Application Authentication
 
-Aura-Free-Gateway supports authentication for external applications (e.g., chatbots, mobile apps, or other services) via a `clientId` and `clientSecret` flow. This allows these applications to obtain a JWT token to interact with the Chat API safely.
+Flux Gate supports authentication for external applications (e.g., chatbots, mobile apps, or other services) via a `clientId` and `clientSecret` flow. This allows these applications to obtain a JWT token to interact with the Chat API safely.
 
 ## 1. Credentials Generation
 

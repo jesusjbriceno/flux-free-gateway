@@ -52,7 +52,7 @@ export const authGuard = createMiddleware(async (c, next) => {
     if (cookieHeader) {
       token = cookieHeader
         .split(';')
-        .find((ck) => ck.trim().startsWith('aura_token='))
+        .find((ck) => ck.trim().startsWith('flux_token='))
         ?.split('=')[1];
     }
   }

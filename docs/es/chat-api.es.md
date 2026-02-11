@@ -1,6 +1,6 @@
 # 💬 Documentación de la API de Chat
 
-La API de Chat es el núcleo de Aura-Free-Gateway. Permite interactuar con diversos modelos de IA a través de un único endpoint unificado que gestiona automáticamente la rotación de modelos para optimizar el uso de las capas gratuitas.
+La API de Chat es el núcleo de Flux Gate. Permite interactuar con diversos modelos de IA a través de un único endpoint unificado que gestiona automáticamente la rotación de modelos para optimizar el uso de las capas gratuitas.
 
 ## Endpoint: `POST /api/v1/chat`
 
@@ -71,7 +71,7 @@ const response = await fetch('http://localhost:3000/api/v1/chat', {
   },
   body: JSON.stringify({
     messages: [
-      { role: 'user', content: '¡Hola, Aura!' }
+      { role: 'user', content: '¡Hola, Flux!' }
     ]
   })
 });
@@ -95,7 +95,7 @@ curl -X POST http://localhost:3000/api/v1/chat \
 
 ## 4. Lógica de Rotación de Modelos
 
-Aura-Free-Gateway utiliza un sistema de rotación inteligente para maximizar la eficiencia:
+Flux Gate utiliza un sistema de rotación inteligente para maximizar la eficiencia:
 1. **Round Robin**: Las solicitudes se distribuyen secuencialmente entre todos los modelos `ACTIVE`.
 2. **Caché Distribuida**: Mediante Redis y un contador atómico, la rotación se mantiene consistente incluso entre múltiples instancias del API.
 3. **Prioridad Interna**: Aunque actualmente utiliza un balanceo Round Robin, el sistema está preparado para priorizar modelos según peso o disponibilidad.

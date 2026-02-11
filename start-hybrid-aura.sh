@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Aura-Free-Gateway Hybrid Startup Script (Docker DB + Local Apps)
-# Usage: ./start-hybrid-aura.sh
+# Flux Gate Hybrid Startup Script (Docker DB + Local Apps)
+# Usage: ./start-hybrid-flux.sh
 
 # Load environment variables from root .env if it exists
 if [ -f .env ]; then
@@ -24,7 +24,7 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m' # No Color
 
-echo -e "${BLUE}🌌 Starting Aura-Free-Gateway Ecosystem...${NC}"
+echo -e "${BLUE}🌌 Starting Flux Gate Ecosystem...${NC}"
 
 # 1. Check Docker status
 if ! docker info > /dev/null 2>&1; then
@@ -58,7 +58,7 @@ docker-compose -f docker-compose-hybrid.yml up -d
 
 # 3. Wait for Postgres to be ready
 echo -e "${YELLOW}🐘 Waiting for Postgres to be ready...${NC}"
-until docker exec aura-postgres pg_isready -U postgres > /dev/null 2>&1; do
+until docker exec flux-postgres pg_isready -U postgres > /dev/null 2>&1; do
     echo -n "."
     sleep 2
 done

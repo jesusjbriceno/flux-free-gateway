@@ -1,4 +1,4 @@
-name: CI — Aura Free Gateway
+name: CI — Flux Gate
 
 on:
   push:

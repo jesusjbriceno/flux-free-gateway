@@ -1,8 +1,8 @@
-# 🛰️ Guía de despliegue: Aura Free Gateway en Coolify
+# 🛰️ Guía de despliegue: Flux Gate en Coolify
 
 > **⚠️ OBSOLETO**: Este documento fue escrito para el stack Bun/Elysia. Para el stack actual (Node.js 22 + pnpm + Hono), consulta la **Fase 3** de [migration-bun-to-node.md](./migration-bun-to-node.md), que incluye la configuración actualizada de Coolify v4 con Dockerfiles multi-etapa.
 
-Esta guía explica cómo desplegar el API y el Dashboard del monorepo Aura en Coolify, conectándolos a PostgreSQL y Redis.
+Esta guía explica cómo desplegar el API y el Dashboard del monorepo Flux Gate en Coolify, conectándolos a PostgreSQL y Redis.
 
 ---
 
@@ -37,7 +37,7 @@ version: '3.8'
 
 services:
   api:
-    image: aura-api:latest
+    image: flux-api:latest
     build:
       context: .
       dockerfile: packages/api/Dockerfile
@@ -58,7 +58,7 @@ services:
       start_period: 30s
 
   dashboard:
-    image: aura-dashboard:latest
+    image: flux-dashboard:latest
     build:
       context: .
       dockerfile: packages/dashboard/Dockerfile

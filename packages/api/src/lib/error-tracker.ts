@@ -2,7 +2,7 @@ import { ensureRedis } from './redis.js';
 import { logger } from './logger.js';
 
 /**
- * Error Tracker centralizado para Aura Free Gateway.
+ * Error Tracker centralizado para Flux Gate.
  * Almacena errores recientes en Redis para consulta vía API.
  * Preparado para enviar a servicios externos (Sentry, BugSnag) en el futuro.
  */
@@ -23,7 +23,7 @@ export interface TrackedError {
   severity: 'warning' | 'error' | 'fatal';
 }
 
-const ERRORS_KEY = 'aura:errors:recent';
+const ERRORS_KEY = 'flux:errors:recent';
 const MAX_STORED_ERRORS = 100;
 
 /** Registra un error en Redis y lo loguea */

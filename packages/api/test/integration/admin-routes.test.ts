@@ -16,7 +16,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 // ─── Test DB Setup ──────────────────────────────────────────────────────────
 const TEST_DB_URL =
   process.env.DATABASE_URL ??
-  'postgresql://test_user:test_pass@localhost:5433/aura_test_db?schema=public';
+  'postgresql://test_user:test_pass@localhost:5433/flux_test_db?schema=public';
 
 let testPrisma: PrismaClient;
 

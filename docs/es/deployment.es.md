@@ -1,6 +1,6 @@
 # 🚀 Guía de Despliegue
 
-Aura-Free-Gateway está diseñado para ser flexible y fácil de desplegar. Ofrecemos tres formas principales de ejecutar el ecosistema según tus necesidades.
+Flux Gate está diseñado para ser flexible y fácil de desplegar. Ofrecemos tres formas principales de ejecutar el ecosistema según tus necesidades.
 
 ## 📋 Prerrequisitos
 
@@ -29,7 +29,7 @@ Ejecuta Postgres y Redis en contenedores Docker, pero corre el API y el Dashboar
 - **Ideal para**: Desarrollar nuevas funciones, depurar proveedores.
 - **Comandos**:
   ```bash
-  ./start-hybrid-aura.sh
+  ./start-hybrid-flux.sh
   ```
 - **Resultado**:
   - API: `http://localhost:3000` (Proceso local)

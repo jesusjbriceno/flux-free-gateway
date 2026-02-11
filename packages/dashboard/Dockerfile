@@ -14,7 +14,7 @@ COPY packages/shared/package.json ./packages/shared/
 COPY packages/dashboard/package.json ./packages/dashboard/
 
 # Instalar TODAS las dependencias (devDeps necesarias para Vite/Tailwind/Astro build)
-RUN pnpm install --frozen-lockfile --filter @aura/dashboard...
+RUN pnpm install --frozen-lockfile --filter @flux/dashboard...
 
 # ── Stage 2: Build ─────────────────────────────────────────
 FROM node:22-alpine AS builder
@@ -45,7 +45,7 @@ FROM node:22-alpine AS runtime
 
 # Seguridad: usuario no-root
 RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 aura
+    adduser --system --uid 1001 flux
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -59,7 +59,7 @@ COPY --from=builder /app/packages/dashboard/dist ./dist
 COPY --from=builder /app/packages/dashboard/node_modules ./node_modules
 COPY --from=builder /app/packages/dashboard/package.json ./package.json
 
-USER aura
+USER flux
 EXPOSE 4321
 
 CMD ["node", "./dist/server/entry.mjs"]

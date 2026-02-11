@@ -54,8 +54,8 @@ const UsersListInner = ({ translations }: Props) => {
       setIsModalOpen(true);
     };
 
-    window.addEventListener('aura:add-user', handleAddUser);
-    return () => window.removeEventListener('aura:add-user', handleAddUser);
+    window.addEventListener('flux:add-user', handleAddUser);
+    return () => window.removeEventListener('flux:add-user', handleAddUser);
   }, []);
 
   const handleSubmit = async (data: any) => {

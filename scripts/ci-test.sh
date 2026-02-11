@@ -17,7 +17,7 @@ if [[ "${1:-}" == "--with-integration" ]]; then
 fi
 
 echo "════════════════════════════════════════"
-echo "  🧪 Aura Free Gateway — CI Test Suite  "
+echo "  🧪 Flux Gate — CI Test Suite  "
 echo "════════════════════════════════════════"
 echo ""
 
@@ -56,7 +56,7 @@ if [ "$WITH_INTEGRATION" = true ]; then
 
   # Tests de integración API (BD real)
   cd packages/api
-  DATABASE_URL="postgresql://test_user:test_pass@localhost:5433/aura_test_db?schema=public" \
+  DATABASE_URL="postgresql://test_user:test_pass@localhost:5433/flux_test_db?schema=public" \
     pnpm run test:integration
   echo "✅ API integration tests pasados"
 

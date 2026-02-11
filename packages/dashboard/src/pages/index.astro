@@ -6,7 +6,7 @@ import { defaultLang } from '../i18n/ui';
 
 <script is:inline define:vars={{ defaultLang }}>
 	// Immediate redirect based on cookie
-	const cookieMatch = document.cookie.match(/aura_lang=([^;]+)/);
+	const cookieMatch = document.cookie.match(/flux_lang=([^;]+)/);
 	const lang = cookieMatch ? cookieMatch[1] : null;
 	if (lang && lang !== defaultLang && ['en', 'it', 'fr', 'pt', 'de'].includes(lang)) {
 		window.location.replace(`/${lang}/`);

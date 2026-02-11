@@ -1,5 +1,5 @@
 /**
- * Colector de métricas para Aura Free Gateway.
+ * Colector de métricas para Flux Gate.
  * Expone métricas en formato Prometheus text exposition vía /metrics.
  * Sin dependencias externas — implementación ligera.
  */
