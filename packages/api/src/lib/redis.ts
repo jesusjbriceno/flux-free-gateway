@@ -4,7 +4,12 @@ let redisClient: any = null;
 
 export function getRedisClient() {
   if (!redisClient) {
-    redisClient = createClient({ url: process.env.REDIS_URL });
+    const url = process.env.REDIS_URL ?? '';
+    const useTls = url.startsWith('rediss://');
+    redisClient = createClient({
+      url,
+      ...(useTls && { socket: { tls: true, rejectUnauthorized: false } }),
+    });
   }
   return redisClient;
 }
