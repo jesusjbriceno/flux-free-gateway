@@ -18,7 +18,7 @@ export default defineConfig({
   ],
   // Astro dev server — se levanta antes de los tests
   webServer: {
-    command: 'bun run dev',
+    command: 'pnpm run dev',
     url: 'http://localhost:4321',
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
