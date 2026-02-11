@@ -1,17 +1,17 @@
-import { Elysia } from 'elysia';
+import { Hono } from 'hono';
 import prisma from '../../db.js';
 
-export const statsRoutes = new Elysia()
-  .get('/stats', async () => {
+export const statsRoutes = new Hono()
+  .get('/stats', async (c) => {
     const [models, apps, users] = await Promise.all([
       prisma.aIModel.count(),
       prisma.application.count(),
-      prisma.user.count()
+      prisma.user.count(),
     ]);
-    return {
+    return c.json({
       models,
       apps,
       users,
-      requests24h: 0 // Placeholder until we have request logging
-    };
+      requests24h: 0,
+    });
   });

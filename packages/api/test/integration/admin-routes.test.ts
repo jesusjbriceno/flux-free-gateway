@@ -1,4 +1,3 @@
-/// <reference types="bun-types" />
 /**
  * Tests de integración — Admin Routes con BD real
  *
@@ -6,11 +5,12 @@
  *   bash scripts/setup-test-db.sh
  *
  * Ejecución:
- *   cd packages/api && bun test test/integration
+ *   cd packages/api && node --import tsx --experimental-test-module-mocks --test test/integration
  */
-import { describe, test, expect, beforeAll, afterAll, beforeEach, mock } from 'bun:test';
-import { Elysia } from 'elysia';
-import { PrismaClient, ModelStatus, Role } from '../../src/generated/prisma/client';
+import { describe, test, mock, before, after, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { Hono } from 'hono';
+const { PrismaClient, ModelStatus, Role } = await import('../../src/generated/prisma/client.ts');
 import { PrismaPg } from '@prisma/adapter-pg';
 
 // ─── Test DB Setup ──────────────────────────────────────────────────────────
@@ -21,37 +21,39 @@ const TEST_DB_URL =
 let testPrisma: PrismaClient;
 
 // Mock db module to use test Prisma client
-mock.module('../../src/db', () => {
-  const adapter = new PrismaPg({ connectionString: TEST_DB_URL });
-  testPrisma = new PrismaClient({ adapter });
-  return { default: testPrisma };
+const adapter = new PrismaPg({ connectionString: TEST_DB_URL });
+testPrisma = new PrismaClient({ adapter });
+mock.module('../../src/db', {
+  defaultExport: testPrisma,
 });
 
 // Mock Redis for ModelManager (models routes call syncModels)
-mock.module('redis', () => ({
-  createClient: () => ({
-    connect: mock(() => Promise.resolve()),
-    get: mock(() => Promise.resolve(null)),
-    set: mock(() => Promise.resolve()),
-    incr: mock(() => Promise.resolve(1)),
-    isOpen: false,
-  }),
-}));
+mock.module('redis', {
+  namedExports: {
+    createClient: () => ({
+      connect: mock.fn(() => Promise.resolve()),
+      get: mock.fn(() => Promise.resolve(null)),
+      set: mock.fn(() => Promise.resolve()),
+      incr: mock.fn(() => Promise.resolve(1)),
+      isOpen: false,
+    }),
+  },
+});
 
 // Import routes AFTER mocks
-import { usersRoutes } from '../../src/routes/admin/users.ts';
-import { appsRoutes } from '../../src/routes/admin/apps.ts';
-import { modelsRoutes } from '../../src/routes/admin/models.ts';
-import { statsRoutes } from '../../src/routes/admin/stats.ts';
+const { usersRoutes } = await import('../../src/routes/admin/users.ts');
+const { appsRoutes } = await import('../../src/routes/admin/apps.ts');
+const { modelsRoutes } = await import('../../src/routes/admin/models.ts');
+const { statsRoutes } = await import('../../src/routes/admin/stats.ts');
 
 // ─── Apps ───────────────────────────────────────────────────────────────────
-const usersApp = new Elysia().use(usersRoutes);
-const appsApp = new Elysia().use(appsRoutes);
-const modelsApp = new Elysia().use(modelsRoutes);
-const statsApp = new Elysia().use(statsRoutes);
+const usersApp = new Hono().route('/', usersRoutes);
+const appsApp = new Hono().route('/', appsRoutes);
+const modelsApp = new Hono().route('/', modelsRoutes);
+const statsApp = new Hono().route('/', statsRoutes);
 
 // ─── Lifecycle ──────────────────────────────────────────────────────────────
-beforeAll(async () => {
+before(async () => {
   try {
     await testPrisma.$queryRawUnsafe('SELECT 1');
   } catch {
@@ -70,7 +72,7 @@ beforeEach(async () => {
   await testPrisma.user.deleteMany();
 });
 
-afterAll(async () => {
+after(async () => {
   await testPrisma.aIModel.deleteMany();
   await testPrisma.application.deleteMany();
   await testPrisma.user.deleteMany();
@@ -83,7 +85,7 @@ afterAll(async () => {
 describe('Integration: Users CRUD', () => {
   test('flujo completo: crear → listar → actualizar → eliminar', async () => {
     // CREAR
-    const createRes = await usersApp.handle(
+    const createRes = await usersApp.fetch(
       new Request('http://localhost/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -94,34 +96,34 @@ describe('Integration: Users CRUD', () => {
         }),
       })
     );
-    expect(createRes.status).toBe(200);
+    assert.strictEqual(createRes.status, 200);
     const created: any = await createRes.json();
-    expect(created.id).toBeDefined();
-    expect(created.email).toBe('integration@gmail.com');
-    expect(created.role).toBe(Role.ADMIN);
+    assert.ok(created.id);
+    assert.strictEqual(created.email, 'integration@gmail.com');
+    assert.strictEqual(created.role, Role.ADMIN);
 
     // LISTAR
-    const listRes = await usersApp.handle(new Request('http://localhost/users'));
-    expect(listRes.status).toBe(200);
+    const listRes = await usersApp.fetch(new Request('http://localhost/users'));
+    assert.strictEqual(listRes.status, 200);
     const list: any[] = await listRes.json();
-    expect(list.length).toBe(1);
-    expect(list[0].id).toBe(created.id);
+    assert.strictEqual(list.length, 1);
+    assert.strictEqual(list[0].id, created.id);
 
     // ELIMINAR
-    const delRes = await usersApp.handle(
+    const delRes = await usersApp.fetch(
       new Request(`http://localhost/users/${created.id}`, { method: 'DELETE' })
     );
-    expect(delRes.status).toBe(200);
+    assert.strictEqual(delRes.status, 200);
 
     // Verificar que fue eliminado
     const afterDel: any[] = await (
-      await usersApp.handle(new Request('http://localhost/users'))
+      await usersApp.fetch(new Request('http://localhost/users'))
     ).json();
-    expect(afterDel.length).toBe(0);
+    assert.strictEqual(afterDel.length, 0);
   });
 
   test('rechaza emails no-gmail', async () => {
-    const res = await usersApp.handle(
+    const res = await usersApp.fetch(
       new Request('http://localhost/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -132,12 +134,12 @@ describe('Integration: Users CRUD', () => {
         }),
       })
     );
-    expect(res.status).toBe(400);
+    assert.strictEqual(res.status, 400);
   });
 
   test('email único — no permite duplicados', async () => {
     // Crear primer usuario
-    await usersApp.handle(
+    await usersApp.fetch(
       new Request('http://localhost/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -150,7 +152,7 @@ describe('Integration: Users CRUD', () => {
     );
 
     // Intentar crear duplicado
-    const res = await usersApp.handle(
+    const res = await usersApp.fetch(
       new Request('http://localhost/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -162,7 +164,7 @@ describe('Integration: Users CRUD', () => {
       })
     );
     // Prisma should throw a unique constraint error → 500 or similar
-    expect(res.status).toBeGreaterThanOrEqual(400);
+    assert.ok(res.status >= 400);
   });
 });
 
@@ -172,45 +174,45 @@ describe('Integration: Users CRUD', () => {
 describe('Integration: Apps CRUD', () => {
   test('flujo completo: crear → listar → rotar secret → eliminar', async () => {
     // CREAR
-    const createRes = await appsApp.handle(
+    const createRes = await appsApp.fetch(
       new Request('http://localhost/apps', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: 'IntegrationApp' }),
       })
     );
-    expect(createRes.status).toBe(200);
+    assert.strictEqual(createRes.status, 200);
     const created: any = await createRes.json();
-    expect(created.clientId).toBeDefined();
-    expect(created.clientSecret).toBeDefined();
+    assert.ok(created.clientId);
+    assert.ok(created.clientSecret);
     const originalSecret = created.clientSecret;
 
     // LISTAR
     const list: any[] = await (
-      await appsApp.handle(new Request('http://localhost/apps'))
+      await appsApp.fetch(new Request('http://localhost/apps'))
     ).json();
-    expect(list.length).toBe(1);
+    assert.strictEqual(list.length, 1);
 
     // ROTAR SECRET
-    const rotateRes = await appsApp.handle(
+    const rotateRes = await appsApp.fetch(
       new Request(`http://localhost/apps/${created.id}/rotate-secret`, { method: 'POST' })
     );
-    expect(rotateRes.status).toBe(200);
+    assert.strictEqual(rotateRes.status, 200);
     const rotated: any = await rotateRes.json();
-    expect(rotated.clientSecret).not.toBe(originalSecret);
+    assert.notStrictEqual(rotated.clientSecret, originalSecret);
     // 256-bit → base64url ≥ 43 chars
-    expect(rotated.clientSecret.length).toBeGreaterThanOrEqual(43);
+    assert.ok(rotated.clientSecret.length >= 43);
 
     // ELIMINAR
-    const delRes = await appsApp.handle(
+    const delRes = await appsApp.fetch(
       new Request(`http://localhost/apps/${created.id}`, { method: 'DELETE' })
     );
-    expect(delRes.status).toBe(200);
+    assert.strictEqual(delRes.status, 200);
   });
 
   test('actualizar nombre de aplicación', async () => {
     const created: any = await (
-      await appsApp.handle(
+      await appsApp.fetch(
         new Request('http://localhost/apps', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -219,16 +221,16 @@ describe('Integration: Apps CRUD', () => {
       )
     ).json();
 
-    const patchRes = await appsApp.handle(
+    const patchRes = await appsApp.fetch(
       new Request(`http://localhost/apps/${created.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: 'Updated Name' }),
       })
     );
-    expect(patchRes.status).toBe(200);
+    assert.strictEqual(patchRes.status, 200);
     const updated: any = await patchRes.json();
-    expect(updated.name).toBe('Updated Name');
+    assert.strictEqual(updated.name, 'Updated Name');
   });
 });
 
@@ -237,7 +239,7 @@ describe('Integration: Apps CRUD', () => {
 // ═══════════════════════════════════════════════════════════════════════════
 describe('Integration: Models CRUD', () => {
   test('crear modelo activo con clave válida', async () => {
-    const res = await modelsApp.handle(
+    const res = await modelsApp.fetch(
       new Request('http://localhost/models', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -250,14 +252,14 @@ describe('Integration: Models CRUD', () => {
         }),
       })
     );
-    expect(res.status).toBe(200);
+    assert.strictEqual(res.status, 200);
     const data: any = await res.json();
-    expect(data.status).toBe(ModelStatus.ACTIVE);
-    expect(data.provider).toBe('openai');
+    assert.strictEqual(data.status, ModelStatus.ACTIVE);
+    assert.strictEqual(data.provider, 'openai');
   });
 
   test('rechaza modelo activo con clave placeholder', async () => {
-    const res = await modelsApp.handle(
+    const res = await modelsApp.fetch(
       new Request('http://localhost/models', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -270,13 +272,13 @@ describe('Integration: Models CRUD', () => {
         }),
       })
     );
-    expect(res.status).toBe(400);
+    assert.strictEqual(res.status, 400);
   });
 
   test('crear modelo inactivo → activar via PATCH', async () => {
     // Crear inactivo
     const created: any = await (
-      await modelsApp.handle(
+      await modelsApp.fetch(
         new Request('http://localhost/models', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -290,25 +292,25 @@ describe('Integration: Models CRUD', () => {
         })
       )
     ).json();
-    expect(created.status).toBe(ModelStatus.INACTIVE);
+    assert.strictEqual(created.status, ModelStatus.INACTIVE);
 
     // Activar
-    const patchRes = await modelsApp.handle(
+    const patchRes = await modelsApp.fetch(
       new Request(`http://localhost/models/${created.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'ACTIVE' }),
       })
     );
-    expect(patchRes.status).toBe(200);
+    assert.strictEqual(patchRes.status, 200);
     const activated: any = await patchRes.json();
-    expect(activated.status).toBe(ModelStatus.ACTIVE);
+    assert.strictEqual(activated.status, ModelStatus.ACTIVE);
   });
 
   test('no permite activar modelo con clave placeholder via PATCH', async () => {
     // Crear con placeholder, inactivo
     const created: any = await (
-      await modelsApp.handle(
+      await modelsApp.fetch(
         new Request('http://localhost/models', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -323,19 +325,19 @@ describe('Integration: Models CRUD', () => {
       )
     ).json();
 
-    const patchRes = await modelsApp.handle(
+    const patchRes = await modelsApp.fetch(
       new Request(`http://localhost/models/${created.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'ACTIVE' }),
       })
     );
-    expect(patchRes.status).toBe(400);
+    assert.strictEqual(patchRes.status, 400);
   });
 
   test('eliminar modelo existente', async () => {
     const created: any = await (
-      await modelsApp.handle(
+      await modelsApp.fetch(
         new Request('http://localhost/models', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -350,15 +352,15 @@ describe('Integration: Models CRUD', () => {
       )
     ).json();
 
-    const delRes = await modelsApp.handle(
+    const delRes = await modelsApp.fetch(
       new Request(`http://localhost/models/${created.id}`, { method: 'DELETE' })
     );
-    expect(delRes.status).toBe(200);
+    assert.strictEqual(delRes.status, 200);
 
     const list: any[] = await (
-      await modelsApp.handle(new Request('http://localhost/models'))
+      await modelsApp.fetch(new Request('http://localhost/models'))
     ).json();
-    expect(list.length).toBe(0);
+    assert.strictEqual(list.length, 0);
   });
 });
 
@@ -381,12 +383,12 @@ describe('Integration: Stats', () => {
       data: { name: 'stats-model', provider: 'openai', providerKey: 'k', priority: 1, status: 'ACTIVE' },
     });
 
-    const res = await statsApp.handle(new Request('http://localhost/stats'));
-    expect(res.status).toBe(200);
+    const res = await statsApp.fetch(new Request('http://localhost/stats'));
+    assert.strictEqual(res.status, 200);
     const stats: any = await res.json();
-    expect(stats.users).toBe(2);
-    expect(stats.apps).toBe(1);
-    expect(stats.models).toBe(1);
-    expect(stats.requests24h).toBe(0);
+    assert.strictEqual(stats.users, 2);
+    assert.strictEqual(stats.apps, 1);
+    assert.strictEqual(stats.models, 1);
+    assert.strictEqual(stats.requests24h, 0);
   });
 });

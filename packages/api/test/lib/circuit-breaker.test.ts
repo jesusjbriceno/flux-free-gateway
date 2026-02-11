@@ -1,4 +1,5 @@
-import { describe, test, expect, beforeEach } from 'bun:test';
+import { describe, test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
 import { CircuitBreaker, CircuitOpenError } from '../../src/lib/circuit-breaker.js';
 
 describe('CircuitBreaker', () => {
@@ -9,12 +10,12 @@ describe('CircuitBreaker', () => {
   });
 
   test('should start in CLOSED state', () => {
-    expect(cb.currentState).toBe('CLOSED');
+    assert.strictEqual(cb.currentState, 'CLOSED');
   });
 
   test('should stay CLOSED on success', async () => {
     await cb.execute(async () => 'ok');
-    expect(cb.currentState).toBe('CLOSED');
+    assert.strictEqual(cb.currentState, 'CLOSED');
   });
 
   test('should open after reaching failure threshold', async () => {
@@ -23,7 +24,7 @@ describe('CircuitBreaker', () => {
         await cb.execute(async () => { throw new Error('fail'); });
       } catch {}
     }
-    expect(cb.currentState).toBe('OPEN');
+    assert.strictEqual(cb.currentState, 'OPEN');
   });
 
   test('should reject calls when OPEN', async () => {
@@ -37,10 +38,10 @@ describe('CircuitBreaker', () => {
     // Next call should be rejected immediately
     try {
       await cb.execute(async () => 'should not reach');
-      expect(true).toBe(false); // should not reach
+      assert.fail('should not reach');
     } catch (err: any) {
-      expect(err).toBeInstanceOf(CircuitOpenError);
-      expect(err.message).toContain('OPEN');
+      assert.ok(err instanceof CircuitOpenError);
+      assert.ok(err.message.includes('OPEN'));
     }
   });
 
@@ -51,11 +52,11 @@ describe('CircuitBreaker', () => {
         await cb.execute(async () => { throw new Error('fail'); });
       } catch {}
     }
-    expect(cb.currentState).toBe('OPEN');
+    assert.strictEqual(cb.currentState, 'OPEN');
 
     // Wait for reset timeout
     await new Promise(r => setTimeout(r, 150));
-    expect(cb.currentState).toBe('HALF_OPEN');
+    assert.strictEqual(cb.currentState, 'HALF_OPEN');
   });
 
   test('should close again after successful call in HALF_OPEN', async () => {
@@ -68,11 +69,11 @@ describe('CircuitBreaker', () => {
 
     // Wait for HALF_OPEN
     await new Promise(r => setTimeout(r, 150));
-    expect(cb.currentState).toBe('HALF_OPEN');
+    assert.strictEqual(cb.currentState, 'HALF_OPEN');
 
     // Successful call should close
     await cb.execute(async () => 'recovered');
-    expect(cb.currentState).toBe('CLOSED');
+    assert.strictEqual(cb.currentState, 'CLOSED');
   });
 
   test('should re-open on failure during HALF_OPEN', async () => {
@@ -92,7 +93,7 @@ describe('CircuitBreaker', () => {
     } catch {}
 
     // Should count as another failure (failureCount=4, threshold=3) → OPEN
-    expect(cb.currentState).toBe('OPEN');
+    assert.strictEqual(cb.currentState, 'OPEN');
   });
 
   test('manual reset should return to CLOSED', async () => {
@@ -102,10 +103,10 @@ describe('CircuitBreaker', () => {
         await cb.execute(async () => { throw new Error('fail'); });
       } catch {}
     }
-    expect(cb.currentState).toBe('OPEN');
+    assert.strictEqual(cb.currentState, 'OPEN');
 
     cb.reset();
-    expect(cb.currentState).toBe('CLOSED');
+    assert.strictEqual(cb.currentState, 'CLOSED');
   });
 
   test('should not open before reaching threshold', async () => {
@@ -115,10 +116,10 @@ describe('CircuitBreaker', () => {
         await cb.execute(async () => { throw new Error('fail'); });
       } catch {}
     }
-    expect(cb.currentState).toBe('CLOSED');
+    assert.strictEqual(cb.currentState, 'CLOSED');
 
     // Should still allow calls
     const result = await cb.execute(async () => 'still working');
-    expect(result).toBe('still working');
+    assert.strictEqual(result, 'still working');
   });
 });

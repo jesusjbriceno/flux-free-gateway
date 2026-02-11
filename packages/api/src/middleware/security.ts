@@ -1,40 +1,33 @@
-import { Elysia, Context } from 'elysia';
+import { createMiddleware } from 'hono/factory';
 import { trackError } from '../lib/error-tracker.js';
 
-export const securityMiddleware = (app: Elysia) =>
-  app
-    .onError(({ code, error, set, request, requestId }: any) => {
-      const statusMap: Record<string, number> = {
-        'NOT_FOUND': 404,
-        'VALIDATION': 400,
-        'INTERNAL_SERVER_ERROR': 500,
-        'PARSE': 400,
-        'INVALID_COOKIE_SIGNATURE': 401
-      };
+export const securityMiddleware = createMiddleware(async (c, next) => {
+  const userAgent = c.req.header('user-agent') ?? '';
+  c.set('isBot', userAgent.toLowerCase().includes('bot'));
 
-      set.status = statusMap[code as string] || 500;
+  try {
+    await next();
+  } catch (error: any) {
+    const status = error.status || 500;
 
-      // Trackear errores 5xx y errores inesperados
-      if (set.status >= 500) {
-        const url = request ? new URL(request.url) : null;
-        trackError(error, 'error', {
-          requestId,
-          method: request?.method,
-          path: url?.pathname,
-          code,
-        });
-      }
-      
-      const isProd = process.env.NODE_ENV === 'production';
-      
-      return {
+    if (status >= 500) {
+      const url = new URL(c.req.url);
+      trackError(error, 'error', {
+        requestId: c.get('requestId'),
+        method: c.req.method,
+        path: url.pathname,
+        code: status,
+      });
+    }
+
+    const isProd = process.env.NODE_ENV === 'production';
+
+    return c.json(
+      {
         error: isProd ? 'Internal Server Error' : (error.message || 'Internal Server Error'),
-        code: set.status
-      };
-    })
-    .derive(({ headers }: Context) => {
-      // Basic protection headers (Simulated)
-      return {
-        isBot: headers['user-agent']?.includes('bot')
-      };
-    });
+        code: status,
+      },
+      status
+    );
+  }
+});
