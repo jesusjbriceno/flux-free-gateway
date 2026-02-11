@@ -5,7 +5,7 @@ WORKDIR /usr/src/app
 # STAGE 2: Dependencias (Deps)
 FROM base AS deps
 # 1. Copiamos los archivos de configuración del monorepo raíz
-COPY package.json bun.lockb tsconfig.json tsconfig.base.json ./
+COPY package.json bun.lock tsconfig.json tsconfig.base.json ./
 
 # 2. Copiamos los package.json de TODOS los workspaces
 # Esto es CRUCIAL para que Bun entienda el grafo de dependencias completo
