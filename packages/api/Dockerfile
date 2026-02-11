@@ -24,11 +24,26 @@ WORKDIR /app
 # Declarar los ARG que Coolify envía (obligatorio para que RUN los vea)
 ARG DATABASE_URL
 ARG PUBLIC_API_URL
+ARG DATABASE_URL
+ARG REDIS_URL
+ARG JWT_SECRET
+ARG ROOT_EMAIL
+ARG ROOT_LANG
+ARG GOOGLE_CLIENT_ID
+ARG GOOGLE_CLIENT_SECRET
+
 # Si tienes más variables necesarias en build-time, añadelas aquí
 
 # Convertirlas a ENV para que pnpm prisma:generate las detecte
 ENV DATABASE_URL=$DATABASE_URL
 ENV PUBLIC_API_URL=$PUBLIC_API_URL
+ENV DATABASE_URL=$DATABASE_URL
+ENV REDIS_URL=$REDIS_URL
+ENV JWT_SECRET=$JWT_SECRET
+ENV ROOT_EMAIL=$ROOT_EMAIL
+ENV ROOT_LANG=$ROOT_LANG
+ENV GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
+ENV GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/api/node_modules ./packages/api/node_modules
