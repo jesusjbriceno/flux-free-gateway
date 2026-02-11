@@ -1,11 +1,11 @@
 # 🚀 Deployment Guide
 
-Aura-Free-Gateway is designed to be flexible and easy to deploy. We offer three primary ways to run the ecosystem depending on your needs.
+Flux Gate is designed to be flexible and easy to deploy. We offer three primary ways to run the ecosystem depending on your needs.
 
 ## 📋 Prerequisites
 
 - [Docker](https://docs.docker.com/get-docker/) and Docker Compose.
-- [Bun](https://bun.sh/) (Optional, but recommended for local execution).
+- [Node.js](https://nodejs.org/) >= 22 and [pnpm](https://pnpm.io/) >= 9.
 
 ---
 
@@ -24,12 +24,12 @@ This mode builds and runs everything (API, Dashboard, Postgres, Redis) in isolat
   - Dashboard: `http://localhost:4321`
 
 ### 2. Hybrid Mode (Recommended for Developers)
-Runs Postgres and Redis in Docker containers, but runs the API and Dashboard locally using `bun dev`. This allows for fast hot-reloading while keeping the infrastructure portable.
+Runs Postgres and Redis in Docker containers, but runs the API and Dashboard locally using `pnpm run dev`. This allows for fast hot-reloading while keeping the infrastructure portable.
 
 - **Ideal for**: Developing new features, debugging providers.
 - **Commands**:
   ```bash
-  ./start-hybrid-aura.sh
+  ./start-hybrid-flux.sh
   ```
 - **Result**:
   - API: `http://localhost:3000` (Local process)

@@ -1,9 +1,8 @@
-/// <reference types="bun-types" />
-import { test, expect, mock } from 'bun:test';
-import { OpenAIProvider } from '../../src/strategies/OpenAIProvider.js';
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
 
 // Mock the modules
-mock.module('ai', () => ({
+mock.module('ai', { namedExports: {
   generateText: async () => ({
     text: 'Hello [OpenAI Response]',
     usage: {
@@ -12,22 +11,24 @@ mock.module('ai', () => ({
       totalTokens: 20
     }
   })
-}));
+}});
 
-mock.module('@ai-sdk/openai', () => ({
+mock.module('@ai-sdk/openai', { namedExports: {
   createOpenAI: () => () => 'mock-openai-model'
-}));
+}});
+
+const { OpenAIProvider } = await import('../../src/strategies/OpenAIProvider.js');
 
 test('OpenAIProvider - should return standardized response', async () => {
   const provider = new OpenAIProvider('fake-key');
   const response = await provider.chat([{ role: 'user', content: 'OpenAI test' }], { modelId: 'gpt-4o' });
   
-  expect(provider.name).toBe('OpenAI');
-  expect(response.content).toContain('[OpenAI Response]');
-  expect(response.usage?.totalTokens).toBe(20); 
+  assert.strictEqual(provider.name, 'OpenAI');
+  assert.ok(response.content.includes('[OpenAI Response]'));
+  assert.strictEqual(response.usage?.totalTokens, 20); 
 });
 
 test('OpenAIProvider - should work correctly', async () => {
   const provider = new OpenAIProvider('fake-key');
-  expect(provider.provider).toBe('openai');
+  assert.strictEqual(provider.provider, 'openai');
 });

@@ -14,8 +14,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
     server: {
       allowedHosts: [
-        'dashboard-aura-gateway.jesusjbriceno.dev',
-        'api-aura-gateway.jesusjbriceno.dev'
+        'dashboard-flux-gate.jesusjbriceno.dev',
+        'api-flux-gate.jesusjbriceno.dev'
       ]
     },
     ssr: {

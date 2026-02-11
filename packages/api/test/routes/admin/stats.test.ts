@@ -1,28 +1,28 @@
-/// <reference types="bun-types" />
-import { test, expect, describe, mock, beforeEach } from 'bun:test';
-import { Elysia } from 'elysia';
+import { test, describe, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { Hono } from 'hono';
 
 // Mock DB
-mock.module('../../../src/db', () => ({
-  default: {
-    aIModel: { count: mock(() => Promise.resolve(5)) },
-    application: { count: mock(() => Promise.resolve(3)) },
-    user: { count: mock(() => Promise.resolve(8)) },
+mock.module('../../../src/db', {
+  defaultExport: {
+    aIModel: { count: mock.fn(() => Promise.resolve(5)) },
+    application: { count: mock.fn(() => Promise.resolve(3)) },
+    user: { count: mock.fn(() => Promise.resolve(8)) },
   },
-}));
+});
 
-import { statsRoutes } from '../../../src/routes/admin/stats.ts';
+const { statsRoutes } = await import('../../../src/routes/admin/stats.ts');
 
 describe('Admin Stats Routes', () => {
-  const app = new Elysia().use(statsRoutes);
+  const app = new Hono().route('/', statsRoutes);
 
   test('GET /stats - should return aggregated counts', async () => {
-    const response = await app.handle(new Request('http://localhost/stats'));
-    expect(response.status).toBe(200);
+    const response = await app.fetch(new Request('http://localhost/stats'));
+    assert.strictEqual(response.status, 200);
     const data: any = await response.json();
-    expect(data.models).toBe(5);
-    expect(data.apps).toBe(3);
-    expect(data.users).toBe(8);
-    expect(data.requests24h).toBe(0);
+    assert.strictEqual(data.models, 5);
+    assert.strictEqual(data.apps, 3);
+    assert.strictEqual(data.users, 8);
+    assert.strictEqual(data.requests24h, 0);
   });
 });

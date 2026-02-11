@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Aura-Free-Gateway Shutdown Script
-# Usage: ./stop-aura.sh
+# Flux Gate Shutdown Script
+# Usage: ./stop-apps.sh
 
 # Colors for better output
 RED='\033[0;31m'
@@ -10,7 +10,7 @@ BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-echo -e "${BLUE}🌌 Stopping Aura-Free-Gateway Dashboard & API...${NC}"
+echo -e "${BLUE}🌌 Stopping Flux Gate Dashboard & API...${NC}"
 
 # 1. Release Ports (find and kill processes)
 # Load environment variables from root .env if it exists

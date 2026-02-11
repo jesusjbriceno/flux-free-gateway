@@ -1,37 +1,39 @@
-import { Elysia, t } from 'elysia';
+import { Hono } from 'hono';
+import { zValidator } from '@hono/zod-validator';
+import { z } from 'zod';
 import { ModelManager } from '../core/ModelManager.js';
-import { Message } from '../strategies/BaseProvider.js';
+import type { Message } from '../strategies/BaseProvider.js';
 
 const modelManager = ModelManager.getInstance();
 await modelManager.syncModels();
 
-export const chatRoutes = new Elysia()
-  .post('/chat', async ({ body }) => {
-    const { message, messages: bodyMessages } = body as { message?: string, messages?: Message[] };
-    
-    let messages: Message[] = [];
-    if (bodyMessages && bodyMessages.length > 0) {
-      messages = bodyMessages;
-    } else if (message) {
-      messages = [{ role: 'user', content: message }];
-    } else {
-      throw new Error('No message or messages provided');
-    }
+export const chatRoutes = new Hono();
 
-    const { model, provider } = await modelManager.getRotatedModel();
-    const response = await provider.chat(messages, { modelId: model.name });
-    
-    return {
-      ...response,
-      model_used: model.name,
-      provider: model.provider
-    };
-  }, {
-    body: t.Object({
-      message: t.Optional(t.String()),
-      messages: t.Optional(t.Array(t.Object({
-        role: t.String(),
-        content: t.String()
-      })))
-    })
+const chatSchema = z.object({
+  message: z.string().optional(),
+  messages: z
+    .array(z.object({ role: z.string(), content: z.string() }))
+    .optional(),
+});
+
+chatRoutes.post('/chat', zValidator('json', chatSchema), async (c) => {
+  const { message, messages: bodyMessages } = c.req.valid('json');
+
+  let messages: Message[] = [];
+  if (bodyMessages && bodyMessages.length > 0) {
+    messages = bodyMessages as Message[];
+  } else if (message) {
+    messages = [{ role: 'user', content: message }];
+  } else {
+    return c.json({ error: 'No message or messages provided' }, 400);
+  }
+
+  const { model, provider } = await modelManager.getRotatedModel();
+  const response = await provider.chat(messages, { modelId: model.name });
+
+  return c.json({
+    ...response,
+    model_used: model.name,
+    provider: model.provider,
   });
+});

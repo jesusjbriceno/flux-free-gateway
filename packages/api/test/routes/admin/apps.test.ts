@@ -1,26 +1,22 @@
-/// <reference types="bun-types" />
-import { test, expect, describe, mock, beforeEach } from 'bun:test';
-import { Elysia } from 'elysia';
-import { appsRoutes } from '../../../src/routes/admin/apps';
+import { test, describe, mock, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { Hono } from 'hono';
 
 // Mock DB
 let mockApps: any[] = [];
-mock.module('../../../src/db', () => ({
-  default: {
+mock.module('../../../src/db', {
+  defaultExport: {
     application: {
-      findMany: mock((args: any) => {
+      findMany: mock.fn((args: any) => {
         let result = [...mockApps];
-        if (args?.orderBy?.createdAt === 'desc') {
-            // Keep simple mock
-        }
         return Promise.resolve(result);
       }),
-      create: mock((args: any) => {
+      create: mock.fn((args: any) => {
         const newApp = { id: Math.random().toString(), ...args.data, createdAt: new Date() };
         mockApps.push(newApp);
         return Promise.resolve(newApp);
       }),
-      update: mock((args: any) => {
+      update: mock.fn((args: any) => {
         const index = mockApps.findIndex(a => a.id === args.where.id);
         if (index !== -1) {
           mockApps[index] = { ...mockApps[index], ...args.data };
@@ -28,7 +24,7 @@ mock.module('../../../src/db', () => ({
         }
         return Promise.resolve(null);
       }),
-      delete: mock((args: any) => {
+      delete: mock.fn((args: any) => {
         const index = mockApps.findIndex(a => a.id === args.where.id);
         if (index !== -1) {
           const deleted = mockApps.splice(index, 1);
@@ -38,10 +34,12 @@ mock.module('../../../src/db', () => ({
       })
     }
   }
-}));
+});
+
+const { appsRoutes } = await import('../../../src/routes/admin/apps.ts');
 
 describe('Admin Apps Routes', () => {
-  const app = new Elysia().use(appsRoutes);
+  const app = new Hono().route('/', appsRoutes);
 
   beforeEach(() => {
     mockApps = [
@@ -50,14 +48,14 @@ describe('Admin Apps Routes', () => {
   });
 
   test('GET /apps - should return all applications', async () => {
-    const response = await app.handle(new Request('http://localhost/apps'));
+    const response = await app.fetch(new Request('http://localhost/apps'));
     const data: any = await response.json();
-    expect(data.length).toBe(1);
-    expect(data[0].name).toBe('App 1');
+    assert.strictEqual(data.length, 1);
+    assert.strictEqual(data[0].name, 'App 1');
   });
 
   test('POST /apps - should create a new application', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/apps', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -65,12 +63,12 @@ describe('Admin Apps Routes', () => {
       })
     );
     const data: any = await response.json();
-    expect(data.name).toBe('App 2');
-    expect(mockApps.length).toBe(2);
+    assert.strictEqual(data.name, 'App 2');
+    assert.strictEqual(mockApps.length, 2);
   });
 
   test('POST /apps - should not allow mass assignment of clientId/clientSecret', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/apps', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -78,14 +76,13 @@ describe('Admin Apps Routes', () => {
       })
     );
     const data: any = await response.json();
-    // clientId and clientSecret should NOT be in the created data
-    expect(data.name).toBe('Hacked');
-    expect(data.clientId).toBeUndefined();
-    expect(data.clientSecret).toBeUndefined();
+    assert.strictEqual(data.name, 'Hacked');
+    assert.strictEqual(data.clientId, undefined);
+    assert.strictEqual(data.clientSecret, undefined);
   });
 
   test('PATCH /apps/:id - should update an application', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/apps/1', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -93,25 +90,24 @@ describe('Admin Apps Routes', () => {
       })
     );
     const data: any = await response.json();
-    expect(data.name).toBe('App 1 Updated');
+    assert.strictEqual(data.name, 'App 1 Updated');
   });
 
   test('POST /apps/:id/rotate-secret - should rotate secret with 256-bit entropy', async () => {
     const oldSecret = mockApps[0].clientSecret;
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/apps/1/rotate-secret', { method: 'POST' })
     );
     const data: any = await response.json();
-    expect(data.clientSecret).not.toBe(oldSecret);
-    // base64url of 32 bytes = 43 chars
-    expect(data.clientSecret.length).toBeGreaterThanOrEqual(43);
+    assert.notStrictEqual(data.clientSecret, oldSecret);
+    assert.ok(data.clientSecret.length >= 43);
   });
 
   test('DELETE /apps/:id - should delete an application', async () => {
-    const response = await app.handle(
+    const response = await app.fetch(
       new Request('http://localhost/apps/1', { method: 'DELETE' })
     );
-    expect(response.status).toBe(200);
-    expect(mockApps.length).toBe(0);
+    assert.strictEqual(response.status, 200);
+    assert.strictEqual(mockApps.length, 0);
   });
 });

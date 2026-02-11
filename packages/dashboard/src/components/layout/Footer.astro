@@ -12,11 +12,11 @@ const base = lang === defaultLang ? '' : `/${lang}`;
             <div class="space-y-4">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 flex items-center justify-center opacity-80">
-                        <img src="/logo.png?v=1.1" alt="Aura Logo" class="w-5 h-5 object-contain" />
+                        <img src="/logo.png?v=1.1" alt="Flux Gate Logo" class="w-5 h-5 object-contain" />
                     </div>
-                    <span class="text-xl font-black text-[var(--foreground)] font-outfit tracking-tight">Aura Free Gateway</span>
+                    <span class="text-xl font-black text-[var(--foreground)] font-outfit tracking-tight">Flux Gate</span>
                 </div>
-                <p class="text-[var(--foreground-muted)] text-sm font-medium max-w-md">© 2026 Aura Free Gateway. {t('footer.rights')}</p>
+                <p class="text-[var(--foreground-muted)] text-sm font-medium max-w-md">© 2026 Flux Gate. {t('footer.rights')}</p>
             </div>
 
             <div class="flex flex-col gap-6">
@@ -26,7 +26,7 @@ const base = lang === defaultLang ? '' : `/${lang}`;
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-70 group-hover:scale-110 transition-transform"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                         {t('nav.docs')}
                     </a>
-                    <a href="https://github.com/jesusjbriceno/aura-free-gateway" target="_blank" class="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-[var(--foreground-muted)] hover:text-blue-500 transition-all duration-300 group">
+                    <a href="https://github.com/jesusjbriceno/flux-gate" target="_blank" class="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-[var(--foreground-muted)] hover:text-blue-500 transition-all duration-300 group">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-70 group-hover:scale-110 transition-transform"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
                         GitHub
                     </a>
@@ -83,12 +83,12 @@ const base = lang === defaultLang ? '' : `/${lang}`;
 </footer>
 
 <script is:inline define:vars={{ lang, defaultLang }}>
-    async function setAuraLang(newLang) {
+    async function setFluxLang(newLang) {
         const d = new Date();
         d.setTime(d.getTime() + (365*24*60*60*1000));
-        document.cookie = `aura_lang=${newLang};expires=${d.toUTCString()};path=/;SameSite=Strict`;
+        document.cookie = `flux_lang=${newLang};expires=${d.toUTCString()};path=/;SameSite=Strict`;
         
-        const token = localStorage.getItem('aura_token');
+        const token = localStorage.getItem('flux_token');
         if (token) {
             try {
                 const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:3000' : '';
@@ -113,7 +113,7 @@ const base = lang === defaultLang ? '' : `/${lang}`;
     document.querySelectorAll('[data-footer-lang]').forEach(btn => {
         btn.addEventListener('click', () => {
             const selectedLang = btn.getAttribute('data-footer-lang');
-            if (selectedLang !== lang) setAuraLang(selectedLang);
+            if (selectedLang !== lang) setFluxLang(selectedLang);
         });
     });
 </script>

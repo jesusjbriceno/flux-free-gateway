@@ -1,6 +1,6 @@
 # Google OAuth 2.0 Configuration Guide
 
-To enable Google login in Aura-Free-Gateway, follow these steps:
+To enable Google login in Flux Gate, follow these steps:
 
 ## 1. Google Cloud Console Setup
 1. Go to the [Google Cloud Console](https://console.cloud.google.com/).

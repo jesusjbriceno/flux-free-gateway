@@ -1,28 +1,41 @@
-import { Elysia, t } from 'elysia';
+import { Hono } from 'hono';
+import { zValidator } from '@hono/zod-validator';
+import { z } from 'zod';
 import prisma from '../../db.js';
-import { randomBytes } from 'crypto';
-import { ModelStatus } from '../../generated/prisma/client.js';
+import { randomBytes } from 'node:crypto';
 
-export const appsRoutes = new Elysia()
-  .get('/apps', async () => {
-    return await prisma.application.findMany({
-      orderBy: { createdAt: 'desc' }
+const createAppSchema = z.object({
+  name: z.string(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'ERROR']).optional(),
+});
+
+const updateAppSchema = z.object({
+  name: z.string().optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'ERROR']).optional(),
+  updatedAt: z.string().optional(),
+});
+
+export const appsRoutes = new Hono()
+  .get('/apps', async (c) => {
+    const apps = await prisma.application.findMany({
+      orderBy: { createdAt: 'desc' },
     });
+    return c.json(apps);
   })
-  .post('/apps', async ({ body }) => {
-    return await prisma.application.create({
+  .post('/apps', zValidator('json', createAppSchema), async (c) => {
+    const body = c.req.valid('json');
+    const app = await prisma.application.create({
       data: {
         name: body.name,
         status: body.status,
-      }
+      },
     });
-  }, {
-    body: t.Object({
-      name: t.String(),
-      status: t.Optional(t.Enum(ModelStatus)),
-    })
+    return c.json(app);
   })
-  .patch('/apps/:id', async ({ params: { id }, body, set }) => {
+  .patch('/apps/:id', zValidator('json', updateAppSchema), async (c) => {
+    const { id } = c.req.param();
+    const body = c.req.valid('json');
+
     // V-009: Optimistic locking
     const whereClause: any = { id };
     if (body.updatedAt) {
@@ -30,36 +43,37 @@ export const appsRoutes = new Elysia()
     }
 
     try {
-      return await prisma.application.update({
+      const app = await prisma.application.update({
         where: whereClause,
         data: {
           name: body.name,
           status: body.status,
-        }
+        },
       });
+      return c.json(app);
     } catch (err: any) {
       if (err.code === 'P2025') {
-        set.status = 409;
-        return { error: 'Conflict: the record was modified by another request. Please refresh and retry.' };
+        return c.json(
+          { error: 'Conflict: the record was modified by another request. Please refresh and retry.' },
+          409
+        );
       }
       throw err;
     }
-  }, {
-    body: t.Object({
-      name: t.Optional(t.String()),
-      status: t.Optional(t.Enum(ModelStatus)),
-      updatedAt: t.Optional(t.String({ description: 'ISO 8601 timestamp for optimistic locking' })),
-    })
   })
-  .post('/apps/:id/rotate-secret', async ({ params: { id } }) => {
+  .post('/apps/:id/rotate-secret', async (c) => {
+    const { id } = c.req.param();
     const newSecret = randomBytes(32).toString('base64url'); // 256 bits (V-005)
-    return await prisma.application.update({
+    const app = await prisma.application.update({
       where: { id },
-      data: { clientSecret: newSecret }
+      data: { clientSecret: newSecret },
     });
+    return c.json(app);
   })
-  .delete('/apps/:id', async ({ params: { id } }) => {
-    return await prisma.application.delete({
-      where: { id }
+  .delete('/apps/:id', async (c) => {
+    const { id } = c.req.param();
+    const app = await prisma.application.delete({
+      where: { id },
     });
+    return c.json(app);
   });

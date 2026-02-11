@@ -1,73 +1,107 @@
-import { Elysia } from 'elysia';
+import { createMiddleware } from 'hono/factory';
+import { timingSafeEqual } from 'node:crypto';
+import * as jose from 'jose';
 import prisma from '../db.js';
+import { getSecret } from '../lib/secrets.js';
 
-export const authGuard = (app: Elysia) =>
-  app.derive(async ({ headers, jwt }: any) => {
-    const authHeader = headers['authorization'];
-    
-    // Check for JWT (User Auth) in Header or Cookie
-    let token: string | undefined;
-    if (authHeader?.startsWith('Bearer ')) {
-      token = authHeader.split(' ')[1];
-    } else {
-      const cookieHeader = headers['cookie'];
-      if (cookieHeader) {
-        token = cookieHeader.split(';').find((c: string) => c.trim().startsWith('aura_token='))?.split('=')[1];
+let jwtSecretBytes: Uint8Array | null = null;
+
+function getJwtSecretBytes(): Uint8Array {
+  jwtSecretBytes ??= new TextEncoder().encode(getSecret('JWT_SECRET', 'jwt_secret'));
+  return jwtSecretBytes;
+}
+
+/**
+ * Verifica y decodifica un JWT usando jose.
+ */
+async function verifyJwt(token: string): Promise<jose.JWTPayload | null> {
+  try {
+    const { payload } = await jose.jwtVerify(token, getJwtSecretBytes());
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Firma un JWT usando jose.
+ */
+export async function signJwt(
+  payload: Record<string, unknown>,
+  expiresIn = '1h'
+): Promise<string> {
+  return new jose.SignJWT(payload)
+    .setProtectedHeader({ alg: 'HS256' })
+    .setExpirationTime(expiresIn)
+    .sign(getJwtSecretBytes());
+}
+
+/**
+ * Auth guard: valida JWT o credenciales de aplicación.
+ * Almacena `user` e `isApp` en el contexto de Hono.
+ */
+export const authGuard = createMiddleware(async (c, next) => {
+  const authHeader = c.req.header('authorization');
+
+  // 1. JWT en Header o Cookie
+  let token: string | undefined;
+  if (authHeader?.startsWith('Bearer ')) {
+    token = authHeader.split(' ')[1];
+  } else {
+    const cookieHeader = c.req.header('cookie');
+    if (cookieHeader) {
+      token = cookieHeader
+        .split(';')
+        .find((ck) => ck.trim().startsWith('flux_token='))
+        ?.split('=')[1];
+    }
+  }
+
+  if (token) {
+    const payload = await verifyJwt(token);
+    if (payload) {
+      c.set('user', { ...payload, role: (payload as any).role || 'APP' });
+      c.set('isApp', false);
+      return next();
+    }
+  }
+
+  // 2. Credenciales de aplicación (Client ID / Secret)
+  const clientId = c.req.header('x-client-id');
+  const clientSecret = c.req.header('x-client-secret');
+
+  if (clientId && clientSecret) {
+    const app = await prisma.application.findUnique({ where: { clientId } });
+
+    if (app) {
+      const secretBuf = Buffer.from(clientSecret);
+      const appSecretBuf = Buffer.from(app.clientSecret);
+
+      if (
+        secretBuf.length === appSecretBuf.length &&
+        timingSafeEqual(secretBuf, appSecretBuf)
+      ) {
+        c.set('user', { id: app.id, name: app.name, role: 'APP' });
+        c.set('isApp', true);
+        return next();
       }
     }
+  }
 
-    if (token) {
-      const payload = await jwt.verify(token);
-      
-      if (payload) {
-        return {
-          user: { ...payload, role: (payload as any).role || 'APP' },
-          isApp: false
-        };
-      }
-    }
+  // 3. Sin autenticación válida
+  return c.json({ error: 'Unauthorized: Valid JWT or Application credentials required', code: 401 }, 401);
+});
 
-    // Check for Application Credentials (ClientId/Secret)
-    const clientId = headers['x-client-id'];
-    const clientSecret = headers['x-client-secret'];
+/**
+ * Guard de admin: requiere rol ROOT o ADMIN.
+ */
+export const adminGuard = createMiddleware(async (c, next) => {
+  const user = c.get('user');
+  const path = new URL(c.req.url).pathname;
 
-    if (clientId && clientSecret) {
-      const app = await prisma.application.findUnique({
-        where: { clientId }
-      });
+  if (path.includes('/admin') && !['ADMIN', 'ROOT'].includes(user?.role)) {
+    return c.json({ error: 'Forbidden: Admin access required', code: 403 }, 403);
+  }
 
-      if (app) {
-        const secretBuffer = Buffer.from(clientSecret);
-        const appSecretBuffer = Buffer.from(app.clientSecret);
-        
-        if (secretBuffer.length === appSecretBuffer.length && 
-            require('crypto').timingSafeEqual(secretBuffer, appSecretBuffer)) {
-          return {
-            user: { id: app.id, name: app.name, role: 'APP' },
-            isApp: true
-          };
-        }
-      }
-    }
-
-    return {
-      user: null,
-      isApp: false
-    };
-  }).guard({
-    beforeHandle: ({ user, set, path }: any) => {
-      if (!user) {
-        set.status = 401;
-        return { error: 'Unauthorized: Valid JWT or Application credentials required', code: 401 };
-      }
-
-      // Admin routes protection (Only ROOT and ADMIN allowed)
-      const isAdminRoute = path.includes('/admin');
-      const hasAdminRole = user.role === 'ADMIN' || user.role === 'ROOT';
-
-      if (isAdminRoute && !hasAdminRole) {
-        set.status = 403;
-        return { error: 'Forbidden: Admin access required', code: 403 };
-      }
-    }
-  });
+  return next();
+});

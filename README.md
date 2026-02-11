@@ -1,8 +1,8 @@
-# 🌌 Aura-Free-Gateway
+# 🌌 Flux Gate
 
 [Versión en Español (España)](README.es.md)
 
-**Aura-Free-Gateway** is a robust ecosystem for managing and consuming AI models in free tiers, based on the model rotation architecture popularized by @midudev.
+**Flux Gate** is a robust ecosystem for managing and consuming AI models in free tiers, based on the model rotation architecture popularized by @midudev.
 
 ## 🚀 Features
 
@@ -10,13 +10,13 @@
 - **Admin Dashboard**: Unified premium table-based UI built with Astro + React + Tailwind CSS v4.
 - **Implementer-Focused Docs**: Technical documentation with focus on system extension and integration.
 - **Security**: Google OAuth 2.0 with strict `@gmail.com` whitelist.
-- **High Performance**: Powered by Bun, Redis caching, and PostgreSQL.
+- **High Performance**: Powered by Node.js, Redis caching, and PostgreSQL.
 - **Full Localization**: Support for `es`, `en`, `it`, `fr`, `pt`, `de`.
 
 ## 🛠️ Stack
 
-- **Runtime**: Bun
-- **Backend**: ElysiaJS, Prisma, Redis
+- **Runtime**: Node.js 22 LTS
+- **Backend**: Hono, Prisma, Redis
 - **Frontend**: Astro, React, Tailwind CSS v4
 - **Database**: PostgreSQL
 
@@ -24,15 +24,15 @@
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/jesusjbriceno/aura-free-gateway.git
-   cd aura-free-gateway
+  git clone https://github.com/jesusjbriceno/flux-gate.git
+  cd flux-gate
    ```
 
 2. **Configure Environment**:
    Duplicate `.env.example` as `.env` in the root and in the `packages/api/` and `packages/dashboard/` directories.
 
 3. **Choose your Deployment Mode**:
-   We offer three ways to run Aura. Run `chmod +x *.sh` to ensure scripts are executable.
+  We offer three ways to run Flux Gate. Run `chmod +x *.sh` to ensure scripts are executable.
 
    - **Option A: Full Docker Stack** (Recommended)
      ```bash
@@ -40,7 +40,7 @@
      ```
    - **Option B: Hybrid Mode** (For Developers)
      ```bash
-     ./start-hybrid-aura.sh
+    ./start-hybrid-flux.sh
      ```
    - **Option C: External Apps Only** (Standalone)
      ```bash
@@ -53,7 +53,7 @@
 
 We follow a **TDD (Test-Driven Development)** approach using the native Node.js test runner.
 
-- **Run all tests**: `bun run test` (or manually via node test runner)
+- **Run all tests**: `pnpm run test`
 - **Coverage**: Native coverage reports are generated via `node --test --experimental-test-coverage`.
 
 ## 📚 Documentation

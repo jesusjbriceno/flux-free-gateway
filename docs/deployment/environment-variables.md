@@ -10,16 +10,16 @@ Estas variables se usan para Docker, scripts y configuracion global.
 
 ```env
 DB_USER=postgres
-DB_PASSWORD=aura_password
-DB_NAME=aura_db
-DATABASE_URL="postgresql://postgres:aura_password@localhost:5432/aura_db?schema=public"
+DB_PASSWORD=flux_password
+DB_NAME=flux_db
+DATABASE_URL="postgresql://postgres:flux_password@localhost:5432/flux_db?schema=public"
 ```
 
 ### Redis
 
 ```env
-REDIS_PASSWORD=aura_redis_secret
-REDIS_URL="redis://:aura_redis_secret@localhost:6379"
+REDIS_PASSWORD=flux_redis_secret
+REDIS_URL="redis://:flux_redis_secret@localhost:6379"
 ```
 
 ### Auth y raiz
@@ -45,12 +45,12 @@ PUBLIC_API_URL=http://localhost:3000
 CLOUDFLARE_TUNNEL_TOKEN=your_token
 ```
 
-## API (Aura Gateway)
+## API (Flux Gate)
 
 ### Conexion a DB (usa el nombre del servicio de Coolify)
 
 ```env
-DATABASE_URL="postgresql://postgres:tu_password_aqui@postgresql:5432/aura?schema=public"
+DATABASE_URL="postgresql://postgres:tu_password_aqui@postgresql:5432/flux?schema=public"
 ```
 
 ### Cache

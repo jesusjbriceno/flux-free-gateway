@@ -1,5 +1,5 @@
-import { Elysia } from 'elysia';
-import { logger, createRequestLogger } from '../lib/logger.js';
+import { createMiddleware } from 'hono/factory';
+import { logger as appLogger, createRequestLogger } from '../lib/logger.js';
 import { metrics } from '../lib/metrics.js';
 
 /**
@@ -8,33 +8,29 @@ import { metrics } from '../lib/metrics.js';
  * - Loguea cada request con método, ruta, status y duración
  * - Registra métricas Prometheus (contadores y latencia)
  */
-export const observabilityMiddleware = (app: Elysia) =>
-  app
-    .derive(({ headers, set }) => {
-      const requestId = (headers['x-request-id'] as string) || crypto.randomUUID();
-      // Propagar el request-id en la respuesta
-      (set.headers as any)['X-Request-Id'] = requestId;
+export const observabilityMiddleware = createMiddleware(async (c, next) => {
+  const requestId = c.req.header('x-request-id') || crypto.randomUUID();
+  c.set('requestId', requestId);
+  c.set('log', createRequestLogger(requestId));
+  c.header('X-Request-Id', requestId);
 
-      return {
-        requestId,
-        log: createRequestLogger(requestId),
-        _startTime: performance.now(),
-      };
-    })
-    .onAfterResponse(({ request, set, requestId, _startTime }: any) => {
-      const duration = Math.round(performance.now() - (_startTime ?? 0));
-      const url = new URL(request.url);
-      const status = String((set as any).status ?? 200);
+  const start = performance.now();
 
-      // Métricas Prometheus
-      metrics.inc('http_requests_total', { method: request.method, path: url.pathname, status });
-      metrics.observe('http_request_duration_ms', { method: request.method, path: url.pathname }, duration);
+  await next();
 
-      logger.info('request completed', {
-        requestId,
-        method: request.method,
-        path: url.pathname,
-        status: Number(status),
-        durationMs: duration,
-      });
-    });
+  const duration = Math.round(performance.now() - start);
+  const path = new URL(c.req.url).pathname;
+  const method = c.req.method;
+  const status = String(c.res.status);
+
+  metrics.inc('http_requests_total', { method, path, status });
+  metrics.observe('http_request_duration_ms', { method, path }, duration);
+
+  appLogger.info('request completed', {
+    requestId,
+    method,
+    path,
+    status: Number(status),
+    durationMs: duration,
+  });
+});

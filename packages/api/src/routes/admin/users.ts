@@ -1,41 +1,51 @@
-import { Elysia, t } from 'elysia';
+import { Hono } from 'hono';
+import { zValidator } from '@hono/zod-validator';
+import { z } from 'zod';
 import prisma from '../../db.js';
 import { ensureRedis } from '../../lib/redis';
 
-export const usersRoutes = new Elysia()
-  .get('/users', async () => {
-    return await prisma.user.findMany({
-      orderBy: { createdAt: 'desc' }
+const userLanguageSchema = z.object({
+  lang: z.string(),
+});
+
+const createUserSchema = z.object({
+  email: z.string(),
+  name: z.string(),
+  lang_preference: z.string(),
+});
+
+export const usersRoutes = new Hono()
+  .get('/users', async (c) => {
+    const users = await prisma.user.findMany({
+      orderBy: { createdAt: 'desc' },
     });
+    return c.json(users);
   })
-  .patch('/me/language', async ({ body, user, set }: any) => {
-    const { lang } = body;
-    
+  .patch('/me/language', zValidator('json', userLanguageSchema), async (c) => {
+    const body = c.req.valid('json');
+    const user = c.get('user' as never) as any;
+
     if (!user) {
-      set.status = 401;
-      return { error: 'Unauthorized' };
+      return c.json({ error: 'Unauthorized' }, 401);
     }
 
-    // Update DB
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
-      data: { lang_preference: lang as any }
+      data: { lang_preference: body.lang as any },
     });
 
-    // Update Redis for fast access
     const redis = await ensureRedis();
-    await redis.set(`user:lang:${updatedUser.id}`, lang);
+    await redis.set(`user:lang:${updatedUser.id}`, body.lang);
 
-    return { 
-      success: true, 
-      lang: updatedUser.lang_preference 
-    };
-  }, {
-    body: t.Object({
-      lang: t.String()
-    })
+    return c.json({
+      success: true,
+      lang: updatedUser.lang_preference,
+    });
   })
-  .patch('/users/:id', async ({ params: { id }, body, set }: { params: { id: string }, body: any, set: any }) => {
+  .patch('/users/:id', async (c) => {
+    const { id } = c.req.param();
+    const body = await c.req.json();
+
     // V-009: Optimistic locking
     const whereClause: any = { id };
     if (body.updatedAt) {
@@ -43,44 +53,44 @@ export const usersRoutes = new Elysia()
     }
 
     try {
-      return await prisma.user.update({
+      const user = await prisma.user.update({
         where: whereClause,
         data: {
           name: body.name,
-          lang_preference: body.lang_preference
-        }
+          lang_preference: body.lang_preference,
+        },
       });
+      return c.json(user);
     } catch (err: any) {
       if (err.code === 'P2025') {
-        set.status = 409;
-        return { error: 'Conflict: the record was modified by another request. Please refresh and retry.' };
+        return c.json(
+          { error: 'Conflict: the record was modified by another request. Please refresh and retry.' },
+          409
+        );
       }
       throw err;
     }
   })
-  .post('/users', async ({ body, set }) => {
+  .post('/users', zValidator('json', createUserSchema), async (c) => {
+    const body = c.req.valid('json');
     if (!body.email.endsWith('@gmail.com')) {
-      set.status = 400;
-      return { error: 'Solo se permiten correos de @gmail.com' };
+      return c.json({ error: 'Solo se permiten correos de @gmail.com' }, 400);
     }
 
-    return await prisma.user.create({
+    const user = await prisma.user.create({
       data: {
         email: body.email,
         name: body.name,
         role: 'ADMIN',
-        lang_preference: body.lang_preference
-      } as any
+        lang_preference: body.lang_preference,
+      } as any,
     });
-  }, {
-    body: t.Object({
-      email: t.String(),
-      name: t.String(),
-      lang_preference: t.String()
-    })
+    return c.json(user);
   })
-  .delete('/users/:id', async ({ params: { id } }) => {
-    return await prisma.user.delete({
-      where: { id }
+  .delete('/users/:id', async (c) => {
+    const { id } = c.req.param();
+    const user = await prisma.user.delete({
+      where: { id },
     });
+    return c.json(user);
   });

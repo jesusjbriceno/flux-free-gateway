@@ -5,7 +5,7 @@
  * No requieren autenticación (Google OAuth).
  *
  * Ejecución:
- *   cd packages/dashboard && bunx playwright test
+ *   cd packages/dashboard && npx playwright test
  */
 import { test, expect } from '@playwright/test';
 

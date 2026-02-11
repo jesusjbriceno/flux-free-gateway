@@ -1,5 +1,5 @@
 /**
- * Shared types for Aura Free Gateway
+ * Shared types for Flux Gate
  */
 
 export type Lang = 'ES' | 'EN' | 'IT' | 'FR' | 'PT' | 'DE';

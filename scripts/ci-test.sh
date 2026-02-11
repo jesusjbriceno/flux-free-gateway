@@ -17,32 +17,32 @@ if [[ "${1:-}" == "--with-integration" ]]; then
 fi
 
 echo "════════════════════════════════════════"
-echo "  🧪 Aura Free Gateway — CI Test Suite  "
+echo "  🧪 Flux Gate — CI Test Suite  "
 echo "════════════════════════════════════════"
 echo ""
 
 # ─── 1. API Unit Tests ────────────────────────────────────────
 echo "▶ [1/5] API — Tests unitarios..."
 cd packages/api
-bun run test:unit
+pnpm run test:unit
 echo "✅ API unit tests pasados"
 echo ""
 
 # ─── 2. API Concurrency Test ──────────────────────────────────
 echo "▶ [2/5] API — Test de concurrencia ModelManager..."
-bun test test/integration/model-manager-concurrency.test.ts
+pnpm run test -- test/integration/model-manager-concurrency.test.ts
 echo "✅ Concurrency test pasado"
 echo ""
 
 # ─── 3. Dashboard Unit Tests ──────────────────────────────────
 echo "▶ [3/5] Dashboard — Tests unitarios..."
 cd ../dashboard
-bun run test || echo "⚠️ Dashboard unit tests: algunos fallan o no existen, continuando..."
+pnpm run test || echo "⚠️ Dashboard unit tests: algunos fallan o no existen, continuando..."
 echo ""
 
 # ─── 4. Dashboard Build ───────────────────────────────────────
 echo "▶ [4/5] Dashboard — Build de producción..."
-bun run build
+pnpm run build
 echo "✅ Dashboard build completado"
 echo ""
 
@@ -56,13 +56,13 @@ if [ "$WITH_INTEGRATION" = true ]; then
 
   # Tests de integración API (BD real)
   cd packages/api
-  DATABASE_URL="postgresql://test_user:test_pass@localhost:5433/aura_test_db?schema=public" \
-    bun run test:integration
+  DATABASE_URL="postgresql://test_user:test_pass@localhost:5433/flux_test_db?schema=public" \
+    pnpm run test:integration
   echo "✅ API integration tests pasados"
 
   # E2E con Playwright
   cd ../dashboard
-  bun run test:e2e
+  pnpm run test:e2e
   echo "✅ E2E tests pasados"
 
   # Limpiar contenedores

@@ -1,5 +1,5 @@
 /**
- * Authenticated fetch helper for Aura Dashboard.
+ * Authenticated fetch helper for Flux Gate Dashboard.
  * Uses localStorage token and Authorization header.
  */
 
@@ -36,7 +36,7 @@ export async function fetchAuth(path: string, init: RequestInit = {}): Promise<R
   }
 
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('aura_token');
+    const token = localStorage.getItem('flux_token');
     if (token && !headers.has('Authorization')) {
       headers.set('Authorization', `Bearer ${token}`);
     }

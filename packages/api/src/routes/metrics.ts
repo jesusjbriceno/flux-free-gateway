@@ -1,30 +1,25 @@
-import { Elysia } from 'elysia';
+import { Hono } from 'hono';
 import { metrics } from '../lib/metrics.js';
 import { getRecentErrors, getErrorStats } from '../lib/error-tracker.js';
 
-/**
- * Rutas de observabilidad:
- * - GET /metrics — Prometheus text exposition format
- * - GET /errors/recent — Últimos errores registrados (autenticación requerida en producción)
- * - GET /errors/stats — Estadísticas de errores
- */
-export const metricsRoutes = new Elysia()
-  .get('/metrics', ({ set }) => {
-    (set.headers as any)['Content-Type'] = 'text/plain; version=0.0.4; charset=utf-8';
+export const metricsRoutes = new Hono();
 
-    // Métricas de proceso
-    const mem = process.memoryUsage();
-    metrics.set('process_resident_memory_bytes', {}, mem.rss);
-    metrics.set('process_heap_used_bytes', {}, mem.heapUsed);
-    metrics.set('process_heap_total_bytes', {}, mem.heapTotal);
-    metrics.set('process_uptime_seconds', {}, Math.floor(process.uptime()));
+metricsRoutes.get('/metrics', (c) => {
+  const mem = process.memoryUsage();
+  metrics.set('process_resident_memory_bytes', {}, mem.rss);
+  metrics.set('process_heap_used_bytes', {}, mem.heapUsed);
+  metrics.set('process_heap_total_bytes', {}, mem.heapTotal);
+  metrics.set('process_uptime_seconds', {}, Math.floor(process.uptime()));
 
-    return metrics.serialize();
-  })
-  .get('/errors/recent', async ({ query }) => {
-    const limit = Number(query?.limit) || 50;
-    return await getRecentErrors(limit);
-  })
-  .get('/errors/stats', async () => {
-    return await getErrorStats(24);
-  });
+  c.header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+  return c.text(metrics.serialize());
+});
+
+metricsRoutes.get('/errors/recent', async (c) => {
+  const limit = Number(c.req.query('limit')) || 50;
+  return c.json(await getRecentErrors(limit));
+});
+
+metricsRoutes.get('/errors/stats', async (c) => {
+  return c.json(await getErrorStats(24));
+});

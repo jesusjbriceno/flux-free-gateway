@@ -1,41 +1,41 @@
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: aura-postgres
+    container_name: flux-postgres
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
-      POSTGRES_DB: ${DB_NAME:-aura_db}
+      POSTGRES_DB: ${DB_NAME:-flux_db}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - ${POSTGRES_DATA_PATH:-./data/postgres}:/var/lib/postgresql/data
     networks:
-      - aura-network
+      - flux-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${DB_USER:-postgres} -d $${DB_NAME:-aura_db}"]
+      test: ["CMD-SHELL", "pg_isready -U $${DB_USER:-postgres} -d $${DB_NAME:-flux_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: aura-redis
+    container_name: flux-redis
     restart: always
-    command: redis-server --requirepass ${REDIS_PASSWORD:-aura_redis_secret} --maxmemory 256mb --maxmemory-policy allkeys-lru
+    command: redis-server --requirepass ${REDIS_PASSWORD:-flux_redis_secret} --maxmemory 256mb --maxmemory-policy allkeys-lru
     ports:
       - "6379:6379"
     networks:
-      - aura-network
+      - flux-network
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-aura_redis_secret}", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-flux_redis_secret}", "ping"]
       interval: 5s
       timeout: 5s
       retries: 5
 
 networks:
-  aura-network:
+  flux-network:
     driver: bridge
 
 

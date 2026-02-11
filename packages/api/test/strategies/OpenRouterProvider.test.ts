@@ -1,9 +1,8 @@
-/// <reference types="bun-types" />
-import { test, expect, mock } from 'bun:test';
-import { OpenRouterProvider } from '../../src/strategies/OpenRouterProvider.js';
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
 
 // Mock OpenRouter SDK
-mock.module('@openrouter/sdk', () => ({
+mock.module('@openrouter/sdk', { namedExports: {
   OpenRouter: class {
     callModel() {
       return {
@@ -17,18 +16,20 @@ mock.module('@openrouter/sdk', () => ({
       };
     }
   }
-}));
+}});
+
+const { OpenRouterProvider } = await import('../../src/strategies/OpenRouterProvider.js');
 
 test('OpenRouterProvider - should return standardized response', async () => {
   const provider = new OpenRouterProvider('fake-key');
   const response = await provider.chat([{ role: 'user', content: 'Hi' }], { modelId: 'meta-llama/llama-3-8b-instruct' });
   
-  expect(provider.name).toBe('OpenRouter');
-  expect(response.content).toContain('[OpenRouter Response]');
-  expect(response.usage?.totalTokens).toBe(100);
+  assert.strictEqual(provider.name, 'OpenRouter');
+  assert.ok(response.content.includes('[OpenRouter Response]'));
+  assert.strictEqual(response.usage?.totalTokens, 100);
 });
 
 test('OpenRouterProvider - should work correctly', async () => {
   const provider = new OpenRouterProvider('fake-key');
-  expect(provider.provider).toBe('openrouter');
+  assert.strictEqual(provider.provider, 'openrouter');
 });
