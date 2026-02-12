@@ -60,10 +60,6 @@ ENV SERVICE_FQDN_API=$SERVICE_FQDN_API
 
 ENV NODE_ENV=production
 
-RUN echo "DATABASE_URL=${DATABASE_URL}" && \
-    echo "API_FQDN=${API_FQDN}" && \
-    echo "NODE_ENV=${NODE_ENV}"
-
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/api/node_modules ./packages/api/node_modules
 COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_modules
@@ -96,5 +92,4 @@ COPY --from=builder /deploy ./
 USER flux
 EXPOSE 3000
 
-# CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
-CMD ["sh", "-c", "node dist/index.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]

@@ -12,10 +12,9 @@ metricsRoutes.get('/metrics', (c) => {
   metrics.set('process_uptime_seconds', {}, Math.floor(process.uptime()));  
 
   let output: string = metrics.serialize();
-  output += `\nDATABASE_URL="${process.env.DATABASE_URL?.substring(0, 15)}"\n`;
+  // output += `\nDATABASE_URL="${process.env.DATABASE_URL?.substring(0, 15)}"\n`;
 
   c.header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
-  // return c.text(metrics.serialize());
   return c.text(output);
 });
 
