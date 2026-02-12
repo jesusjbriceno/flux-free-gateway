@@ -35,8 +35,8 @@ ARG COOLIFY_URL
 ARG COOLIFY_FQDN
 ARG SERVICE_FQDN_API
 
-ENV DATABASE_URL=$DATABASE_URL
-ENV NODE_ENV=development
+#ENV DATABASE_URL=$DATABASE_URL
+ENV NODE_ENV=production
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/api/node_modules ./packages/api/node_modules
