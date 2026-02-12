@@ -9,10 +9,13 @@ metricsRoutes.get('/metrics', (c) => {
   metrics.set('process_resident_memory_bytes', {}, mem.rss);
   metrics.set('process_heap_used_bytes', {}, mem.heapUsed);
   metrics.set('process_heap_total_bytes', {}, mem.heapTotal);
-  metrics.set('process_uptime_seconds', {}, Math.floor(process.uptime()));  
+  metrics.set('process_uptime_seconds', {}, Math.floor(process.uptime()));
 
   let output: string = metrics.serialize();
   // output += `\nDATABASE_URL="${process.env.DATABASE_URL?.substring(0, 15)}"\n`;
+
+  output += `GOOGLE_CLIENT_ID: ${process.env.GOOGLE_CLIENT_ID}`;
+  output += `GOOGLE_CLIENT_SECRET: ${process.env.GOOGLE_CLIENT_SECRET}`;
 
   c.header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
   return c.text(output);
