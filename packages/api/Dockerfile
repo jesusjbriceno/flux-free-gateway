@@ -84,7 +84,7 @@ RUN cp -r /app/packages/api/dist /deploy/dist && \
 
 # ── Stage 3: Runtime ───────────────────────────────────────
 FROM node:22-alpine AS runtime
-RUN apk add --no-cache openssl \
+RUN apk add --no-cache openssl && \
     addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 flux
 WORKDIR /app
