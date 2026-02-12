@@ -32,7 +32,6 @@ data_postgres/
 postgress_data/
 
 # Prisma
-/packages/api/prisma/migrations/
 /packages/api/prisma/*.db
 /packages/api/prisma/*.db-journal
 /packages/api/src/generated/

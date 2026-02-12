@@ -1,8 +1,10 @@
 import path from 'node:path';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'prisma/config';
 
-// Load .env from monorepo root (Prisma CLI runs under Node, not Bun)
+// Load .env from monorepo root (solo útil en desarrollo local)
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootEnvPath = path.resolve(__dirname, '../../.env');
 if (fs.existsSync(rootEnvPath)) {
   const envText = fs.readFileSync(rootEnvPath, 'utf-8');
@@ -23,6 +25,6 @@ export default defineConfig({
     path: 'prisma/migrations',
   },
   datasource: {
-    url: process.env.DATABASE_URL!,
+    url: process.env.DATABASE_URL ?? '',
   },
 });
