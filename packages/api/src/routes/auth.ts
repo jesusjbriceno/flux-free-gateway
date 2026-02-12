@@ -33,7 +33,7 @@ authRoutes.get('/auth/google/callback', async (c) => {
   
   logger.info(`data Google OAuth redirect initiated`, { 
     clientId: process.env.GOOGLE_CLIENT_ID?.substring(0, 5),
-    secret: process.env.GOOGLE_CLIENT_SECRET?.substring(0, 5) ? 'configured' : 'missing',
+    secret: process.env.GOOGLE_CLIENT_SECRET?.substring(0, 5)
   });
 
   // Intercambiar código por tokens
@@ -88,7 +88,7 @@ authRoutes.get('/auth/google/callback', async (c) => {
   });
 
   const isProd = process.env.NODE_ENV === 'production';
-  const dashboardUrl = isProd ? '/' : 'http://localhost:4321';
+  const dashboardUrl = process.env.PUBLIC_DASHBOARD_URL ?? 'http://localhost:4321';
   const lang = user.lang_preference.toLowerCase();
   const langPrefix = lang === 'es' ? '' : `/${lang}`;
 
