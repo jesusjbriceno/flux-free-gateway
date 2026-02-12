@@ -4,6 +4,7 @@ import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import prisma from '../db.js';
 import { signJwt } from '../middleware/auth.js';
+import { logger } from '../lib/logger.js';
 
 export const authRoutes = new Hono();
 
@@ -14,10 +15,12 @@ authRoutes.get('/auth/google', (c) => {
     throw new Error('Google Client ID not configured');
   }
 
+  logger.info(`data Google OAuth redirect initiated`, { clientId: clientId.substring(0, 5) });
+  
   const redirectUri = `${process.env.PUBLIC_API_URL || 'http://localhost:3000'}/auth/google/callback`;
   const scope = 'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
   const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&access_type=offline&prompt=consent`;
-
+  
   return c.redirect(url);
 });
 
@@ -27,6 +30,11 @@ authRoutes.get('/auth/google/callback', async (c) => {
   if (!code) {
     return c.json({ error: 'Code missing' }, 400);
   }
+  
+  logger.info(`data Google OAuth redirect initiated`, { 
+    clientId: process.env.GOOGLE_CLIENT_ID?.substring(0, 5),
+    secret: process.env.GOOGLE_CLIENT_SECRET?.substring(0, 5) ? 'configured' : 'missing',
+  });
 
   // Intercambiar código por tokens
   const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
