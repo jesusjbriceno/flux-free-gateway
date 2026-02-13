@@ -10,7 +10,7 @@ export const UserSchema = z.object({
 export const ModelSchema = z.object({
   name: z.string().min(1),
   provider: z.string().min(1),
-  providerKey: z.string().min(1),
+  provider_key: z.string().min(1),
   priority: z.number().int().min(0),
   status: z.enum(['ACTIVE', 'INACTIVE', 'ERROR']).default('ACTIVE'),
   config: z.any().optional(),
@@ -18,8 +18,8 @@ export const ModelSchema = z.object({
 
 export const ApplicationSchema = z.object({
   name: z.string().min(1),
-  clientId: z.string().optional(),
-  clientSecret: z.string().optional(),
+  client_id: z.string().optional(),
+  client_secret: z.string().optional(),
   status: z.enum(['ACTIVE', 'INACTIVE', 'ERROR']).default('ACTIVE'),
 });
 

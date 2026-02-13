@@ -25,7 +25,7 @@ test('GroqProvider - should return standardized response', async () => {
   
   assert.strictEqual(provider.name, 'Groq');
   assert.ok(response.content.includes('[Groq Response]'));
-  assert.strictEqual(response.usage?.totalTokens, 30);
+  assert.strictEqual(response.usage?.total_tokens, 30); 
 });
 
 test('GroqProvider - should work correctly', async () => {

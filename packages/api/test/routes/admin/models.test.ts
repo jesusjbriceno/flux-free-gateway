@@ -13,7 +13,7 @@ mock.module('../../../src/db', {
         return Promise.resolve(mockModels.find(m => m.id === args.where.id) || null);
       }),
       create: mock.fn((args: any) => {
-        const newModel = { id: `m-${Date.now()}`, ...args.data, createdAt: new Date(), updatedAt: new Date() };
+        const newModel = { id: `m-${Date.now()}`, ...args.data, created_at: new Date(), updated_at: new Date() };
         mockModels.push(newModel);
         return Promise.resolve(newModel);
       }),
@@ -61,7 +61,7 @@ describe('Admin Models Routes', () => {
         id: 'm1',
         name: 'gpt-4o',
         provider: 'openai',
-        providerKey: 'sk-real-key-123',
+        provider_key: 'sk-real-key-123',
         status: ModelStatus.ACTIVE,
         priority: 10,
         config: {},
@@ -70,7 +70,7 @@ describe('Admin Models Routes', () => {
         id: 'm2',
         name: 'claude-3',
         provider: 'anthropic',
-        providerKey: 'sk-ant-key-456',
+        provider_key: 'sk-ant-key-456',
         status: ModelStatus.INACTIVE,
         priority: 5,
         config: {},
@@ -94,7 +94,7 @@ describe('Admin Models Routes', () => {
         body: JSON.stringify({
           name: 'llama-3',
           provider: 'groq',
-          providerKey: 'gsk-real-key',
+          provider_key: 'gsk-real-key',
           priority: 3,
           status: 'ACTIVE',
         }),
@@ -114,7 +114,7 @@ describe('Admin Models Routes', () => {
         body: JSON.stringify({
           name: 'bad-model',
           provider: 'openai',
-          providerKey: 'placeholder-key',
+          provider_key: 'placeholder-key',
           priority: 1,
           status: 'ACTIVE',
         }),
@@ -133,7 +133,7 @@ describe('Admin Models Routes', () => {
         body: JSON.stringify({
           name: 'bad-model',
           provider: 'openai',
-          providerKey: '',
+          provider_key: '',
           priority: 1,
           status: 'ACTIVE',
         }),
@@ -157,7 +157,7 @@ describe('Admin Models Routes', () => {
   });
 
   test('PATCH /models/:id - should not allow activation with placeholder key', async () => {
-    mockModels[1].providerKey = 'placeholder-key';
+    mockModels[1].provider_key = 'placeholder-key';
 
     const response = await app.fetch(
       new Request('http://localhost/models/m2', {
@@ -190,7 +190,7 @@ describe('Admin Models Routes', () => {
     assert.strictEqual(mockModels.length, 1);
   });
 
-  test('POST /models - should not allow mass assignment of id/createdAt', async () => {
+  test('POST /models - should not allow mass assignment of id/created_at', async () => {
     const response = await app.fetch(
       new Request('http://localhost/models', {
         method: 'POST',
@@ -198,11 +198,11 @@ describe('Admin Models Routes', () => {
         body: JSON.stringify({
           name: 'safe-model',
           provider: 'groq',
-          providerKey: 'gsk-safe',
+          provider_key: 'gsk-safe',
           priority: 1,
           status: 'INACTIVE',
           id: 'injected-id',
-          createdAt: '2020-01-01',
+          created_at: '2020-01-01',
         }),
       })
     );

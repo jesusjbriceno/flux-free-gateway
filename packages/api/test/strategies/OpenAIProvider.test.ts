@@ -25,7 +25,7 @@ test('OpenAIProvider - should return standardized response', async () => {
   
   assert.strictEqual(provider.name, 'OpenAI');
   assert.ok(response.content.includes('[OpenAI Response]'));
-  assert.strictEqual(response.usage?.totalTokens, 20); 
+  assert.strictEqual(response.usage?.total_tokens, 20); 
 });
 
 test('OpenAIProvider - should work correctly', async () => {

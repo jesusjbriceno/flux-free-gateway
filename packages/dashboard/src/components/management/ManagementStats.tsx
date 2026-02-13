@@ -34,7 +34,7 @@ export const ManagementStats = ({ labels }: ManagementStatsProps) => {
     { label: labels.models, value: stats?.models ?? '0', icon: '🤖', color: 'blue' },
     { label: labels.apps, value: stats?.apps ?? '0', icon: '📱', color: 'indigo' },
     { label: labels.users, value: stats?.users ?? '0', icon: '👥', color: 'purple' },
-    { label: labels.requests, value: stats?.requests24h ?? '0', icon: '⚡', color: 'green' },
+    { label: labels.requests, value: stats?.requests_24h ?? '0', icon: '⚡', color: 'green' },
   ];
 
   return (

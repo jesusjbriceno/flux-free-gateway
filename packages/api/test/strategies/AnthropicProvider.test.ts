@@ -25,7 +25,7 @@ test('AnthropicProvider - should return standardized response', async () => {
   
   assert.strictEqual(provider.name, 'Anthropic');
   assert.ok(response.content.includes('[Anthropic Response]'));
-  assert.strictEqual(response.usage?.totalTokens, 30);
+  assert.strictEqual(response.usage?.total_tokens, 30); 
 });
 
 test('AnthropicProvider - should handle options correctly', async () => {

@@ -101,21 +101,21 @@ authRoutes.get('/auth/google/callback', async (c) => {
 
 // POST /auth/app — Autenticación de aplicaciones por clientId/clientSecret
 const appAuthSchema = z.object({
-  clientId: z.string(),
-  clientSecret: z.string(),
+  client_id: z.string(),
+  client_secret: z.string(),
 });
 
 authRoutes.post('/auth/app', zValidator('json', appAuthSchema), async (c) => {
-  const { clientId, clientSecret } = c.req.valid('json');
+  const { client_id, client_secret } = c.req.valid('json');
 
-  const app = await prisma.application.findUnique({ where: { clientId } });
+  const app = await prisma.application.findUnique({ where: { client_id } });
 
   if (!app || app.status !== 'ACTIVE') {
     return c.json({ error: 'Invalid application credentials or inactive status' }, 401);
   }
 
-  const secretBuffer = Buffer.from(clientSecret);
-  const appSecretBuffer = Buffer.from(app.clientSecret);
+  const secretBuffer = Buffer.from(client_secret);
+  const appSecretBuffer = Buffer.from(app.client_secret);
   if (
     secretBuffer.length !== appSecretBuffer.length ||
     !timingSafeEqual(secretBuffer, appSecretBuffer)

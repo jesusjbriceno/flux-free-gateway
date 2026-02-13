@@ -23,6 +23,6 @@ describe('Admin Stats Routes', () => {
     assert.strictEqual(data.models, 5);
     assert.strictEqual(data.apps, 3);
     assert.strictEqual(data.users, 8);
-    assert.strictEqual(data.requests24h, 0);
+    assert.strictEqual(data.requests_24h, 0);
   });
 });

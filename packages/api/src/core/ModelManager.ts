@@ -81,7 +81,7 @@ export class ModelManager {
   private initProvider(model: AIModel) {
     const ProviderClass = ModelManager.PROVIDER_MAP[model.provider];
     if (ProviderClass) {
-      this.providers.set(model.id, new ProviderClass(model.providerKey, model.config));
+      this.providers.set(model.id, new ProviderClass(model.provider_key, model.config));
     }
   }
 

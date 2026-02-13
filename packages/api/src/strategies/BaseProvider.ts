@@ -16,9 +16,9 @@ export class InteractionOptions {
 export class ModelResponse {
   content: string = '';
   usage?: {
-    promptTokens: number;
-    completionTokens: number;
-    totalTokens: number;
+    prompt_tokens: number;
+    completion_tokens: number;
+    total_tokens: number;
   };
 }
 

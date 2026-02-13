@@ -12,13 +12,13 @@ const createAppSchema = z.object({
 const updateAppSchema = z.object({
   name: z.string().optional(),
   status: z.enum(['ACTIVE', 'INACTIVE', 'ERROR']).optional(),
-  updatedAt: z.string().optional(),
+  updated_at: z.string().optional(),
 });
 
 export const appsRoutes = new Hono()
   .get('/apps', async (c) => {
     const apps = await prisma.application.findMany({
-      orderBy: { createdAt: 'desc' },
+      orderBy: { created_at: 'desc' },
     });
     return c.json(apps);
   })
@@ -38,8 +38,8 @@ export const appsRoutes = new Hono()
 
     // V-009: Optimistic locking
     const whereClause: any = { id };
-    if (body.updatedAt) {
-      whereClause.updatedAt = new Date(body.updatedAt);
+    if (body.updated_at) {
+      whereClause.updated_at = new Date(body.updated_at);
     }
 
     try {
@@ -66,7 +66,7 @@ export const appsRoutes = new Hono()
     const newSecret = randomBytes(32).toString('base64url'); // 256 bits (V-005)
     const app = await prisma.application.update({
       where: { id },
-      data: { clientSecret: newSecret },
+      data: { client_secret: newSecret },
     });
     return c.json(app);
   })

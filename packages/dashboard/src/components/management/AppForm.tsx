@@ -31,7 +31,7 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
     status: (initialData?.status || 'ACTIVE') as Status
   });
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ clientId: string; clientSecret: string } | null>(null);
+  const [result, setResult] = useState<{ client_id: string; client_secret: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,11 +79,11 @@ export const AppForm: React.FC<AppFormProps> = ({ initialData, onSubmit, onCance
         <div className="space-y-4">
           <div className="p-5 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl">
             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Client ID</label>
-            <code className="text-sm font-mono font-bold text-blue-500 break-all">{result.clientId}</code>
+            <code className="text-sm font-mono font-bold text-blue-500 break-all">{result.client_id}</code>
           </div>
           <div className="p-5 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-2xl">
             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Client Secret</label>
-            <code className="text-sm font-mono font-bold text-indigo-500 break-all">{result.clientSecret}</code>
+            <code className="text-sm font-mono font-bold text-indigo-500 break-all">{result.client_secret}</code>
           </div>
         </div>
 

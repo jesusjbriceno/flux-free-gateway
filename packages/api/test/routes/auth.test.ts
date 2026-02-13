@@ -20,7 +20,7 @@ mock.module('../../src/db', {
     },
     application: {
       findUnique: mock.fn((args: any) => {
-        return Promise.resolve(mockApps.find(a => a.clientId === args.where.clientId) || null);
+        return Promise.resolve(mockApps.find(a => a.client_id === args.where.client_id) || null);
       }),
     },
   },
@@ -41,8 +41,8 @@ describe('Auth Routes', () => {
       { id: 'u1', email: 'admin@gmail.com', name: 'Admin', role: 'ADMIN', lang_preference: 'ES' },
     ];
     mockApps = [
-      { id: 'app1', name: 'TestApp', clientId: 'cid-123', clientSecret: 'secret-abc', status: 'ACTIVE' },
-      { id: 'app2', name: 'InactiveApp', clientId: 'cid-inactive', clientSecret: 'secret-xyz', status: 'INACTIVE' },
+      { id: 'app1', name: 'TestApp', client_id: 'cid-123', client_secret: 'secret-abc', status: 'ACTIVE' },
+      { id: 'app2', name: 'InactiveApp', client_id: 'cid-inactive', client_secret: 'secret-xyz', status: 'INACTIVE' },
     ];
   });
 
@@ -57,7 +57,7 @@ describe('Auth Routes', () => {
         new Request('http://localhost/auth/app', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ clientId: 'cid-123', clientSecret: 'secret-abc' }),
+          body: JSON.stringify({ client_id: 'cid-123', client_secret: 'secret-abc' }),
         })
       );
       assert.strictEqual(response.status, 200);
@@ -67,13 +67,13 @@ describe('Auth Routes', () => {
       assert.strictEqual(data.expires_in, 3600);
     });
 
-    test('should reject invalid clientSecret', async () => {
+    test('should reject invalid client_secret', async () => {
       const app = createApp();
       const response = await app.fetch(
         new Request('http://localhost/auth/app', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ clientId: 'cid-123', clientSecret: 'wrong-secret' }),
+          body: JSON.stringify({ client_id: 'cid-123', client_secret: 'wrong-secret' }),
         })
       );
       assert.strictEqual(response.status, 401);
@@ -81,13 +81,13 @@ describe('Auth Routes', () => {
       assert.ok(data.error.includes('Invalid'));
     });
 
-    test('should reject non-existent clientId', async () => {
+    test('should reject non-existent client_id', async () => {
       const app = createApp();
       const response = await app.fetch(
         new Request('http://localhost/auth/app', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ clientId: 'nonexistent', clientSecret: 'anything' }),
+          body: JSON.stringify({ client_id: 'nonexistent', client_secret: 'anything' }),
         })
       );
       assert.strictEqual(response.status, 401);
@@ -99,22 +99,22 @@ describe('Auth Routes', () => {
         new Request('http://localhost/auth/app', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ clientId: 'cid-inactive', clientSecret: 'secret-xyz' }),
+          body: JSON.stringify({ client_id: 'cid-inactive', client_secret: 'secret-xyz' }),
         })
       );
       assert.strictEqual(response.status, 401);
     });
 
-    test('should reject request with missing body fields', async () => {
+    test('should reject missing client_secret', async () => {
       const app = createApp();
       const response = await app.fetch(
         new Request('http://localhost/auth/app', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ clientId: 'cid-123' }),
+          body: JSON.stringify({ client_id: 'cid-123' }),
         })
       );
-      // Zod validation rejects missing clientSecret → 400
+      // Zod validation rejects missing client_secret → 400
       assert.ok(response.status >= 400);
     });
 
@@ -124,7 +124,7 @@ describe('Auth Routes', () => {
         new Request('http://localhost/auth/app', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ clientId: 'cid-123', clientSecret: 'secret-xyz' }),
+          body: JSON.stringify({ client_id: 'cid-123', client_secret: 'secret-xyz' }),
         })
       );
       assert.strictEqual(response.status, 401);

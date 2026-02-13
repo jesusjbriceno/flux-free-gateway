@@ -25,7 +25,7 @@ test('GeminiProvider - should return standardized response', async () => {
   
   assert.strictEqual(provider.name, 'Google Gemini');
   assert.ok(response.content.includes('[Gemini Response]'));
-  assert.strictEqual(response.usage?.totalTokens, 50);
+  assert.strictEqual(response.usage?.total_tokens, 50); 
 });
 
 test('GeminiProvider - should work correctly', async () => {

@@ -4,8 +4,8 @@ import { Hono } from 'hono';
 const { ModelStatus } = await import('../../src/generated/prisma/client.ts');
 
 const mockModels = [
-  { id: 'm1', name: 'gpt-4o', provider: 'openai', providerKey: 'sk-key-1', status: ModelStatus.ACTIVE, priority: 10, config: {} },
-  { id: 'm2', name: 'claude-3', provider: 'anthropic', providerKey: 'sk-ant-1', status: ModelStatus.ACTIVE, priority: 5, config: {} },
+  { id: 'm1', name: 'gpt-4o', provider: 'openai', provider_key: 'sk-key-1', status: ModelStatus.ACTIVE, priority: 10, config: {} },
+  { id: 'm2', name: 'claude-3', provider: 'anthropic', provider_key: 'sk-ant-1', status: ModelStatus.ACTIVE, priority: 5, config: {} },
 ];
 
 // Mock DB — syncModels() calls prisma.aIModel.findMany at import time
@@ -39,7 +39,7 @@ mock.module('redis', {
 });
 
 const mockChat = mock.fn(() =>
-  Promise.resolve({ content: 'Mocked response', usage: { promptTokens: 10, completionTokens: 20, totalTokens: 30 } })
+  Promise.resolve({ content: 'Mocked response', usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 } })
 );
 
 // Dynamic import — MUST use await import() because chat.ts has a top-level
@@ -161,6 +161,6 @@ describe('Chat Routes', () => {
     assert.strictEqual(response.status, 200);
     const data: any = await response.json();
     assert.ok(data.usage);
-    assert.strictEqual(data.usage.totalTokens, 30);
+    assert.strictEqual(data.usage.total_tokens, 30);
   });
 });

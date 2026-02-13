@@ -28,9 +28,9 @@ export class GeminiProvider extends ModelProvider {
     return {
       content: text,
       usage: {
-        promptTokens: usage.inputTokens ?? 0,
-        completionTokens: usage.outputTokens ?? 0,
-        totalTokens: usage.totalTokens ?? 0,
+        prompt_tokens: usage.inputTokens ?? 0,
+        completion_tokens: usage.outputTokens ?? 0,
+        total_tokens: usage.totalTokens ?? 0,
       },
     };
   }

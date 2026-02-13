@@ -26,7 +26,7 @@ test('OpenRouterProvider - should return standardized response', async () => {
   
   assert.strictEqual(provider.name, 'OpenRouter');
   assert.ok(response.content.includes('[OpenRouter Response]'));
-  assert.strictEqual(response.usage?.totalTokens, 100);
+  assert.strictEqual(response.usage?.total_tokens, 100); 
 });
 
 test('OpenRouterProvider - should work correctly', async () => {

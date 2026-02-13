@@ -12,24 +12,23 @@ export interface AIModel {
   provider: string;
   status: Status;
   priority: number;
-  providerKey?: string;
+  provider_key?: string;
   config?: {
     baseURL?: string;
     [key: string]: any;
   };
-  createdAt?: string | Date;
-  updatedAt?: string | Date;
+  created_at?: string | Date;
+  updated_at?: string | Date;
 }
 
 export interface Application {
   id: string;
   name: string;
-  clientId: string;
-  clientSecret?: string;
+  client_id: string;
+  client_secret?: string;
   status: Status;
-  ownerId: string;
-  createdAt?: string | Date;
-  updatedAt?: string | Date;
+  created_at?: string | Date;
+  updated_at?: string | Date;
 }
 
 export interface User {
@@ -38,15 +37,15 @@ export interface User {
   name?: string | null;
   role: Role;
   lang_preference: Lang;
-  createdAt?: string | Date;
-  updatedAt?: string | Date;
+  created_at?: string | Date;
+  updated_at?: string | Date;
 }
 
 export interface StatsResponse {
   models: number;
   apps: number;
   users: number;
-  requests24h: number;
+  requests_24h: number;
 }
 
 export interface ApiResponse<T> {

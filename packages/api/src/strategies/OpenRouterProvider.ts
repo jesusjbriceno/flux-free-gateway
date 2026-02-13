@@ -29,9 +29,9 @@ export class OpenRouterProvider extends ModelProvider {
     return {
       content: text,
       usage: {
-        promptTokens: response.usage?.inputTokens ?? 0,
-        completionTokens: response.usage?.outputTokens ?? 0,
-        totalTokens: (response.usage?.inputTokens ?? 0) + (response.usage?.outputTokens ?? 0),
+        prompt_tokens: response.usage?.inputTokens ?? 0,
+        completion_tokens: response.usage?.outputTokens ?? 0,
+        total_tokens: (response.usage?.inputTokens ?? 0) + (response.usage?.outputTokens ?? 0),
       },
     };
   }
