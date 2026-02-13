@@ -30,11 +30,30 @@
             window.history.replaceState({}, '', url.pathname + (url.search || ''));
         }
 
-        const isAuthenticated = !!localStorage.getItem('flux_token');
+        const token = localStorage.getItem('flux_token');
+        let isAuthenticated = !!token;
         const loadingEl = document.getElementById('auth-guard-loading');
+
+        if (token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const payload = JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+                
+                if (payload.exp && Date.now() >= payload.exp * 1000) {
+                    console.warn('[AuthGuard] Token expired, clearing session');
+                    localStorage.removeItem('flux_token');
+                    isAuthenticated = false;
+                }
+            } catch (e) {
+                console.error('[AuthGuard] Error parsing token:', e);
+                localStorage.removeItem('flux_token');
+                isAuthenticated = false;
+            }
+        }
         
         if (!isAuthenticated) {
-            console.log('[AuthGuard] No auth token found, redirecting to login');
+            console.log('[AuthGuard] No valid auth token found, redirecting to login');
             window.location.replace('/login');
             return;
         }

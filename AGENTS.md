@@ -46,6 +46,7 @@ Flux Gate is a model rotation system (OpenAI-compatible) designed to maximize fr
 - [x] Admin Dashboard (Unified Table UI & Management)
 - [x] Technical Documentation Overhaul (Implementer-focused)
 - [x] API Documentation (OpenAPI 3.0)
+- [x] PostgreSQL Naming Convention (snake_case)
 - [ ] Usage Analytics & Quotas (Priority)
 - [ ] OpenAI-compatible endpoint for external apps (Planned)
 
