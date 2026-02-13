@@ -31,7 +31,7 @@ const base = lang === defaultLang ? '' : `/${lang}`;
                 <div id="user-dropdown-wrapper" class="hidden relative">
                     <button id="user-avatar-btn" class="flex items-center group">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border-2 border-white dark:border-slate-800 shadow-md group-hover:border-blue-500 transition-all cursor-pointer">
-                            <img id="user-avatar-img" src="" alt="User" class="w-full h-full object-cover" />
+                            <img id="user-avatar-img" src="" alt="User" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
                         </div>
                     </button>
 
@@ -50,7 +50,7 @@ const base = lang === defaultLang ? '' : `/${lang}`;
                             {t('nav.dashboard')}
                         </a>
 
-                        <button id="logout-btn" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-400 hover:bg-red-500/10 hover:text-red-500 transition-all group/item">
+                        <button id="logout-btn" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-400 hover:bg-red-500/10 hover:text-red-500 transition-all group/item cursor-pointer">
                             <div class="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center text-red-500 group-hover/item:scale-110 transition-transform">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                             </div>
@@ -77,17 +77,22 @@ const base = lang === defaultLang ? '' : `/${lang}`;
 
     function decodeJwtPayload(token) {
         try {
-            const payload = token.split('.')[1];
-            const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
-            return JSON.parse(json);
+            const base64Url = token.split('.')[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const binaryString = atob(base64);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return JSON.parse(new TextDecoder().decode(bytes));
         } catch (e) {
+            console.error('[Header] Error decoding token:', e);
             return null;
         }
     }
 
     function updateAuthUI() {
         const token = localStorage.getItem('flux_token');
-        const isAuthenticated = !!token;
         const loginLink = document.getElementById('login-link');
         const dropdownWrapper = document.getElementById('user-dropdown-wrapper');
         const avatarImg = document.getElementById('user-avatar-img');
@@ -95,25 +100,44 @@ const base = lang === defaultLang ? '' : `/${lang}`;
         const emailDropdown = document.getElementById('user-email-dropdown');
         const roleDropdown = document.getElementById('user-role-dropdown');
         
-        if (isAuthenticated) {
-            const user = token ? decodeJwtPayload(token) : null;
-            if (user && dropdownWrapper) {
-                loginLink?.classList.add('hidden');
-                dropdownWrapper.classList.remove('hidden');
-                
-                const imgSrc = user.picture || `https://ui-avatars.com/api/?name=${user.name || 'A'}&background=0D8ABC&color=fff`;
-                if (avatarImg) avatarImg.src = imgSrc;
-                if (nameDropdown) nameDropdown.textContent = user.name || 'Admin';
-                if (emailDropdown) emailDropdown.textContent = user.email || '';
-                if (roleDropdown) roleDropdown.textContent = user.role;
-
-                setupDropdown();
-                return;
+        let user = null;
+        if (token) {
+            user = decodeJwtPayload(token);
+            
+            // Verificación de expiración básica
+            if (user && user.exp && Date.now() >= user.exp * 1000) {
+                console.warn('[Header] Token has expired');
+                localStorage.removeItem('flux_token');
+                user = null;
             }
         }
         
-        loginLink?.classList.remove('hidden');
-        dropdownWrapper?.classList.add('hidden');
+        if (user && dropdownWrapper) {
+            loginLink?.classList.add('hidden');
+            dropdownWrapper.classList.remove('hidden');
+            
+            // Mejora en la carga del avatar
+            const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'A')}&background=0D8ABC&color=fff`;
+            const imgSrc = user.picture || fallbackAvatar;
+            
+            if (avatarImg) {
+                avatarImg.src = imgSrc;
+                avatarImg.onerror = () => {
+                   if (avatarImg.src !== fallbackAvatar) {
+                       avatarImg.src = fallbackAvatar;
+                   }
+                };
+            }
+            
+            if (nameDropdown) nameDropdown.textContent = user.name || 'Admin';
+            if (emailDropdown) emailDropdown.textContent = user.email || '';
+            if (roleDropdown) roleDropdown.textContent = user.role;
+
+            setupDropdown();
+        } else {
+            loginLink?.classList.remove('hidden');
+            dropdownWrapper?.classList.add('hidden');
+        }
     }
 
     function setupDropdown() {
@@ -121,7 +145,11 @@ const base = lang === defaultLang ? '' : `/${lang}`;
         const panel = document.getElementById('user-menu-panel');
         const logoutBtn = document.getElementById('logout-btn');
 
-        btn?.addEventListener('click', (e) => {
+        // Evitar múltiples listeners si se llama varias veces a updateAuthUI
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+
+        newBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             panel?.classList.toggle('hidden');
         });
@@ -130,8 +158,11 @@ const base = lang === defaultLang ? '' : `/${lang}`;
         panel?.addEventListener('click', (e) => e.stopPropagation());
 
         logoutBtn?.addEventListener('click', () => {
+            // Limpiar todo rastro de sesión
             localStorage.removeItem('flux_token');
-            window.location.href = `${base}/login`;
+            // También cookies si las hubiera (flux_token y flux_lang por cortesía)
+            document.cookie = 'flux_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+            window.location.href = `/login`;
         });
     }
 

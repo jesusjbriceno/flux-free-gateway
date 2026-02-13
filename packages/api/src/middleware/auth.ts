@@ -71,11 +71,11 @@ export const authGuard = createMiddleware(async (c, next) => {
   const clientSecret = c.req.header('x-client-secret');
 
   if (clientId && clientSecret) {
-    const app = await prisma.application.findUnique({ where: { clientId } });
+    const app = await prisma.application.findUnique({ where: { client_id: clientId } });
 
     if (app) {
       const secretBuf = Buffer.from(clientSecret);
-      const appSecretBuf = Buffer.from(app.clientSecret);
+      const appSecretBuf = Buffer.from(app.client_secret);
 
       if (
         secretBuf.length === appSecretBuf.length &&

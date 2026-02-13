@@ -12,7 +12,7 @@ mock.module('../../../src/db', {
         return Promise.resolve(result);
       }),
       create: mock.fn((args: any) => {
-        const newApp = { id: Math.random().toString(), ...args.data, createdAt: new Date() };
+        const newApp = { id: Math.random().toString(), ...args.data, created_at: new Date() };
         mockApps.push(newApp);
         return Promise.resolve(newApp);
       }),
@@ -43,7 +43,7 @@ describe('Admin Apps Routes', () => {
 
   beforeEach(() => {
     mockApps = [
-      { id: '1', name: 'App 1', clientId: 'cid1', clientSecret: 'cs1', status: 'ACTIVE' }
+      { id: '1', name: 'App 1', client_id: 'cid1', client_secret: 'cs1', status: 'ACTIVE' }
     ];
   });
 
@@ -72,13 +72,13 @@ describe('Admin Apps Routes', () => {
       new Request('http://localhost/apps', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'Hacked', clientId: 'injected', clientSecret: 'injected' })
+        body: JSON.stringify({ name: 'Hacked', client_id: 'injected', client_secret: 'injected' })
       })
     );
     const data: any = await response.json();
     assert.strictEqual(data.name, 'Hacked');
-    assert.strictEqual(data.clientId, undefined);
-    assert.strictEqual(data.clientSecret, undefined);
+    assert.strictEqual(data.client_id, undefined);
+    assert.strictEqual(data.client_secret, undefined);
   });
 
   test('PATCH /apps/:id - should update an application', async () => {
@@ -94,13 +94,13 @@ describe('Admin Apps Routes', () => {
   });
 
   test('POST /apps/:id/rotate-secret - should rotate secret with 256-bit entropy', async () => {
-    const oldSecret = mockApps[0].clientSecret;
+    const oldSecret = mockApps[0].client_secret;
     const response = await app.fetch(
       new Request('http://localhost/apps/1/rotate-secret', { method: 'POST' })
     );
     const data: any = await response.json();
-    assert.notStrictEqual(data.clientSecret, oldSecret);
-    assert.ok(data.clientSecret.length >= 43);
+    assert.notStrictEqual(data.client_secret, oldSecret);
+    assert.ok(data.client_secret.length >= 43);
   });
 
   test('DELETE /apps/:id - should delete an application', async () => {

@@ -17,7 +17,7 @@ const createUserSchema = z.object({
 export const usersRoutes = new Hono()
   .get('/users', async (c) => {
     const users = await prisma.user.findMany({
-      orderBy: { createdAt: 'desc' },
+      orderBy: { created_at: 'desc' },
     });
     return c.json(users);
   })
@@ -48,8 +48,8 @@ export const usersRoutes = new Hono()
 
     // V-009: Optimistic locking
     const whereClause: any = { id };
-    if (body.updatedAt) {
-      whereClause.updatedAt = new Date(body.updatedAt);
+    if (body.updated_at) {
+      whereClause.updated_at = new Date(body.updated_at);
     }
 
     try {

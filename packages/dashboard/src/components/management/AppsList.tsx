@@ -164,7 +164,7 @@ const AppsListInner = ({ translations }: Props) => {
                     </div>
                   </td>
                   <td className="px-8 py-6">
-                    <code className="text-xs font-mono text-gray-500 dark:text-gray-400 bg-slate-50 dark:bg-black/40 px-2 py-1 rounded-md border border-slate-100 dark:border-white/5">{app.clientId}</code>
+                    <code className="text-xs font-mono text-gray-500 dark:text-gray-400 bg-slate-50 dark:bg-black/40 px-2 py-1 rounded-md border border-slate-100 dark:border-white/5">{app.client_id}</code>
                   </td>
                   <td className="px-8 py-6">
                     <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase shadow-sm ${

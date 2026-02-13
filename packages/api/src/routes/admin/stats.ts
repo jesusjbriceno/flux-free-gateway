@@ -12,6 +12,6 @@ export const statsRoutes = new Hono()
       models,
       apps,
       users,
-      requests24h: 0,
+      requests_24h: 0,
     });
   });

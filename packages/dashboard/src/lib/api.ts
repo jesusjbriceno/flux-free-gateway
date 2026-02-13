@@ -55,6 +55,13 @@ export async function fetchAuth(path: string, init: RequestInit = {}): Promise<R
 export async function fetchAuthJSON<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetchAuth(path, init);
 
+  if (response.status === 401 && typeof window !== 'undefined') {
+    console.warn('[fetchAuthJSON] 401 Unauthorized - clearing token');
+    localStorage.removeItem('flux_token');
+    window.location.href = '/login';
+    throw new Error('Sesión expirada o inválida');
+  }
+
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
     try {

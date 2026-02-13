@@ -25,7 +25,7 @@ test('CerebrasProvider - should return standardized response', async () => {
   
   assert.strictEqual(provider.name, 'Cerebras');
   assert.ok(response.content.includes('[Cerebras Response]'));
-  assert.strictEqual(response.usage?.totalTokens, 40);
+  assert.strictEqual(response.usage?.total_tokens, 40); 
 });
 
 test('CerebrasProvider - should handle options correctly', async () => {

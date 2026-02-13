@@ -183,9 +183,9 @@ describe('Integration: Apps CRUD', () => {
     );
     assert.strictEqual(createRes.status, 200);
     const created: any = await createRes.json();
-    assert.ok(created.clientId);
-    assert.ok(created.clientSecret);
-    const originalSecret = created.clientSecret;
+    assert.ok(created.client_id);
+    assert.ok(created.client_secret);
+    const originalSecret = created.client_secret;
 
     // LISTAR
     const list: any[] = await (
@@ -199,9 +199,9 @@ describe('Integration: Apps CRUD', () => {
     );
     assert.strictEqual(rotateRes.status, 200);
     const rotated: any = await rotateRes.json();
-    assert.notStrictEqual(rotated.clientSecret, originalSecret);
+    assert.notStrictEqual(rotated.client_secret, originalSecret);
     // 256-bit → base64url ≥ 43 chars
-    assert.ok(rotated.clientSecret.length >= 43);
+    assert.ok(rotated.client_secret.length >= 43);
 
     // ELIMINAR
     const delRes = await appsApp.fetch(
@@ -246,7 +246,7 @@ describe('Integration: Models CRUD', () => {
         body: JSON.stringify({
           name: 'gpt-4o',
           provider: 'openai',
-          providerKey: 'sk-real-key-for-testing',
+          provider_key: 'sk-real-key-for-testing',
           priority: 10,
           status: 'ACTIVE',
         }),
@@ -266,7 +266,7 @@ describe('Integration: Models CRUD', () => {
         body: JSON.stringify({
           name: 'bad-model',
           provider: 'openai',
-          providerKey: 'placeholder-key-here',
+          provider_key: 'placeholder-key-here',
           priority: 5,
           status: 'ACTIVE',
         }),
@@ -285,7 +285,7 @@ describe('Integration: Models CRUD', () => {
           body: JSON.stringify({
             name: 'claude-3.5',
             provider: 'anthropic',
-            providerKey: 'sk-ant-valid-key',
+            provider_key: 'sk-ant-valid-key',
             priority: 5,
             status: 'INACTIVE',
           }),
@@ -317,7 +317,7 @@ describe('Integration: Models CRUD', () => {
           body: JSON.stringify({
             name: 'pending-model',
             provider: 'groq',
-            providerKey: 'placeholder-will-change',
+            provider_key: 'placeholder-will-change',
             priority: 1,
             status: 'INACTIVE',
           }),
@@ -344,7 +344,7 @@ describe('Integration: Models CRUD', () => {
           body: JSON.stringify({
             name: 'temp-model',
             provider: 'openai',
-            providerKey: 'sk-temp',
+            provider_key: 'sk-temp',
             priority: 1,
             status: 'INACTIVE',
           }),
@@ -380,7 +380,7 @@ describe('Integration: Stats', () => {
       data: { name: 'StatsApp' },
     });
     await testPrisma.aIModel.create({
-      data: { name: 'stats-model', provider: 'openai', providerKey: 'k', priority: 1, status: 'ACTIVE' },
+      data: { name: 'stats-model', provider: 'openai', provider_key: 'k', priority: 1, status: 'ACTIVE' },
     });
 
     const res = await statsApp.fetch(new Request('http://localhost/stats'));
@@ -389,6 +389,6 @@ describe('Integration: Stats', () => {
     assert.strictEqual(stats.users, 2);
     assert.strictEqual(stats.apps, 1);
     assert.strictEqual(stats.models, 1);
-    assert.strictEqual(stats.requests24h, 0);
+    assert.strictEqual(stats.requests_24h, 0);
   });
 });

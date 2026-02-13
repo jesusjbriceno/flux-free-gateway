@@ -79,7 +79,7 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
   const [formData, setFormData] = useState<Partial<AIModel>>({
     name: initialData?.name || '',
     provider: initialData?.provider || 'openai',
-    providerKey: initialData?.providerKey || '',
+    provider_key: initialData?.provider_key || '',
     priority: initialData?.priority || 0,
     status: initialData?.status || 'ACTIVE' as Status,
     config: initialData?.config || {}
@@ -177,8 +177,8 @@ export const ModelForm: React.FC<ModelFormProps> = ({ initialData, onSubmit, onC
             <input 
               type="password"
               required={!initialData}
-              value={formData.providerKey}
-              onChange={e => setFormData({...formData, providerKey: e.target.value})}
+              value={formData.provider_key}
+              onChange={e => setFormData({...formData, provider_key: e.target.value})}
               className="w-full pl-11 pr-4 py-3 bg-gray-50 dark:bg-black/40 border border-gray-100 dark:border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-mono text-sm"
               placeholder={initialData ? "Dejar vacío para mantener actual" : "sk-..."}
             />
