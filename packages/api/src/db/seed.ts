@@ -32,7 +32,7 @@ async function main() {
   // Create Initial Models
   const models = [
     {
-      id: 'gpt-5-nano',
+      id: 'eceee7c9-af84-42c4-a234-a7bc2406546f',
       name: 'gpt-5-nano',
       provider: 'openai',
       provider_key: 'sk-placeholder-change-me',
@@ -40,7 +40,7 @@ async function main() {
       priority: 10,
     },
     {
-      id: 'claude-haiku-4-5-20251001',
+      id: '969c1d03-8e66-4f10-a9d4-a82febc8358c',
       name: 'claude-haiku-4-5-20251001',
       provider: 'anthropic',
       provider_key: 'sk-placeholder-change-me',
@@ -48,7 +48,7 @@ async function main() {
       priority: 9,
     },
     {
-      id: 'gemini-3-flash-preview',
+      id: 'b5b82789-0643-4db4-9181-b4c1bc418306',
       name: 'gemini-3-flash-preview',
       provider: 'google',
       provider_key: 'sk-placeholder-change-me',
@@ -56,7 +56,7 @@ async function main() {
       priority: 8,
     },
     {
-      id: 'llama-3.3-70b-versatile',
+      id: '0d0a32dd-a79c-435d-98a0-9ae584a38ee9',
       name: 'llama-3.3-70b-versatile',
       provider: 'groq',
       provider_key: 'sk-placeholder-change-me',
@@ -64,7 +64,7 @@ async function main() {
       priority: 7,
     },
     {
-      id: 'gpt-oss-120b',
+      id: '30a208d8-2031-4756-a608-36ad06d3ab31',
       name: 'gpt-oss-120b',
       provider: 'cerebras',
       provider_key: 'sk-placeholder-change-me',
@@ -72,7 +72,7 @@ async function main() {
       priority: 6,
     },
     {
-      id: 'stepfun/step-3.5-flash:free',
+      id: '2f7ef596-e724-40fe-8798-36c7f3315384',
       name: 'stepfun/step-3.5-flash:free',
       provider: 'openrouter',
       provider_key: 'sk-placeholder-change-me',
