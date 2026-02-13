@@ -53,8 +53,8 @@ export abstract class ModelProvider {
       metrics.inc('ai_provider_requests_total', { provider: this.provider, status: 'success' });
       metrics.observe('ai_provider_duration_ms', { provider: this.provider }, duration);
       if (response.usage) {
-        metrics.inc('ai_provider_tokens_total', { provider: this.provider, type: 'input' }, response.usage.promptTokens);
-        metrics.inc('ai_provider_tokens_total', { provider: this.provider, type: 'output' }, response.usage.completionTokens);
+        metrics.inc('ai_provider_tokens_total', { provider: this.provider, type: 'input' }, response.usage.prompt_tokens);
+        metrics.inc('ai_provider_tokens_total', { provider: this.provider, type: 'output' }, response.usage.completion_tokens);
       }
       return response;
     } catch (error) {
