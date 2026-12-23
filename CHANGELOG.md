@@ -26,4 +26,4 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - Actualización de estilos en el Dashboard usando Tailwind CSS v4.
 
 ---
-[1.0.0]: https://github.com/jesusjbriceno/flux-gate/releases/tag/v1.0.0
+[1.0.0]: https://github.com/jesusjbriceno/flux-free-gateway/releases/tag/v1.0.0

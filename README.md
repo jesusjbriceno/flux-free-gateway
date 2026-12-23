@@ -24,8 +24,8 @@
 
 1. **Clone the repository**:
    ```bash
-  git clone https://github.com/jesusjbriceno/flux-gate.git
-  cd flux-gate
+  git clone https://github.com/jesusjbriceno/flux-free-gateway.git
+  cd flux-free-gateway
    ```
 
 2. **Configure Environment**:
