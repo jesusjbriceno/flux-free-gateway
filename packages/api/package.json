@@ -27,7 +27,7 @@
     "@prisma/adapter-pg": "^7.0.0",
     "@prisma/client": "^7.0.0",
     "ai": "^6.0.73",
-    "dotenv": "^17.2.4",
+    "dotenv": "^18.0.10",
     "hono": "^4.11.9",
     "jose": "^6.0.11",
     "redis": "^5.10.0",
