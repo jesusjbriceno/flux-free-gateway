@@ -14,7 +14,7 @@
     "test:e2e:headed": "npx playwright test --headed"
   },
   "dependencies": {
-    "@astrojs/node": "^9.5.2",
+    "@astrojs/node": "^11.1.12",
     "@astrojs/react": "^4.2.0",
     "astro": "^5.2.3",
     "lucide-react": "^0.474.0",
