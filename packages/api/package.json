@@ -22,20 +22,20 @@
     "@ai-sdk/groq": "^3.0.22",
     "@ai-sdk/openai": "^3.0.26",
     "@hono/node-server": "^1.19.9",
-    "@hono/zod-validator": "^0.7.6",
+    "@hono/zod-validator": "^0.9.1",
     "@openrouter/sdk": "^0.8.0",
-    "@prisma/adapter-pg": "^7.0.0",
-    "@prisma/client": "^7.0.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "ai": "^6.0.73",
     "dotenv": "^17.2.4",
     "hono": "^4.11.9",
-    "jose": "^6.0.11",
+    "jose": "^6.3.1",
     "redis": "^5.10.0",
-    "prisma": "^7.0.0",
-    "zod": "^4.3.6"
+    "prisma": "^7.10.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
-    "tsx": "^4.19.0"
+    "tsx": "^4.23.16"
   }
 }
