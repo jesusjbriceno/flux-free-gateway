@@ -1,5 +1,7 @@
 # 🌌 Flux Gate
 
+[English version](README.md)
+
 **Flux Gate** es un ecosistema robusto para la gestión y consumo de modelos de IA en capa gratuita, basado en la arquitectura de rotación de modelos popularizada por @midudev.
 
 ## 🚀 Características
@@ -22,8 +24,8 @@
 
 1. **Clonar el repositorio**:
    ```bash
-  git clone https://github.com/jesusjbriceno/flux-gate.git
-  cd flux-gate
+  git clone https://github.com/jesusjbriceno/flux-free-gateway.git
+  cd flux-free-gateway
    ```
 
 2. **Configurar Entorno**:
@@ -51,7 +53,7 @@
 
 Utilizamos **TDD (Test-Driven Development)** con el test runner nativo de Node.js.
 
-- **Ejecutar tests**: `node --experimental-strip-types --test **/*.test.ts`
+- **Ejecutar tests**: `pnpm run test`
 - **Cobertura**: Reportes generados vía `node --test --experimental-test-coverage`.
 
 ## 📚 Documentación
